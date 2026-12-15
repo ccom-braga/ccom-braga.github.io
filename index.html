@@ -449,7 +449,7 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
   <h3 id="usrTit">Sessão</h3><div id="usrInfo" style="font-size:12px;color:#94a3b8;margin-top:4px"></div>
   <button class="sec" id="usrSai" type="button">Terminar sessão</button>
   <div id="usrAdm" style="display:none"><hr><h3 style="font-size:13px">Alterar palavra-passe de uma entidade</h3>
-   <label for="usrEnt">Entidade</label><select id="usrEnt"><option>CORMPC</option><option>SMPC</option><option>CCOM</option><option>CMPC</option><option>ULPC</option><option>EQUIPAS</option></select>
+   <label for="usrEnt">Conta</label><select id="usrEnt"><option>CORMPC</option><option>SMPC</option><option>CCOM</option><option>CMPC</option><option>ULPC</option><option>EQUIPAS</option></select>
    <label for="usrNova">Nova palavra-passe (mín. 10 caracteres)</label><input id="usrNova" type="password" autocomplete="new-password">
    <button id="usrPw" type="button">Alterar palavra-passe</button></div>
   <div id="usrMsg" role="status"></div><button class="sec" id="usrFecha" type="button" style="margin-top:8px">Fechar</button></div></div>
@@ -1096,6 +1096,7 @@ $('loginBox').onsubmit=async ev=>{
 function usrAbre(){
   if(!AUTH.s)return;const d=new Date(AUTH.s.exp),f=n=>String(n).padStart(2,'0');
   $('usrTit').textContent='Sessão: '+AUTH.s.nome;
+  if(AUTH.s.contas&&AUTH.s.contas.length){const v=$('usrEnt').value;$('usrEnt').innerHTML=AUTH.s.contas.map(c=>`<option>${esc(c)}</option>`).join('');if(AUTH.s.contas.includes(v))$('usrEnt').value=v}
   $('usrInfo').textContent='Válida até '+f(d.getDate())+'/'+f(d.getMonth()+1)+' '+f(d.getHours())+':'+f(d.getMinutes())+'.';
   $('usrAdm').style.display=AUTH.s.admin?'block':'none';$('usrMsg').textContent='';$('usrMsg').className='';$('usrNova').value='';$('usrOv').classList.add('on');
 }
@@ -1108,7 +1109,7 @@ $('usrPw').onclick=async()=>{
   try{const r=await authPost({acao:'pw',t:AUTH.s.t,entidade:$('usrEnt').value,nova:n});
     if(r.erro==='sessao'){$('usrOv').classList.remove('on');sessaoExpirada();return}
     if(!r.ok){m.textContent=r.erro||'Não foi possível alterar.';return}
-    $('usrNova').value='';m.className='ok';m.textContent='Palavra-passe de '+$('usrEnt').value+' alterada. Entregue-a só a essa entidade.'
+    $('usrNova').value='';m.className='ok';m.textContent='Palavra-passe de '+$('usrEnt').value+' alterada. Entregue-a só ao titular dessa conta.'
   }catch(e){m.textContent='Sem ligação ao servidor.'}
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('usrOv').classList.remove('on')});
