@@ -226,6 +226,12 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #geOv{position:fixed;inset:0;background:rgba(2,6,23,.8);z-index:10001;display:none;align-items:center;justify-content:center}#geOv.on{display:flex}
 #geBox{background:#0f172a;border:1px solid #334155;border-radius:12px;width:min(980px,97vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}#geBox .rh{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid #334155}#geBox h3{margin:0;font-size:15px}#geFecha{background:none;border:0;color:#e2e8f0;font-size:24px;cursor:pointer;line-height:1}
 #geBox .geG{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;overflow:auto}#geBox .geL,#geBox .geF{padding:10px 14px;display:grid;gap:8px;align-content:start}#geBox .geL{border-right:1px solid #334155}
+#accOv{position:fixed;inset:0;background:rgba(2,6,23,.8);z-index:10001;display:none;align-items:center;justify-content:center}#accOv.on{display:flex}
+#accBox{background:#0f172a;border:1px solid #334155;border-radius:12px;width:min(1000px,97vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}#accBox .rh{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;border-bottom:1px solid #334155}#accBox h3{margin:0;font-size:15px}#accFecha{background:none;border:0;color:#e2e8f0;font-size:24px;cursor:pointer;line-height:1}
+#accBox .accG{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);overflow:auto}#accBox .accL,#accBox .accF{padding:10px 14px;display:grid;gap:8px;align-content:start}#accBox .accL{border-right:1px solid #334155}#accBox label{display:grid;gap:3px;font-size:12px;color:#cbd5e1}#accBox input:not([type=checkbox]),#accBox select{width:100%;box-sizing:border-box}#accBox label.ck{display:flex;gap:6px;align-items:center}
+#accTab{width:100%;border-collapse:collapse;font-size:12px}#accTab th{text-align:left;color:#94a3b8;font-weight:600;border-bottom:1px solid #334155;padding:4px}#accTab td{padding:5px 4px;border-bottom:1px solid #1e293b;cursor:pointer}#accTab tr.sel td{background:#0d1a30}#accTab tr.off td{opacity:.5}#accTab small{color:#94a3b8}
+#accPw{display:none;background:#052e16;border:1px solid #16a34a;border-radius:8px;padding:10px;font-size:13px}#accPw code{font-size:17px;letter-spacing:1px;user-select:all;color:#bbf7d0}
+@media(max-width:760px){#accBox .accG{grid-template-columns:1fr}#accBox .accL{border-right:0;border-bottom:1px solid #334155}}
 #geLista .geI{padding:6px 8px;border:1px solid #334155;border-radius:8px;cursor:pointer;font-size:12px;margin-bottom:5px}#geLista .geI.sel{border-color:#38bdf8;background:#0d1a30}#geLista .geI.off{opacity:.5}#geLista small{color:#94a3b8;display:block}
 #geBox label{display:grid;gap:3px;font-size:12px;color:#cbd5e1}#geBox input[type=text],#geBox input:not([type]),#geBox textarea{width:100%;box-sizing:border-box}#geBox .geRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}#geTesteOut{white-space:pre-wrap;font-size:11px;color:#cbd5e1;background:#0b1220;border:1px solid #334155;border-radius:8px;padding:8px;max-height:220px;overflow:auto}
 #rpOv,#vpOv,#pgOv,#bfOv,#siOv{position:fixed;inset:0;background:rgba(2,6,23,.8);z-index:10001;display:none;align-items:center;justify-content:center}
@@ -441,17 +447,20 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 </head>
 <body>
 <div id="loginOv" role="dialog" aria-modal="true" aria-labelledby="lgTit"><form id="loginBox" autocomplete="on">
-  <h2 id="lgTit">CCOM BRAGA</h2><div class="sub">Centro de Coordenação Operacional Municipal · Apoio à Decisão<br>Acesso reservado. Entre com o utilizador e a palavra-passe da sua entidade.</div>
+  <h2 id="lgTit">CCOM BRAGA</h2><div class="sub">Centro de Coordenação Operacional Municipal · Apoio à Decisão<br>Acesso reservado. Entre com o seu utilizador pessoal (ex.: NOME.APELIDO) e a sua palavra-passe.</div>
   <label for="lgU">Utilizador</label><input id="lgU" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" required>
   <label for="lgP">Palavra-passe</label><input id="lgP" name="password" type="password" autocomplete="current-password" required>
   <div id="lgMsg" role="alert"></div><button id="lgOk" type="submit">Entrar</button></form></div>
 <div id="usrOv" role="dialog" aria-modal="true"><div id="usrBox">
   <h3 id="usrTit">Sessão</h3><div id="usrInfo" style="font-size:12px;color:#94a3b8;margin-top:4px"></div>
   <button class="sec" id="usrSai" type="button">Terminar sessão</button>
-  <div id="usrAdm" style="display:none"><hr><h3 style="font-size:13px">Alterar palavra-passe de uma entidade</h3>
-   <label for="usrEnt">Conta</label><select id="usrEnt"><option>CORMPC</option><option>SMPC</option><option>CCOM</option><option>CMPC</option><option>ULPC</option><option>EQUIPAS</option></select>
-   <label for="usrNova">Nova palavra-passe (mín. 10 caracteres)</label><input id="usrNova" type="password" autocomplete="new-password">
-   <button id="usrPw" type="button">Alterar palavra-passe</button></div>
+  <div id="usrProp"><hr><h3 style="font-size:13px">Alterar a minha palavra-passe</h3>
+   <label for="usrAtual">Palavra-passe atual</label><input id="usrAtual" type="password" autocomplete="current-password">
+   <label for="usrMinha">Nova palavra-passe (mín. 10 caracteres)</label><input id="usrMinha" type="password" autocomplete="new-password">
+   <label for="usrMinha2">Repita a nova palavra-passe</label><input id="usrMinha2" type="password" autocomplete="new-password">
+   <button id="usrPwP" type="button">Alterar a minha palavra-passe</button></div>
+  <div id="usrAdm" style="display:none"><hr><button id="usrContas" type="button">👥 Gerir contas</button>
+   <div id="usrArr" style="display:none;font-size:12px;color:#fbbf24;margin-top:8px">Está a usar a conta de arranque CORMPC. Crie a sua conta pessoal com "Administrador" assinalado: a partir daí a CORMPC deixa de entrar.</div></div>
   <div id="usrMsg" role="status"></div><button class="sec" id="usrFecha" type="button" style="margin-top:8px">Fechar</button></div></div>
 <div id="eqOv" role="dialog" aria-modal="true" aria-labelledby="eqTit"><div id="eqBox">
   <div class="rh"><h3 id="eqTit">Equipas SMPC no terreno</h3><span><button class="sec" id="eqSess" type="button">&#128100; <span id="eqSessNome"></span></button><button id="eqFecha" title="Fechar (Esc)" type="button">×</button></span></div>
@@ -885,6 +894,23 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
       <div class="rb"><button id="gjEnvia">Enviar</button> <span class="mono" id="gjMsg"></span></div>
     </div>
   </div></div></div>
+<div id="accOv" role="dialog" aria-modal="true" aria-labelledby="accTit"><div id="accBox">
+  <div class="rh"><h3 id="accTit">Contas de acesso ao painel</h3><button id="accFecha" title="Fechar (Esc)">×</button></div>
+  <div class="accG">
+    <div class="accL"><div class="rb"><button id="accNovo" type="button">+ Nova conta</button> <input id="accFiltro" placeholder="Procurar nome ou perfil" style="max-width:220px"></div>
+      <table id="accTab"><thead><tr><th>Nome</th><th>Utilizador</th><th>Perfil</th><th>Último acesso</th></tr></thead><tbody></tbody></table>
+      <p class="rn" id="accResumo"></p></div>
+    <div class="accF"><fieldset><legend id="accLeg">Nova conta</legend>
+      <label>Nome (como aparece nos registos)<input id="accNome" maxlength="80" placeholder="ex.: Joana Silva (ULPC)"></label>
+      <label>Utilizador (para entrar)<input id="accId" maxlength="40" placeholder="JOANA.SILVA" autocapitalize="characters" spellcheck="false"></label>
+      <label>Perfil de acesso<select id="accPerfil"></select></label>
+      <label class="ck"><input type="checkbox" id="accAdmin"> Administrador (gere contas e palavras-passe)</label>
+      <label class="ck"><input type="checkbox" id="accAtivo" checked> Conta ativa</label>
+      <div class="rb"><button id="accGrava" type="button">Gravar</button> <button class="sec" id="accRepor" type="button">Gerar nova palavra-passe</button> <button class="sec" id="accApaga" type="button">Apagar</button></div>
+      <div id="accPw"></div>
+      <div id="accMsg" role="status"></div></fieldset>
+      <p class="rn">A palavra-passe gerada aparece só uma vez. Entregue-a pessoalmente; o titular muda-a depois em "Alterar a minha palavra-passe". Desativar uma conta termina de imediato as sessões dela.</p></div>
+  </div></div></div>
 <div id="geOv" role="dialog" aria-modal="true" aria-labelledby="geTit"><div id="geBox">
   <div class="rh"><h3 id="geTit">Pontos críticos de gelo</h3><button id="geFecha" title="Fechar (Esc)">×</button></div>
   <div class="geG">
@@ -1064,7 +1090,7 @@ const AUTH={s:null};
 try{AUTH.s=JSON.parse(localStorage.getItem('smpc_sessao')||'null');if(AUTH.s&&!(AUTH.s.exp>Date.now()))AUTH.s=null}catch(e){AUTH.s=null}
 function temAcesso(m){const s=AUTH.s;return !!(s&&((s.ver||[]).includes(m)||(s.editar||[]).includes(m)))}
 function podeEditar(m){const s=AUTH.s;return !!(s&&(s.editar||[]).includes(m))}
-function sessaoGuarda(r){AUTH.s={t:r.t,exp:r.exp,id:r.id,nome:r.nome,ver:r.ver||[],editar:r.editar||[],admin:!!r.admin};try{localStorage.setItem('smpc_sessao',JSON.stringify(AUTH.s))}catch(e){}}
+function sessaoGuarda(r){AUTH.s={t:r.t,exp:r.exp,id:r.id,utilizador:r.utilizador||r.id,nome:r.nome,ver:r.ver||[],editar:r.editar||[],admin:!!r.admin,arranque:!!r.arranque};try{localStorage.setItem('smpc_sessao',JSON.stringify(AUTH.s))}catch(e){}}
 function aplicarPerfil(){
   document.querySelectorAll('[data-mod]').forEach(el=>el.classList.toggle('semAcesso',!temAcesso(el.dataset.mod)));
   try{$('btnBR').classList.toggle('semAcesso',!(AUTH.s&&AUTH.s.admin))}catch(e){}
@@ -1096,21 +1122,85 @@ $('loginBox').onsubmit=async ev=>{
 function usrAbre(){
   if(!AUTH.s)return;const d=new Date(AUTH.s.exp),f=n=>String(n).padStart(2,'0');
   $('usrTit').textContent='Sessão: '+AUTH.s.nome;
-  if(AUTH.s.contas&&AUTH.s.contas.length){const v=$('usrEnt').value;$('usrEnt').innerHTML=AUTH.s.contas.map(c=>`<option>${esc(c)}</option>`).join('');if(AUTH.s.contas.includes(v))$('usrEnt').value=v}
   $('usrInfo').textContent='Válida até '+f(d.getDate())+'/'+f(d.getMonth()+1)+' '+f(d.getHours())+':'+f(d.getMinutes())+'.';
-  $('usrAdm').style.display=AUTH.s.admin?'block':'none';$('usrMsg').textContent='';$('usrMsg').className='';$('usrNova').value='';$('usrOv').classList.add('on');
+  $('usrAdm').style.display=AUTH.s.admin?'block':'none';$('usrArr').style.display=AUTH.s.arranque?'block':'none';$('usrMsg').textContent='';$('usrMsg').className='';['usrAtual','usrMinha','usrMinha2'].forEach(k=>$(k).value='');
+  $('usrOv').classList.add('on');
 }
 $('pilUser').onclick=usrAbre;$('pilUser').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')usrAbre()};
 $('usrFecha').onclick=()=>$('usrOv').classList.remove('on');
 $('usrSai').onclick=()=>{AUTH.s=null;try{localStorage.removeItem('smpc_sessao');localStorage.removeItem('smpc_contactos')}catch(e){}location.reload()};
-$('usrPw').onclick=async()=>{
-  const m=$('usrMsg');m.className='';const n=$('usrNova').value;
-  if(n.length<10){m.textContent='A palavra-passe deve ter pelo menos 10 caracteres.';return}
-  try{const r=await authPost({acao:'pw',t:AUTH.s.t,entidade:$('usrEnt').value,nova:n});
+
+/* ---------- Gestão de contas (administradores) ---------- */
+const CTA={contas:[],perfis:[],sel:null,eu:''};
+function accData(x){if(!x)return '–';const d=new Date(x),f=n=>String(n).padStart(2,'0');return f(d.getDate())+'/'+f(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)+' '+f(d.getHours())+':'+f(d.getMinutes())}
+function accIdDe(n){return String(n||'').replace(/\(.*?\)/g,' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean).filter((w,i,a)=>i===0||i===a.length-1).join('.')}
+async function accPede(o){const r=await authPost(Object.assign({t:AUTH.s.t},o));if(r.erro==='sessao'){$('accOv').classList.remove('on');sessaoExpirada();throw new Error('sessao')}return r}
+async function accCarrega(){
+  $('accMsg').textContent='A carregar…';$('accMsg').className='';
+  try{const r=await accPede({acao:'contas_lista'});
+    if(!r.ok){$('accMsg').textContent=r.erro==='Ação desconhecida.'?'O servidor ainda não tem a gestão de contas (Auth.gs por atualizar).':(r.erro||'Não foi possível ler as contas.');return}
+    CTA.contas=r.contas||[];CTA.perfis=r.perfis||[];CTA.eu=r.eu||'';
+    $('accPerfil').innerHTML=CTA.perfis.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)} (${esc(p.id)})</option>`).join('');
+    $('accMsg').textContent='';accLista();
+    if(CTA.sel&&CTA.contas.some(c=>c.id===CTA.sel))accFicha(CTA.sel);else accFicha(null);
+  }catch(e){if(e.message!=='sessao')$('accMsg').textContent='Sem ligação ao servidor.'}
+}
+function accLista(){
+  const f=$('accFiltro').value.trim().toLowerCase();
+  const L=CTA.contas.filter(c=>!f||(c.nome+' '+c.id+' '+c.perfil).toLowerCase().includes(f));
+  document.querySelector('#accTab tbody').innerHTML=L.map(c=>`<tr data-id="${esc(c.id)}" class="${c.id===CTA.sel?'sel':''}${c.ativo?'':' off'}"><td>${esc(c.nome)}${c.admin?' <small>· admin</small>':''}${c.ativo?'':' <small>· desativada</small>'}${c.tem_pw?'':' <small>· sem palavra-passe</small>'}</td><td>${esc(c.id)}</td><td>${esc(c.perfil)}</td><td><small>${accData(c.ultimo)}</small></td></tr>`).join('')||'<tr><td colspan="4" class="rn">Sem contas.</td></tr>';
+  document.querySelectorAll('#accTab tbody tr[data-id]').forEach(tr=>tr.onclick=()=>{$('accPw').style.display='none';accFicha(tr.dataset.id)});
+  const at=CTA.contas.filter(c=>c.ativo).length;$('accResumo').textContent=`${CTA.contas.length} conta(s), ${at} ativa(s).`;
+}
+function accFicha(id){
+  CTA.sel=id;const c=CTA.contas.find(x=>x.id===id);
+  $('accLeg').textContent=c?'Conta '+c.id:'Nova conta';
+  $('accNome').value=c?c.nome:'';$('accId').value=c?c.id:'';$('accId').disabled=!!c;
+  $('accPerfil').value=c?c.perfil:'SMPC';$('accAdmin').checked=c?c.admin:false;$('accAtivo').checked=c?c.ativo:true;
+  const eu=!!c&&c.id===CTA.eu;$('accAdmin').disabled=eu;$('accAtivo').disabled=eu;$('accApaga').disabled=eu||!c;$('accRepor').disabled=!c;
+  $('accApaga').style.display=c?'':'none';$('accRepor').style.display=c?'':'none';
+  document.querySelectorAll('#accTab tbody tr').forEach(tr=>tr.classList.toggle('sel',tr.dataset.id===id));
+}
+function accMostraPw(id,pw){$('accPw').innerHTML=`Palavra-passe de <b>${esc(id)}</b>: <code>${esc(pw)}</code> <button class="sec" type="button" id="accCopia">Copiar</button><br><small>Só aparece agora. Entregue-a ao titular e peça-lhe que a mude depois de entrar.</small>`;$('accPw').style.display='block';
+  $('accCopia').onclick=()=>{try{navigator.clipboard.writeText(pw);$('accCopia').textContent='Copiada'}catch(e){}}}
+$('accNome').oninput=()=>{if(!CTA.sel&&!$('accId').dataset.manual)$('accId').value=accIdDe($('accNome').value)};
+$('accId').oninput=()=>{$('accId').dataset.manual='1';$('accId').value=$('accId').value.toUpperCase()};
+$('accFiltro').oninput=accLista;
+$('accNovo').onclick=()=>{$('accPw').style.display='none';$('accMsg').textContent='';delete $('accId').dataset.manual;accFicha(null);$('accNome').focus()};
+$('accGrava').onclick=async()=>{
+  const m=$('accMsg');m.className='';const novo=!CTA.sel;
+  const o={acao:'contas_gravar',novo,id:$('accId').value.trim().toUpperCase(),nome:$('accNome').value.trim(),perfil:$('accPerfil').value,admin:$('accAdmin').checked,ativo:$('accAtivo').checked};
+  if(!o.nome||!o.id){m.textContent='Preencha o nome e o utilizador.';return}
+  const b=$('accGrava');b.disabled=true;
+  try{const r=await accPede(o);if(!r.ok){m.textContent=r.erro||'Não foi possível gravar.';return}
+    CTA.sel=r.id;m.className='ok';m.textContent=novo?'Conta criada.':'Alterações gravadas.';
+    if(r.pw)accMostraPw(r.id,r.pw);else $('accPw').style.display='none';
+    const arr=AUTH.s.arranque&&o.admin&&o.ativo;await accCarrega();
+    if(arr){m.textContent='Conta de administrador criada. Copie a palavra-passe: a conta de arranque CORMPC fica fechada e, ao fechar esta janela, terá de entrar com a sua conta pessoal.';$('accFecha').onclick=()=>{$('accOv').classList.remove('on');sessaoExpirada()}}
+  }catch(e){if(e.message!=='sessao')m.textContent='Sem ligação ao servidor.'}finally{b.disabled=false}
+};
+$('accRepor').onclick=async()=>{
+  if(!CTA.sel||!confirm('Gerar uma palavra-passe nova para '+CTA.sel+'? A atual deixa de funcionar.'))return;
+  try{const r=await accPede({acao:'contas_repor',id:CTA.sel});if(!r.ok){$('accMsg').textContent=r.erro||'Não foi possível.';return}accMostraPw(r.id,r.pw);$('accMsg').textContent=''}catch(e){if(e.message!=='sessao')$('accMsg').textContent='Sem ligação ao servidor.'}
+};
+$('accApaga').onclick=async()=>{
+  if(!CTA.sel||!confirm('Apagar a conta '+CTA.sel+'? A pessoa deixa de poder entrar. Os registos que fez mantêm o nome.'))return;
+  try{const r=await accPede({acao:'contas_apagar',id:CTA.sel});if(!r.ok){$('accMsg').textContent=r.erro||'Não foi possível apagar.';return}CTA.sel=null;$('accPw').style.display='none';await accCarrega();$('accMsg').className='ok';$('accMsg').textContent='Conta apagada.'}catch(e){if(e.message!=='sessao')$('accMsg').textContent='Sem ligação ao servidor.'}
+};
+$('usrContas').onclick=()=>{$('usrOv').classList.remove('on');$('accPw').style.display='none';$('accFecha').onclick=()=>$('accOv').classList.remove('on');$('accOv').classList.add('on');accCarrega()};
+$('accFecha').onclick=()=>$('accOv').classList.remove('on');
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('accOv').classList.contains('on'))$('accFecha').click()});
+$('usrPwP').onclick=async()=>{
+  const m=$('usrMsg');m.className='';const a=$('usrAtual').value,n=$('usrMinha').value;
+  if(!a){m.textContent='Escreva a palavra-passe atual.';return}
+  if(n.length<10){m.textContent='A nova palavra-passe deve ter pelo menos 10 caracteres.';return}
+  if(n!==$('usrMinha2').value){m.textContent='As duas palavras-passe novas não coincidem.';return}
+  const b=$('usrPwP');b.disabled=true;
+  try{const r=await authPost({acao:'pwpropria',t:AUTH.s.t,atual:a,nova:n});
     if(r.erro==='sessao'){$('usrOv').classList.remove('on');sessaoExpirada();return}
-    if(!r.ok){m.textContent=r.erro||'Não foi possível alterar.';return}
-    $('usrNova').value='';m.className='ok';m.textContent='Palavra-passe de '+$('usrEnt').value+' alterada. Entregue-a só ao titular dessa conta.'
-  }catch(e){m.textContent='Sem ligação ao servidor.'}
+    if(!r.ok){m.textContent=r.erro==='Ação desconhecida.'?'O servidor ainda não tem esta função (Auth.gs por atualizar).':(r.erro||'Não foi possível alterar.');return}
+    ['usrAtual','usrMinha','usrMinha2'].forEach(k=>$(k).value='');m.className='ok';m.textContent='Palavra-passe alterada. Use a nova na próxima entrada.'
+  }catch(e){m.textContent='Sem ligação ao servidor.'}finally{b.disabled=false}
 };
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('usrOv').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('bfApr').classList.contains('on')){if($('pgOv').classList.contains('on')){pgFechar();return}$('vpOv').classList.remove('on');$('bfOv').classList.remove('on')}});
