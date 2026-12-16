@@ -1,13 +1,13 @@
 # Integração: Braga Resiliente (app) e painel CCOM
 
-Este ficheiro existe, igual, nos dois repositórios. Quem alterar um lado deve ler-o primeiro e atualizar o outro se for preciso. Última atualização: 26-11-2026.
+Este ficheiro existe, igual, nos dois repositórios. Quem alterar um lado deve ler-o primeiro e atualizar o outro se for preciso. Última atualização: 16-12-2026.
 
 | | Repositório | O que é |
 |---|---|---|
 | App pública | `protecaocivilbraga.github.io` (antes `braga-resiliente`) | PWA de autoproteção para a população (GitHub Pages) |
 | Painel | `smpc-dashboard` | Painel CCOM/SMPC, acesso com utilizador e palavra-passe; só o administrador publica avisos |
 
-Alojamento atual: conta pessoal do administrador. Está prevista a mudança para a conta institucional da Proteção Civil (ver "Pendente").
+Alojamento atual: conta GitHub institucional `protecaocivilbraga`.
 
 ## Como os avisos chegam à app
 
@@ -77,14 +77,19 @@ A app vai buscar estes dados sempre que é aberta ou atualizada e guarda o últi
 - `bombeiros.json` e `ulpc.json`: editados à mão. O painel não lhes toca.
 - Nomes e moradas ficam em português; o tipo de corporação e a nota "Telefone / Emergência" são traduzidos (chaves `bb_*`).
 
+## Quando uma fonte falha
+
+- A app só mostra "Sem avisos ativos" a verde se o IPMA e o ficheiro dos avisos municipais tiverem respondido nessa abertura. Caso contrário diz que os avisos estão indisponíveis e, se houver dados guardados, a hora deles.
+- O fluxo `vigia-previsao.yml` do repositório da app verifica de hora a hora a idade do `previsao.json`. Com mais de 5 horas abre um registo (Issue) no GitHub e fecha-o quando a previsão voltar.
+
 ## Regras de manutenção
 
-- Qualquer alteração a ficheiros da app obriga a subir a versão `V` em `sw.js` (atual: `braga-v42`), senão os telemóveis ficam com a versão antiga em cache. Ficheiros novos entram na lista `CASCA`.
+- Qualquer alteração a ficheiros da app obriga a subir a versão `V` em `sw.js` (atual: `braga-v46`), senão os telemóveis ficam com a versão antiga em cache. Ficheiros novos entram na lista `CASCA`.
 - Os avisos são **públicos**. Nada de dados pessoais, nada marcado RESERVADO (o briefing CCOS Cávado nunca sai do painel).
 - A app não recolhe dados pessoais: kits e plano ficam no telemóvel.
 
 ## Pendente
 
-- Mudança dos dois repositórios para a conta institucional da Proteção Civil: atualizar `BR.REPO` no painel, criar nova chave do GitHub nessa conta, README, código QR e link, os endereços absolutos `og:url` e `og:image` das etiquetas de pré-visualização no `index.html` da app (cartão que o WhatsApp mostra), e deixar aviso de mudança no endereço antigo.
+- Separar os endereços da app, do painel e do registo de ocorrências em eventos, que hoje partilham `protecaocivilbraga.github.io`.
 - Contador anónimo de acessos e instalações: por decidir (proteção de dados).
 - Revisão das traduções por falantes nativos (ficheiro de revisão enviado ao administrador).
