@@ -1,5 +1,7 @@
 # SMPC Braga · Painel de situação meteorológica e risco de cheias
 
+**Endereço: https://ccom-braga.github.io** (até 17-12-2026 estava em `protecaocivilbraga.github.io/smpc-dashboard/`, onde ficou uma página de encaminhamento).
+
 Painel de apoio à consciência situacional (ficheiro único `index.html`, sem servidor). Não substitui os avisos oficiais nem o sistema de despacho.
 
 **Conteúdo:** previsão multimodelo (6 ensembles), avisos IPMA, satélite EUMETSAT, ocorrências em curso (Ifprotec e equipas do SMPC), incêndios rurais, barragens do Cávado, gelo nas vias e risco relativo de cheias por freguesia.

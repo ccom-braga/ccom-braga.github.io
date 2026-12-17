@@ -1,13 +1,13 @@
 # Integração: Braga Resiliente (app) e painel CCOM
 
-Este ficheiro existe, igual, nos dois repositórios. Quem alterar um lado deve ler-o primeiro e atualizar o outro se for preciso. Última atualização: 16-12-2026.
+Este ficheiro existe, igual, nos dois repositórios. Quem alterar um lado deve ler-o primeiro e atualizar o outro se for preciso. Última atualização: 17-12-2026.
 
 | | Repositório | O que é |
 |---|---|---|
 | App pública | `protecaocivilbraga.github.io` (antes `braga-resiliente`) | PWA de autoproteção para a população (GitHub Pages) |
-| Painel | `smpc-dashboard` | Painel CCOM/SMPC, acesso com utilizador e palavra-passe; só o administrador publica avisos |
+| Painel | `ccom-braga/ccom-braga.github.io` (antes `protecaocivilbraga/smpc-dashboard`) | Painel CCOM/SMPC, acesso com utilizador e palavra-passe; só o administrador publica avisos |
 
-Alojamento atual: conta GitHub institucional `protecaocivilbraga`.
+Alojamento atual: a app na conta GitHub institucional `protecaocivilbraga` (https://protecaocivilbraga.github.io) e o painel na organização `ccom-braga`, da mesma conta (https://ccom-braga.github.io). Os endereços são diferentes de propósito: no mesmo endereço, a app instalada bloqueava a instalação do painel e as duas partilhavam o armazenamento do navegador.
 
 ## Como os avisos chegam à app
 
@@ -90,6 +90,6 @@ A app vai buscar estes dados sempre que é aberta ou atualizada e guarda o últi
 
 ## Pendente
 
-- Separar os endereços da app, do painel e do registo de ocorrências em eventos, que hoje partilham `protecaocivilbraga.github.io`.
+- Separar o registo de ocorrências em eventos, que ainda partilha o endereço da app (`protecaocivilbraga.github.io`).
 - Contador anónimo de acessos e instalações: por decidir (proteção de dados).
 - Revisão das traduções por falantes nativos (ficheiro de revisão enviado ao administrador).
