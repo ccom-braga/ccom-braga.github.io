@@ -461,7 +461,14 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 
 /* Logística das operações */
 #lgsOv{position:fixed;inset:0;background:rgba(2,6,23,.8);z-index:9980;display:none;align-items:center;justify-content:center}#lgsOv.on{display:flex}
-#lgsBox{background:#0f172a;border:1px solid #334155;border-radius:12px;width:min(1240px,98vw);height:min(94vh,960px);display:flex;flex-direction:column;overflow:hidden;color:#e2e8f0}
+#lgsOv{background:#0f172a}
+#lgsBox{background:#0f172a;border:0;border-radius:0;width:100vw;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;color:#e2e8f0}
+#lgsBox .lgCab{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:8px 14px;background:linear-gradient(90deg,#12355b,#0f172a 70%);border-bottom:3px solid #d62027}
+#lgsBox .lgLog{background:#fff;border-radius:8px;padding:4px 8px;display:flex;align-items:center}#lgsBox .lgLog img{height:46px;display:block}
+#lgsBox .lgTt{min-width:0;display:grid;gap:1px}#lgsBox .lgTt small{font-size:11.5px;color:#93c5fd;letter-spacing:.3px;text-transform:uppercase}
+#lgsBox .lgTt h3{font-size:22px;line-height:1.15;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lgsBox .lgTt span{font-size:12.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lgsBox .lgRel{text-align:right;display:grid;gap:2px}#lgsBox .lgRel b{font:700 30px/1 ui-monospace,Consolas,monospace;letter-spacing:1px}#lgsBox .lgRel span{font-size:12.5px;color:#cbd5e1}
+@media(max-width:700px){#lgsBox .lgCab{grid-template-columns:auto 1fr;gap:8px;padding:6px 10px}#lgsBox .lgLog img{height:30px}#lgsBox .lgTt{grid-column:1/-1;order:3}#lgsBox .lgTt h3{font-size:17px}#lgsBox .lgTt small{display:none}#lgsBox .lgRel b{font-size:20px}#lgsBox .lgRel span{font-size:11px}}
 #lgsBox .rh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #334155;flex-wrap:wrap}
 #lgsBox h3{margin:0;font-size:15px}#lgsBox .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #lgsBox select,#lgsBox input,#lgsBox textarea{background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:5px 7px;font:inherit;font-size:13px;box-sizing:border-box;width:100%}
@@ -497,7 +504,6 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 .lgPlan td.ok{color:#6ee7b7}.lgPlan td.falta{color:#fbbf24}
 #lgsPdf{width:100%;height:65vh;border:1px solid #334155;border-radius:8px;background:#fff}
 body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not(script){display:none!important}
-body.soLog #lgsOv{background:#0f172a}body.soLog #lgsBox{width:100vw;height:100dvh;max-height:none;border-radius:0;border:0}
 @media(max-width:700px){#lgsBox .g2{grid-template-columns:1fr}#lgsBox .fg{grid-template-columns:1fr 1fr}#lgsBox .fg .w2{grid-column:1/-1}#lgsBox table{font-size:12px}#lgsBox .hd select{max-width:100%}}
 </style>
 </head>
@@ -843,7 +849,10 @@ body.soLog #lgsOv{background:#0f172a}body.soLog #lgsBox{width:100vw;height:100dv
   </div>
 </div></div>
 <div id="lgsOv" role="dialog" aria-modal="true" aria-labelledby="lgsTit"><div id="lgsBox">
-  <div class="rh"><h3 id="lgsTit">Logística das operações</h3><div class="hd"><select id="lgsOp" aria-label="Operação"></select><button type="button" id="lgsNovaOp">+ Nova operação</button><button type="button" class="sec" id="lgsAtual" title="Atualizar">&#8635;</button><button type="button" class="sec" id="lgsSess" style="display:none">&#128100; <span id="lgsSessNome"></span></button><button type="button" id="lgsFecha" title="Fechar (Esc)">×</button></div></div>
+  <div class="lgCab"><div class="lgLog"><img id="lgsLogos" alt="Município de Braga · Proteção Civil Municipal"></div>
+    <div class="lgTt"><small>Logística das operações · Serviço Municipal de Proteção Civil de Braga</small><h3 id="lgsTit">Logística das operações</h3><span id="lgsSub"></span></div>
+    <div class="lgRel"><b id="lgsHora">--:--</b><span id="lgsData"></span></div></div>
+  <div class="rh"><div class="hd"><select id="lgsOp" aria-label="Operação"></select><button type="button" id="lgsNovaOp">+ Nova operação</button><button type="button" class="sec" id="lgsAtual" title="Atualizar">&#8635;</button><button type="button" class="sec" id="lgsSess" style="display:none">&#128100; <span id="lgsSessNome"></span></button><button type="button" id="lgsFecha" title="Fechar (Esc)">×</button></div></div>
   <div id="lgsInstrop"></div>
   <div id="lgsTabs" role="tablist"></div>
   <div id="lgsMsg" role="status"></div>
@@ -4875,7 +4884,13 @@ function lgMapaPrincipal(){if(typeof mapa==='undefined'||!mapa||LG_SO0)return;tr
 const LG_TABS=[['op','Operação'],['meios','Quadro de meios'],['ped','Pedidos'],['ali','Alimentação'],['comb','Combustível'],['out','Outros meios'],['forn','Fornecedores'],['dia','Diário'],['rel','Relatório']];
 function lgAbrir(tab,op){if(!lgPode())return;$('lgsOv').classList.add('on');if(op)LG.op=op;if(tab)LG.tab=tab;if(!LG.d)lgCarregar(true);lgDesenha()}
 function lgAEditar(){const a=document.activeElement;return !!(a&&$('lgsCorpo').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)}
-function lgDesenha(){LG.rt=(LG.rt||0)+1;
+function lgRelogio(){if(!$('lgsOv').classList.contains('on'))return;const d=new Date();
+  $('lgsHora').textContent=new Intl.DateTimeFormat('pt-PT',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(d);
+  const t=new Intl.DateTimeFormat('pt-PT',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);$('lgsData').textContent=t.charAt(0).toUpperCase()+t.slice(1)}
+setInterval(lgRelogio,1000);
+function lgDesenha(){LG.rt=(LG.rt||0)+1;try{if(!$('lgsLogos').src)$('lgsLogos').src=LOGOS_B64}catch(e){}lgRelogio();
+  {const o=lgOp(),f=x=>x?esc(x):'';$('lgsTit').textContent=o?o.nome:LG.ed.op==='novo'?'Nova operação':'Logística das operações';
+   $('lgsSub').innerHTML=o?[o.ocorrencia?'Ocorrência '+f(o.ocorrencia):'',f(o.tipologia),f(o.freguesia?psNomeF(o.freguesia):''),f(o.fase),o.estado==='Encerrada'?'<b style="color:#fbbf24">ENCERRADA</b>':'',o.cos?'COS: '+f(o.cos):''].filter(Boolean).join(' · '):''}
   $('lgsFecha').style.display=LG_SO0||lgSo()?'none':'';$('lgsSess').style.display=LG_SO0||lgSo()?'':'none';$('lgsSessNome').textContent=AUTH.s?AUTH.s.nome:'';
   const ops=lgL('operacoes').slice().sort((a,b)=>(a.estado==='Encerrada')-(b.estado==='Encerrada')||String(b.inicio).localeCompare(String(a.inicio)));
   $('lgsOp').innerHTML=ops.length?ops.map(o=>`<option value="${esc(o.id)}"${o.id===LG.op?' selected':''}>${esc(o.nome)}${o.ocorrencia?' · '+esc(o.ocorrencia):''}${o.estado==='Encerrada'?' (encerrada)':''}</option>`).join(''):'<option value="">Sem operações</option>';
