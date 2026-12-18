@@ -1,0 +1,88 @@
+"""Teste da logística: Necessidades TO (COS) e Pedidos SMPC, com servidor simulado. Uso: python3 testes/logistica.py [pasta do painel]"""
+import json,sys,time,threading,functools,http.server,os,shutil,datetime as D
+from playwright.sync_api import sync_playwright
+RAIZ=sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SAI=os.environ.get('IMAGENS','/tmp/lg')
+os.makedirs(SAI,exist_ok=True)
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=RAIZ));threading.Thread(target=srv.serve_forever,daemon=True).start()
+URL=f'http://localhost:{srv.server_port}/';CORS={'access-control-allow-origin':'*'}
+ag=D.datetime.now().strftime('%Y-%m-%dT%H:%M')
+DB={'v':1,'operacoes':[{'id':'op1','nome':'Incêndio urbano Maximinos','estado':'Ativa','inicio':ag,'fase':'Fase II','lat':41.55,'lon':-8.43}],
+    'meios':[{'id':'m1','op':'op1','meio':'VUCI 01','entidade':'Batalhão de Sapadores Bombeiros de Braga','elementos':5,'chegada':ag[:11]+'00:00'},{'id':'m2','op':'op1','meio':'VLCI 02','entidade':'Bombeiros Voluntários de Braga','elementos':4,'chegada':ag[:11]+'00:00'}],
+    'pedidos':[],'fornecedores':[{'id':'f1','nome':'Restaurante Teste','categoria':'Alimentação','preco':'8 €'}],'areas':[],'refeicoes':[],'combustivel':[],'outros':[],'diario':[],'recursos':[]}
+CFG={'tipos':['Alimentação','Água','Combustível','Máquinas','Outros'],'estPed':['Pedido','Aceite','Em preparação','A caminho','Entregue','Recusado','Cancelado'],'origens':['COS','Célula de logística'],'prior':['Normal','Urgente']}
+M=['mapa','logistica']
+def ses(id,nome):
+    x={'t':'t_'+id,'exp':int(time.time()*1000)+9e7,'id':id,'utilizador':nome,'nome':nome,'ver':M,'editar':M,'admin':False,'rel':False};SESS[x['t']]=x;return x
+SESS={}
+PAPEL={'t_COS':('pedir','COS Teste'),'t_SMPC':('gerir','SMPC Teste')}
+def rota(r):
+    u=r.request.url;ok=lambda j:r.fulfill(json=j,headers=CORS)
+    if u.startswith(URL) or 'cdnjs' in u or 'unpkg' in u:return r.continue_()
+    if 'script.google' in u and r.request.method=='POST':
+        o=json.loads(r.request.post_data or '{}');a=o.get('acao')
+        pap,quem=PAPEL.get(o.get('t'),('ver','?'))
+        if '"sessao"' in (r.request.post_data or ''):return ok(dict(ok=True,**SESS[o.get('t')]))
+        if a=='log_lista':
+            if o.get('v')==str(DB['v']):return ok({'ok':True,'igual':True})
+            d={k:v for k,v in DB.items() if k!='v'};return ok(dict(ok=True,v=str(DB['v']),papel=pap,quem=quem,cfg=CFG,**d))
+        if a=='log_gravar':
+            t={'Pedidos':'pedidos'}.get(o['tabela'],o['tabela'].lower());x=o['r']
+            if not x.get('id'):x['id']='p%d'%(len(DB[t])+1);x['criado_em']=D.datetime.now().isoformat();x['criado_por']=quem;DB[t].append(x)
+            else:
+                for i,y in enumerate(DB[t]):
+                    if y['id']==x['id']:DB[t][i]=dict(y,**x)
+            DB['v']+=1;return ok({'ok':True,'id':x['id']})
+        return ok({'ok':True})
+    if 'script.google' in u:return ok({'ocorrencias':[],'total':0})
+    return r.abort()
+erros=[]
+def conf(c,t):
+    print(('ok    ' if c else 'FALHA ')+t)
+    if not c:erros.append(t)
+with sync_playwright() as p:
+    ch=shutil.which('google-chrome');b=p.chromium.launch(**({'executable_path':ch} if ch else {}),args=['--no-sandbox'])
+    def abre(s,w=1300,h=900):
+        c=b.new_context(viewport={'width':w,'height':h},service_workers='block',locale='pt-PT',timezone_id='Europe/Lisbon');g=c.new_page()
+        g.on('pageerror',lambda e:(print('erro na página:',e),erros.append(str(e))));g.route('**/*',rota)
+        g.add_init_script(f"localStorage.setItem('smpc_sessao',JSON.stringify({json.dumps(s)}))");g.goto(URL,wait_until='domcontentloaded');g.wait_for_timeout(6000)
+        try:g.evaluate("$('alertaOk').click()")
+        except Exception:pass
+        return g
+    cos=abre(ses('COS','COS Teste'),420,860);smpc=abre(ses('SMPC','SMPC Teste'))
+    cos.evaluate("lgAbrir('nec','op1')");cos.wait_for_timeout(800)
+    tabs=cos.inner_text('#lgsTabs');conf('Necessidades TO' in tabs and 'Pedidos SMPC' not in tabs,'COS vê Necessidades TO e não vê Pedidos SMPC ('+tabs.replace(chr(10),' | ')+')')
+    cos.select_option('#lgf_tipo','Alimentação');cos.wait_for_timeout(300);cos.click('#lgPdTodos');cos.fill('#lgf_local_entrega','ZCR')
+    conf(cos.input_value('#lgf_quantidade')=='9 refeições','refeições calculadas pelos meios ('+cos.input_value('#lgf_quantidade')+')')
+    conf(not cos.query_selector('#lgf_fornecedor') and not cos.query_selector('#lgf_valor'),'COS não tem fornecedor nem valor no formulário')
+    cos.click('#lgNcGrava');cos.wait_for_timeout(1500)
+    conf(cos.is_visible('#lgNcOk') and 'n.º 1' in cos.inner_text('#lgNcOk'),'janela de confirmação com o número ('+cos.inner_text('#lgNcOk').replace(chr(10),' | ')+')')
+    cos.screenshot(path=SAI+'/1_confirmacao.png');cos.click('#lgNcOkBt')
+    conf('Recebido pelo SMPC' in cos.inner_text('#lgsCorpo'),'COS: estado "Recebido pelo SMPC, a aguardar resposta"')
+    # SMPC recebe
+    smpc.evaluate("lgCarregar(true)");smpc.wait_for_timeout(1500)
+    conf('Novo pedido de logística' in smpc.inner_text('#alertaOv') and 'n.º 1' in smpc.inner_text('#alertaOv'),'SMPC recebe alerta do pedido n.º 1')
+    smpc.evaluate("$('alertaOk').click();lgAbrir('ped','op1')");smpc.wait_for_timeout(800)
+    tabs=smpc.inner_text('#lgsTabs');conf('Necessidades TO' in tabs and 'Pedidos SMPC' in tabs,'SMPC vê os dois separadores')
+    conf(not smpc.query_selector('#lgf_tipo') and 'Escolha um pedido' in smpc.inner_text('#lgsCorpo'),'Pedidos SMPC sem formulário de novo pedido')
+    smpc.screenshot(path=SAI+'/2_smpc_lista.png')
+    smpc.click('.lgPd');smpc.wait_for_timeout(600)
+    conf(smpc.query_selector('#lgf_fornecedor') is not None,'SMPC abre o pedido com fornecedor')
+    smpc.fill('#lgf_fornecedor','Restaurante Teste');smpc.fill('#lgf_valor','72');smpc.select_option('#lgf_estado','Aceite');smpc.fill('#lgf_entrega_por','SMPC (Lino)')
+    smpc.click('#lgPdGrava');smpc.wait_for_timeout(1500);smpc.screenshot(path=SAI+'/3_smpc_tratado.png')
+    # COS vê atualização
+    cos.evaluate("lgCarregar(true)");cos.wait_for_timeout(1500)
+    al=cos.inner_text('#alertaOv') if cos.is_visible('#alertaOv') else ''
+    conf('Pedido atualizado pelo SMPC' in al and 'Aceite' in al,'COS recebe aviso da mudança de estado')
+    cos.evaluate("$('alertaOk').click()");cos.evaluate("lgDesenha()");cos.wait_for_timeout(300)
+    corpo=cos.inner_text('#lgsCorpo');conf('Aceite' in corpo and 'SMPC (Lino)' in corpo,'COS vê estado Aceite e quem leva')
+    conf('Restaurante' not in corpo and '72' not in corpo,'COS não vê fornecedor nem valor')
+    cos.screenshot(path=SAI+'/4_cos_atualizado.png',full_page=True)
+    # COS já não pode alterar
+    cos.click('.lgPd');cos.wait_for_timeout(400);conf(not cos.query_selector('#lgNcGrava'),'pedido aceite já não é editável pelo COS')
+    # SMPC regista pedido por telefone em Necessidades
+    smpc.evaluate("LG.tab='nec';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.select_option('#lgf_tipo','Combustível');smpc.fill('#lgf_quantidade','200 L');smpc.click('#lgNcGrava');smpc.wait_for_timeout(1500)
+    conf('n.º 2' in smpc.inner_text('#lgNcOk'),'SMPC regista pedido n.º 2 em nome do COS');smpc.click('#lgNcOkBt')
+    b.close()
+print(f'{len(erros)} falha(s)');sys.exit(bool(erros))
