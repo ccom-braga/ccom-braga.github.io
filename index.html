@@ -499,6 +499,9 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 .lgEst.Pedido{background:#c2410c}.lgEst.Aceite,.lgEst.Em{background:#1d4ed8}.lgEst.A{background:#7c3aed}.lgEst.Entregue{background:#15803d}.lgEst.Recusado,.lgEst.Cancelado{background:#475569}
 .lgPd .rb button{padding:4px 8px;font-size:12px}
 .lgFo{border:1px solid #334155;border-radius:8px;padding:7px 9px;display:grid;gap:2px;background:#0b1220;font-size:12.5px;cursor:pointer}.lgFo b{font-size:13.5px}.lgFo a{color:#60a5fa}.lgFo.off{opacity:.5}
+.lgTb{overflow-x:auto}#lgsBox td a{color:#60a5fa}#lgsBox tr.off,.lgFo.fe{opacity:.6}#lgsBox tr.sel{background:#1e3a8a55}.lgFo .t{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.lgAb{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}.lgAb.ab{background:#065f46;color:#d1fae5}.lgAb.fe{background:#7f1d1d;color:#fee2e2}.lgAb.cf{background:#78350f;color:#fef3c7}
+.lgDisp{border-color:#2563eb!important}.lgMe{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px;margin:4px 0}.lgMe label{display:flex!important;gap:6px;align-items:center;background:#0b1220;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:12.5px}.lgMe label.ja{opacity:.55}.lgMe input{width:auto!important}
 .lgFos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .lgDi{border-left:3px solid #334155;padding:2px 0 2px 8px;font-size:12.5px}.lgDi small{color:#94a3b8}
 .lgPlan td.ok{color:#6ee7b7}.lgPlan td.falta{color:#fbbf24}
@@ -4881,7 +4884,7 @@ function lgMapaPrincipal(){if(typeof mapa==='undefined'||!mapa||LG_SO0)return;tr
       .bindPopup(`<b>${esc(o.nome)}</b><br>${esc(o.fase||'')} · ${lgPresentes(o.id)} operacionais${n?`<br><b style="color:#dc2626">${n} pedido(s) por tratar</b>`:''}<br><a href="#" onclick="lgAbrir('op','${esc(o.id)}');return false">Abrir a logística</a>`).addTo(gLg)})}catch(e){}}
 
 /* ---------- janela ---------- */
-const LG_TABS=[['op','Operação'],['meios','Quadro de meios'],['ped','Pedidos'],['ali','Alimentação'],['comb','Combustível'],['out','Outros meios'],['forn','Fornecedores'],['dia','Diário'],['rel','Relatório']];
+const LG_TABS=[['op','Operação'],['meios','Quadro de meios'],['ped','Pedidos'],['ali','Alimentação'],['comb','Combustível'],['out','Outros meios'],['forn','Fornecedores'],['rec','Meios complementares'],['dia','Diário'],['rel','Relatório']];
 function lgAbrir(tab,op){if(!lgPode())return;$('lgsOv').classList.add('on');if(op)LG.op=op;if(tab)LG.tab=tab;if(!LG.d)lgCarregar(true);lgDesenha()}
 function lgAEditar(){const a=document.activeElement;return !!(a&&$('lgsCorpo').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)}
 function lgRelogio(){if(!$('lgsOv').classList.contains('on'))return;const d=new Date();
@@ -4903,8 +4906,8 @@ function lgDesenha(){LG.rt=(LG.rt||0)+1;try{if(!$('lgsLogos').src)$('lgsLogos').
   if(LG.erro&&!LG.d){$('lgsCorpo').innerHTML=`<p class="rn" style="color:#fbbf24">${esc(LG.erro)}</p>`;return}
   if(!LG.d){$('lgsCorpo').innerHTML='<p class="rn">A carregar…</p>';return}
   if(LG.mapa){try{LG.mapa.remove()}catch(e){}LG.mapa=null}
-  if(!op&&LG.tab!=='forn'&&!(LG.tab==='op'&&LG.ed.op==='novo')){$('lgsCorpo').innerHTML=`<p class="rn">Ainda não há operações. ${lgEscreve()?'Carregue em <b>+ Nova operação</b> para abrir a primeira.':''}</p>`;return}
-  ({op:lgTabOp,meios:lgTabMeios,ped:lgTabPed,ali:lgTabAli,comb:lgTabComb,out:lgTabOut,forn:lgTabForn,dia:lgTabDia,rel:lgTabRel}[LG.tab]||lgTabOp)(op)}
+  if(!op&&LG.tab!=='forn'&&LG.tab!=='rec'&&!(LG.tab==='op'&&LG.ed.op==='novo')){$('lgsCorpo').innerHTML=`<p class="rn">Ainda não há operações. ${lgEscreve()?'Carregue em <b>+ Nova operação</b> para abrir a primeira.':''}</p>`;return}
+  ({op:lgTabOp,meios:lgTabMeios,ped:lgTabPed,ali:lgTabAli,comb:lgTabComb,out:lgTabOut,forn:lgTabForn,rec:lgTabRec,dia:lgTabDia,rel:lgTabRel}[LG.tab]||lgTabOp)(op)}
 function lgInstrop(op){const n=lgPresentes(op.id),f=(lgCfg().fases||[]).indexOf(op.fase),e=(String(op.enquadramento||'').match(/^(iii|ii|i)\b/)||[])[1];
   const smpc=f>=2||n>=36;let t;
   if(smpc)t=`<b>Sustentação logística a cargo do SMPC.</b> ${f>=2?'Fase II do SGO ou superior.':'36 ou mais operacionais no TO.'} O SMPC pode acionar a Cruz Vermelha e o CNE para distribuir as refeições; o Município suporta o combustível das viaturas.`;
@@ -5071,6 +5074,7 @@ function lgTabPed(op){const ed=LG.ed.ped,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P
   $('lgsCorpo').innerHTML=lgListas()+`<fieldset><legend>${r?'Pedido':'Novo pedido ao SMPC'}</legend>${pode?`<div class="fg">${lgCampos(C,r)}</div>
     <div class="rb"><button type="button" id="lgPdGrava">${r?'Guardar':'Enviar pedido ao SMPC'}</button>${r?'<button type="button" class="sec" id="lgPdNovo">Novo pedido</button>':''}${r&&lgPede()&&r.estado==='Pedido'?'<button type="button" class="perigo" id="lgPdCanc">Cancelar o pedido</button>':''}${r&&lgGere()?'<button type="button" class="perigo" id="lgPdApaga">Apagar</button>':''}</div>`:
     r?`<p class="rn">${esc(r.tipo)} · ${esc(r.estado)}${r.resposta?' · '+esc(r.resposta):''}</p><div class="rb"><button type="button" class="sec" id="lgPdNovo">Novo pedido</button></div>`:'<p class="rn">Só consulta.</p>'}</fieldset>
+    ${lgGere()||lgVe()?'<div id="lgPdDisp"></div>':''}
     <fieldset><legend>Pedidos da operação</legend><div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="abertos" style="width:auto"${LG.filtro!=='todos'?' checked':''}> Por concluir</label><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="todos" style="width:auto"${LG.filtro==='todos'?' checked':''}> Todos (${P.length})</label></div>
     ${L.map(p=>`<div class="lgPd${p.prioridade==='Urgente'?' urg':''}${p.estado==='Pedido'?' ped':''}${LG_FIM.includes(p.estado)?' fim':''}" data-id="${esc(p.id)}">
       <div class="t"><b>${esc(p.tipo)}${p.quantidade?' · '+esc(p.quantidade):''}${p.prioridade==='Urgente'?' <span style="color:#f87171">URGENTE</span>':''}</b><span class="lgEst ${esc(String(p.estado).split(' ')[0])}">${esc(p.estado)}</span></div>
@@ -5080,6 +5084,9 @@ function lgTabPed(op){const ed=LG.ed.ped,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P
       ${lgGere()&&!LG_FIM.includes(p.estado)?`<div class="rb">${est.slice(est.indexOf(p.estado)+1).filter(e=>e!=='Cancelado').map(e=>`<button type="button" class="${e==='Recusado'?'sec':''}" data-p="${esc(p.id)}" data-e="${esc(e)}">${esc(e)}</button>`).join('')}${lgAtalho(p)}</div>`:''}
       ${lgGere()&&p.estado==='Entregue'?`<div class="rb">${lgAtalho(p)}</div>`:''}</div>`).join('')||'<p class="rn">Sem pedidos.</p>'}</fieldset>`;
   $('lgsCorpo').querySelectorAll('input[name="lgPf"]').forEach(i=>i.onchange=()=>{LG.filtro=i.value;lgDesenha()});
+  const disp=()=>{if(!$('lgPdDisp'))return;const t=$('lgf_tipo')?$('lgf_tipo').value:(r&&r.tipo),x=[($('lgf_descricao')||{}).value,($('lgf_quantidade')||{}).value].filter(Boolean).join(' ')||(r?[r.descricao,r.quantidade].join(' '):'');
+    $('lgPdDisp').innerHTML=lgDispHtml(op,t,x);lgDispLiga(op,t,x)};
+  disp();['lgf_tipo','lgf_descricao','lgf_quantidade'].forEach(k=>{if($(k))$(k).addEventListener(k==='lgf_tipo'?'change':'input',()=>{clearTimeout(LG.tDisp);LG.tDisp=setTimeout(disp,250)})});
   $('lgsCorpo').querySelectorAll('.lgPd').forEach(d=>d.onclick=ev=>{if(ev.target.closest('button,a'))return;LG.ed.ped=d.dataset.id;lgDesenha();$('lgsCorpo').scrollTop=0});
   $('lgsCorpo').querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const p=P.find(x=>x.id===b.dataset.p);if(!p)return;
     let resp=p.resposta||'';if(b.dataset.e==='Recusado'){const q=await pergunta('Recusar este pedido? Indique o motivo, que fica visível para quem pediu.',{sim:'Recusar',motivo:1,perigo:true});if(!q)return;if(q.motivo)resp=q.motivo}
@@ -5108,7 +5115,7 @@ const lgVref=t=>{const v=(lgCfg().valores||{})[t];return v!=null&&v!==''?lgNum(v
 function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),pre=lgPre('ali');
   const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'&&/restaur|refor/i.test(f.categoria)),c=lgCfg(),agora=lgAg(),pres=lgPresentes(op.id),tipos=c.refeicoes||Object.keys(LG_VREF0);
   const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'tipo',l:'Tipo de refeição',t:'sel',op:tipos,def:()=>lgTipoHora(lgAg())},{k:'n',l:'N.º de refeições',t:'n',def:pres||''},
-    {k:'fornecedor',l:'Fornecedor',t:'sel',op:forn.map(f=>[f.nome,f.nome+(f.preco?' · '+f.preco:'')]).concat([['Outro','Outro (indicar nas observações)']]),vazio:'—'},
+    {k:'fornecedor',l:'Fornecedor (abertos e mais próximos primeiro)',t:'sel',op:lgFornOrd(forn,op).map(({f,d,km})=>[f.nome,f.nome+(km!=null?' · '+lgKmTxt(km):'')+' · '+(d.e==='aberto'?'aberto':d.e==='fechado'?'fechado':'horário?')+(f.preco?' · '+f.preco:'')]).concat([['Outro','Outro (indicar nas observações)']]),vazio:'—'},
     {k:'preco_ref',l:'Valor de referência / refeição (€)',t:'n'},{k:'preco_unit',l:'Preço contratado / refeição (€)',t:'n'},{k:'valor',l:'Valor total (€)',t:'n'},
     {k:'local',l:'Onde',t:'sel',op:c.localRef||['No TO','No restaurante']},{k:'entidade',l:'Entidade servida',list:'lgdEnt',ph:'Vazio = todas as forças no TO'},
     {k:'doc_tipo',l:'Documento de despesa',t:'sel',op:c.docTipos||[],vazio:'—'},{k:'doc_num',l:'N.º do documento'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Alimentação','Água'])},
@@ -5123,6 +5130,8 @@ function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).loc
   const tot=L.reduce((s,x)=>s+lgNum(x.n),0),tv=L.reduce((s,x)=>s+lgNum(x.valor),0),tr=L.reduce((s,x)=>s+lgNum(x.n)*ref(x),0),td=tv-tr;
   const difTxt=v=>!v?'0,00 €':`<span style="color:${v>0?'#f87171':'#6ee7b7'}">${v>0?'+':'−'}${lgEur(Math.abs(v))}</span>`;
   const r0=pre?{pedido:pre.pedido,n:(String(pre.p.quantidade||'').match(/\d+/)||[''])[0]||pres,tipo:lgTipoHora(lgAg())}:LG.preAli||null;LG.preAli=null;
+  const rEd=LG.ed.ali&&LG.ed.ali!=='novo'?L.find(x=>x.id===LG.ed.ali):null;
+  LG.aliSel=new Set(rEd?String(rEd.meios||'').split(',').filter(Boolean):r0&&r0.todos?['*']:[]);
   const vrefs=`<details><summary class="rn" style="cursor:pointer">Valores de referência por refeição (Diretiva Financeira 2026, Tabela n.º 4): ${tipos.map(t=>esc(t)+' '+lgEur(lgVref(t))).join(' · ')}</summary>
     <div class="fg">${tipos.map(t=>`<label>${esc(t)} (€)<input type="number" step="any" min="0" class="lgVr" data-t="${esc(t)}" value="${lgVref(t)}"${lgGere()?'':' disabled'}></label>`).join('')}</div>
     ${lgGere()?'<div class="rb"><button type="button" id="lgVrGrava">Guardar valores de referência</button><span class="rn">Confirme-os pela Diretiva Financeira em vigor. Valem para todos os registos novos.</span></div>':''}</details>`;
@@ -5137,12 +5146,29 @@ function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).loc
     if(mudouForn||!$('lgf_preco_unit').value){const p=lgPreco(f,t);if(p)$('lgf_preco_unit').value=p}
     const pu=lgNum($('lgf_preco_unit').value);if(pu&&n)$('lgf_valor').value=(pu*n).toFixed(2)};
   if(r0&&!LG.ed.ali)Object.entries(r0).forEach(([k,v])=>{const e=$('lgf_'+k);if(e&&v!=null&&v!=='')e.value=v});
-  lgLigaBloco({tab:'ali',tabela:'Refeicoes',C,liga:()=>{if(!$('lgf_tipo'))return;
+  // meios no TO à hora da refeição: escolher os meios e o n.º de refeições soma-se sozinho
+  const meiosBox=()=>{const box=$('lgAliMe');if(!box)return;const h=($('lgf_hora').value||lgAg()).slice(0,16),t=$('lgf_tipo').value,dia=h.slice(0,10);
+    const ME=lgDaOp('meios').filter(m=>(!m.chegada||m.chegada<=h)&&(!m.desmob||m.desmob>h)).sort((a,b)=>String(a.entidade).localeCompare(String(b.entidade),'pt')||String(a.meio).localeCompare(String(b.meio),'pt'));
+    const ja=new Set(L.filter(x=>x.tipo===t&&String(x.hora).slice(0,10)===dia&&x.id!==LG.ed.ali).flatMap(x=>String(x.meios||'').split(',')).filter(Boolean));
+    if(LG.aliSel.has('*')){LG.aliSel=new Set(ME.filter(m=>!ja.has(m.id)).map(m=>m.id))}
+    const ids=new Set(ME.map(m=>m.id));[...LG.aliSel].forEach(i=>{if(!ids.has(i))LG.aliSel.delete(i)});
+    const falta=ME.filter(m=>!ja.has(m.id));
+    box.innerHTML=`<div class="rb"><b class="rn">Meios a servir (${ME.length} no TO às ${esc(lgH(h))}; ${ME.length-falta.length} já servidos de ${esc(t.toLowerCase())} neste dia)</b>
+      <button type="button" class="sec" id="lgAliFalta">Selecionar os ${falta.length} que faltam</button><button type="button" class="sec" id="lgAliLimpa">Limpar</button><span class="rn" id="lgAliSoma"></span></div>
+      <div class="lgMe">${ME.map(m=>`<label class="${ja.has(m.id)?'ja':''}"><input type="checkbox" value="${esc(m.id)}"${LG.aliSel.has(m.id)?' checked':''}> <span><b>${esc(m.meio||'')}</b> ${esc(m.entidade||'')} · ${esc(m.elementos||0)} el.${ja.has(m.id)?' <small>(já servido)</small>':''}</span></label>`).join('')||'<p class="rn">Não há meios no TO a esta hora. Registe-os no Quadro de meios (ou importe a lista da CSREPC).</p>'}</div>`;
+    const soma=()=>{const S=ME.filter(m=>LG.aliSel.has(m.id));$('lgAliSoma').textContent=S.length?`${S.length} meio(s) · ${S.reduce((a,m)=>a+lgNum(m.elementos),0)} refeições`:'';
+      if(S.length){$('lgf_n').value=S.reduce((a,m)=>a+lgNum(m.elementos),0);$('lgf_entidade').value=[...new Set(S.map(m=>m.entidade).filter(Boolean))].join('; ').slice(0,118)}};
+    box.querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{i.checked?LG.aliSel.add(i.value):LG.aliSel.delete(i.value);soma();calc(false)});
+    $('lgAliFalta').onclick=()=>{LG.aliSel=new Set(falta.map(m=>m.id));meiosBox();calc(false)};$('lgAliLimpa').onclick=()=>{LG.aliSel=new Set();meiosBox()};
+    soma()};
+  lgLigaBloco({tab:'ali',tabela:'Refeicoes',C,antes:r=>{r.meios=[...LG.aliSel].filter(x=>x!=='*').join(',')},liga:()=>{if(!$('lgf_tipo'))return;
+    const fg=$('lgGrava').closest('fieldset').querySelector('.fg');fg.insertAdjacentHTML('afterend','<div id="lgAliMe"></div>');meiosBox();
+    ['lgf_hora','lgf_tipo'].forEach(k=>$(k).addEventListener('change',()=>setTimeout(()=>{meiosBox();calc(false)},0)));
     $('lgf_fornecedor').addEventListener('change',()=>calc(true));['lgf_n','lgf_preco_unit'].forEach(i=>$(i).addEventListener('input',()=>calc(false)));
     $('lgf_tipo').addEventListener('change',()=>{$('lgf_preco_ref').dataset.mexido='';calc(true)});$('lgf_preco_ref').addEventListener('input',()=>$('lgf_preco_ref').dataset.mexido='1');
     $('lgf_hora').addEventListener('change',()=>{$('lgf_tipo').value=lgTipoHora($('lgf_hora').value);$('lgf_preco_ref').dataset.mexido='';calc(true)});
     if(!LG.ed.ali)calc(false)}});
-  $('lgsCorpo').querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const x=linhas[+b.dataset.per];LG.preAli={hora:x.ts,tipo:x.t,n:Math.max(0,x.pres-x.reg)||x.pres};LG.ed.ali=null;lgDesenha()});
+  $('lgsCorpo').querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const x=linhas[+b.dataset.per];LG.preAli={hora:x.ts,tipo:x.t,n:Math.max(0,x.pres-x.reg)||x.pres,todos:1};LG.ed.ali=null;lgDesenha()});
   if($('lgVrGrava'))$('lgVrGrava').onclick=async()=>{const v={};document.querySelectorAll('.lgVr').forEach(i=>v[i.dataset.t]=i.value);
     try{const j=await authPost({acao:'log_valores',t:AUTH.s.t,valores:v});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível guardar.',1);return}lgMsg('Valores de referência guardados.');LG.v='';await lgCarregar(true)}catch(e){lgMsg('Sem ligação ao servidor.',1)}}}
 
@@ -5185,23 +5211,29 @@ function lgTabOut(op){const L=lgDaOp('outros').sort((a,b)=>String(b.hora).locale
   lgLigaBloco({tab:'out',tabela:'OutrosMeios',C})}
 
 /* ---------- Fornecedores (Anexo A) ---------- */
-function lgTabForn(){const F=lgL('fornecedores'),c=lgCfg(),ed=LG.ed.forn,r=ed&&ed!=='novo'?F.find(x=>x.id===ed):null,gere=lgGere();
+function lgTabForn(op){const F=lgL('fornecedores'),c=lgCfg(),ed=LG.ed.forn,r=ed&&ed!=='novo'?F.find(x=>x.id===ed):null,gere=lgGere(),ts=lgHoraRef(op);
   const C=[{k:'categoria',l:'Categoria',t:'sel',op:c.catForn||[]},{k:'nome',l:'Nome',w:2},{k:'preco',l:'Preço',ph:'Ex.: 10,00 € · Reforços 3 €'},{k:'contacto_nome',l:'Pessoa de contacto'},
-    {k:'telefone',l:'Contacto principal'},{k:'telefone2',l:'Contacto alternativo'},{k:'horario',l:'Horário de contacto'},{k:'email',l:'Email'},{k:'morada',l:'Morada',w:2},{k:'ferias',l:'Férias / folgas'},
-    {k:'ativo',l:'Ativo',t:'sel',op:[['sim','Sim'],['nao','Não']]},{k:'obs',l:'Observações',t:'ta',w:3}];
-  const tel=t=>String(t||'').split(/\s*(?:[,;]|\be\b|\bou\b|–|-(?=\s))\s*/).map(x=>x.trim()).filter(Boolean).map(x=>{const d=x.replace(/[^\d+]/g,'');return d.length>=9?`<a href="tel:${esc(d)}">${esc(x)}</a>`:esc(x)}).join(' · ');
-  const cats=(c.catForn||[]).filter(k=>F.some(f=>f.categoria===k));
-  $('lgsCorpo').innerHTML=`${gere?`<fieldset><legend>${r?'Alterar fornecedor':'Novo fornecedor'}</legend><div class="fg">${lgCampos(C,r)}</div><div class="rb"><button type="button" id="lgGrava">${r?'Guardar':'Acrescentar'}</button>${r?'<button type="button" class="sec" id="lgNovo">Novo</button><button type="button" class="perigo" id="lgApaga">Apagar</button>':''}
-    <span style="flex:1"></span><button type="button" class="sec" id="lgFImp">📥 Importar de Excel</button><input type="file" id="lgFFich" accept=".xlsx,.xls,.csv" hidden></div>
-    <p class="rn">O Excel deve ter uma linha por fornecedor com as colunas Categoria, Nome, Preço, Pessoa de contacto, Contacto principal, Contacto alternativo, Horário, Email, Morada, Férias e Observações. Fornecedores com o mesmo nome e categoria são atualizados.</p></fieldset>`:''}
-    ${cats.map(k=>`<fieldset><legend>${esc(k)}</legend><div class="lgFos">${F.filter(f=>f.categoria===k).sort((a,b)=>(a.ativo==='nao')-(b.ativo==='nao')||String(a.nome).localeCompare(String(b.nome),'pt')).map(f=>`<div class="lgFo${f.ativo==='nao'?' off':''}" data-id="${esc(f.id)}"><b>${esc(f.nome)}</b>
-      ${f.preco?`<span>${esc(f.preco)}</span>`:''}${f.contacto_nome?`<span>${esc(f.contacto_nome)}</span>`:''}${f.telefone?`<span>${tel(f.telefone)}</span>`:''}${f.telefone2?`<span>${tel(f.telefone2)}</span>`:''}
+    {k:'telefone',l:'Contacto principal'},{k:'telefone2',l:'Contacto alternativo'},{k:'horario',l:'Horário de funcionamento',ph:'Ex.: 09:00 – 15:00 e 18:30 – 22:00 · sáb. 09:00 – 13:00'},{k:'email',l:'Email'},{k:'morada',l:'Morada',w:2},{k:'ferias',l:'Férias / folgas',ph:'Ex.: 15 a 31 de agosto · folga à 2.ª feira'},
+    {k:'lat',l:'Latitude',t:'n',neg:1},{k:'lon',l:'Longitude',t:'n',neg:1},{k:'ativo',l:'Ativo',t:'sel',op:[['sim','Sim'],['nao','Não']]},{k:'obs',l:'Observações',t:'ta',w:3}];
+  const cats=(c.catForn||[]).filter(k=>F.some(f=>f.categoria===k)),semLoc=F.filter(f=>f.lat===''||f.lat==null),O=lgFornOrd(F,op,ts);
+  $('lgsCorpo').innerHTML=`${gere?`<fieldset><legend>${r?'Alterar fornecedor':'Novo fornecedor'}</legend><div class="fg">${lgCampos(C,r)}</div><div class="rb"><button type="button" id="lgGrava">${r?'Guardar':'Acrescentar'}</button>${r?'<button type="button" class="sec" id="lgNovo">Novo</button><button type="button" class="sec" id="lgFoLoc1">📍 Localizar pela morada</button><button type="button" class="perigo" id="lgApaga">Apagar</button>':''}
+    <span style="flex:1"></span><button type="button" class="sec" id="lgFImp">📥 Importar de Excel</button><input type="file" id="lgFFich" accept=".xlsx,.xls,.csv" hidden>${semLoc.length?`<button type="button" class="sec" id="lgFoLoc">📍 Localizar ${semLoc.length} sem coordenadas</button>`:''}</div>
+    <p class="rn">O Excel deve ter uma linha por fornecedor com as colunas Categoria, Nome, Preço, Pessoa de contacto, Contacto principal, Contacto alternativo, Horário, Email, Morada, Férias e Observações. Fornecedores com o mesmo nome e categoria são atualizados (as coordenadas mantêm-se).</p></fieldset>`:''}
+    <fieldset><legend>Disponibilidade</legend><div class="rb"><label class="rn">Dia e hora de referência <input type="datetime-local" id="lgFoHora" value="${esc(ts)}" style="width:auto"></label><button type="button" class="sec" id="lgFoAgora">Agora</button>
+      <span class="rn">${op&&op.lat?'Ordenado: abertos primeiro, depois do mais próximo para o mais distante de '+esc(op.nome||'a operação')+'.':'<b style="color:#fbbf24">A operação não tem coordenadas: só ordena por disponibilidade.</b>'}</span></div>
+      <p class="rn">O estado lê o horário e as férias/folgas escritos na ficha (feriados nacionais e o 24 de junho incluídos). "Por confirmar" quando não há horário; confirme sempre por telefone.</p></fieldset>
+    ${cats.map(k=>`<fieldset><legend>${esc(k)}</legend><div class="lgFos">${O.filter(x=>x.f.categoria===k).map(({f,d,km})=>`<div class="lgFo${f.ativo==='nao'?' off':''}${d.e==='fechado'?' fe':''}" data-id="${esc(f.id)}"><div class="t"><b>${esc(f.nome)}</b><span class="lgAb ${d.e==='aberto'?'ab':d.e==='fechado'?'fe':'cf'}">${esc(d.t)}</span></div>
+      ${km!=null?`<span><b>${lgKmTxt(km)}</b> da operação${op&&op.lat?` · <a href="https://www.google.com/maps/dir/?api=1&origin=${f.lat},${f.lon}&destination=${op.lat},${op.lon}" target="_blank" rel="noopener">trajeto</a>`:''}</span>`:(f.lat?'':'<small style="color:#fbbf24">Sem localização</small>')}
+      ${f.preco?`<span>${esc(f.preco)}</span>`:''}${f.contacto_nome?`<span>${esc(f.contacto_nome)}</span>`:''}${f.telefone?`<span>${lgTels(f.telefone)}</span>`:''}${f.telefone2?`<span>${lgTels(f.telefone2)}</span>`:''}
       ${f.horario?`<small>Horário: ${esc(f.horario)}</small>`:''}${f.ferias?`<small>Férias / folgas: ${esc(f.ferias)}</small>`:''}${f.morada?`<small>${esc(f.morada)}</small>`:''}${f.obs?`<small>${esc(f.obs)}</small>`:''}</div>`).join('')}</div></fieldset>`).join('')||'<p class="rn">Ainda não há fornecedores. Importe a lista do Anexo A da INSTROP.</p>'}`;
+  $('lgFoHora').onchange=()=>{LG.fornHora=$('lgFoHora').value||null;lgDesenha()};$('lgFoAgora').onclick=()=>{LG.fornHora=null;lgDesenha()};
   $('lgsCorpo').querySelectorAll('.lgFo').forEach(d=>d.onclick=ev=>{if(ev.target.closest('a')||!gere)return;LG.ed.forn=d.dataset.id;lgDesenha();$('lgsCorpo').scrollTop=0});
   if(!gere)return;
   $('lgGrava').onclick=async()=>{const v=Object.assign(lgLer(C),{id:r?r.id:''});const id=await lgGravar('Fornecedores',v,'Fornecedor guardado.');if(id){LG.ed.forn=null;lgDesenha()}};
   if($('lgNovo'))$('lgNovo').onclick=()=>{LG.ed.forn=null;lgDesenha()};
   if($('lgApaga'))$('lgApaga').onclick=()=>lgApagar('Fornecedores',r.id);
+  if($('lgFoLoc1'))$('lgFoLoc1').onclick=async()=>{lgMsg('A procurar a morada…');const g=await lgGeocodifica(lgLer(C));if(!g){lgMsg('Não encontrei a morada. Indique a latitude e a longitude.',1);return}$('lgf_lat').value=g.lat;$('lgf_lon').value=g.lon;lgMsg('Encontrado: '+g.loc_fonte.slice(5,90)+'. Confirme e guarde.')};
+  if($('lgFoLoc'))$('lgFoLoc').onclick=()=>lgLocalizarTodos('Fornecedores',semLoc,lgGeocodifica);
   $('lgFImp').onclick=()=>$('lgFFich').click();
   $('lgFFich').onchange=async()=>{const f=$('lgFFich').files[0];if(!f)return;try{const X=await accXlsx(),wb=X.read(await f.arrayBuffer());
     const rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}),k=(o,...n)=>{const e=Object.keys(o).find(x=>n.some(y=>norm(x).replace(/[^a-z]/g,'').startsWith(y)));return e?String(o[e]).trim():''};
@@ -5340,6 +5372,124 @@ async function lgXlsAnepc(op){let X;try{X=await accXlsx()}catch(e){lgMsg(e.messa
   const nomes=['Alimentação por dia','Alimentação Anexo 1','Combustível Anexo 2','Combustível por entidade','Veículos Anexo 1','Equipamentos Anexo 1','Outras despesas','Meios empenhados'];
   A.S.forEach((s,i)=>{const nn=r=>r.map((v,k)=>(s.num||[]).includes(k)?num(v):v);add(nomes[i]||s.t,[[s.t],s.h].concat(s.b.map(nn)).concat([nn(s.f)]),s.h.map(h=>Math.max(10,Math.min(34,String(h).length+6))))});
   X.writeFile(wb,`ANEPC_${String(op.ocorrencia||op.nome||'operacao').replace(/[^\w-]+/g,'_')}.xlsx`)}
+
+/* ---------- Disponibilidade e distância dos fornecedores ---------- */
+const LG_MES={janeiro:1,fevereiro:2,'março':3,marco:3,abril:4,maio:5,junho:6,julho:7,agosto:8,setembro:9,outubro:10,novembro:11,dezembro:12};
+function lgPascoa(a){const b=a%19,c=Math.floor(a/100),d=a%100,e=Math.floor(c/4),f=c%4,g=Math.floor((c+8)/25),h=Math.floor((c-g+1)/3),i=(19*b+c-e-h+15)%30,k=Math.floor(d/4),l=d%4,m=(32+2*f+2*k-i-l)%7,n=Math.floor((b+11*i+22*m)/451),mes=Math.floor((i+m-7*n+114)/31),dia=((i+m-7*n+114)%31)+1;return new Date(a,mes-1,dia,12)}
+function lgFeriado(d){const md=(d.getMonth()+1)+'-'+d.getDate();if(['1-1','4-25','5-1','6-10','8-15','10-5','11-1','12-1','12-8','12-25','6-24'].includes(md))return true; // 24 de junho: feriado municipal de Braga
+  const p=lgPascoa(d.getFullYear()),dd=n=>{const x=new Date(p);x.setDate(x.getDate()+n);return (x.getMonth()+1)+'-'+x.getDate()};return [dd(-2),dd(0),dd(60)].includes(md)}
+function lgDiaTok(t){t=norm(t).replace(/\./g,'');return /^dom/.test(t)?0:/^(seg|2)/.test(t)?1:/^(ter|3)/.test(t)?2:/^(qua|4)/.test(t)?3:/^(qui|5)/.test(t)?4:/^(sex|6)/.test(t)?5:/^sab/.test(t)?6:/^fer/.test(t)?'F':null}
+function lgMin(t){const m=String(t).match(/(\d{1,2})\s*[:h]\s*(\d{2})?/);return m?Math.min(1440,+m[1]*60+(+m[2]||0)):null}
+/* lê um horário em texto livre: devolve {sempre, fechado:[[a,b]], seg:[{dias:Set|null, r:[[a,b]]}], aprox} */
+function lgHorario(txt){const s=String(txt||'').trim(),n=norm(s);if(!s)return null;
+  const H={seg:[],fechado:[],aprox:false};
+  if(!/fechad/.test(n)&&/(^|[^\d:])24\s*(h|horas)(?![\d:])|sempre aberto/.test(n))return{sempre:true};
+  const fx=n.match(/fechad[oa]\s*(?:so\s*)?das?\s*(\d{1,2}\s*[:h]\s*\d{0,2})\s*(?:as|a|-|–)\s*(\d{1,2}\s*[:h]\s*\d{0,2})/);
+  if(fx){H.fechado.push([lgMin(fx[1]),lgMin(fx[2])]);return H}
+  const ate=n.match(/^ate as?\s*(\d{1,2}\s*[:h]\s*\d{0,2})/);if(ate){H.seg.push({dias:null,r:[[7*60,lgMin(ate[1])]]});H.aprox=true;return H}
+  s.split(/\s*·\s*|\s*;\s*/).forEach(p=>{const q=norm(p),rr=[...q.matchAll(/(\d{1,2}\s*[:h]\s*\d{0,2})\s*(?:-|–|as|a)\s*(\d{1,2}\s*[:h]\s*\d{0,2})/g)].map(m=>[lgMin(m[1]),lgMin(m[2])]);if(!rr.length)return;
+    const pre=q.slice(0,q.search(/\d{1,2}\s*[:h]/)).replace(/[:,]/g,' ').trim();let dias=null;
+    if(pre){dias=new Set();const pal=pre.split(/\s+e\s+|\s+/).filter(Boolean);for(let i=0;i<pal.length;i++){const a=lgDiaTok(pal[i]);if(a==null)continue;
+      if(pal[i+1]==='a'&&pal[i+2]!=null&&lgDiaTok(pal[i+2])!=null&&a!=='F'){const b=lgDiaTok(pal[i+2]);for(let k=a;;k=(k+1)%7){dias.add(k);if(k===b)break}i+=2}else dias.add(a)}if(!dias.size)dias=null}
+    H.seg.push({dias,r:rr})});
+  return H.seg.length?H:null}
+function lgFolgas(txt){const n=norm(txt||''),F={dias:new Set(),fer:/fecha\w* (nos|aos) feriados/.test(n),datas:[],per:[]};
+  const fo=n.match(/folgas?\s*(?:ao?s?|a|à)?\s*([^·;.]*)/);if(fo)fo[1].split(/\s+e\s+|,\s*|\s+/).forEach(t=>{const d=lgDiaTok(t);if(d!=null&&d!=='F')F.dias.add(d)});
+  const so=n.match(/so fecha\s*(?:a|no|nos|em)?\s*([^·;]*)/);if(so)[...so[1].matchAll(/(\d{1,2})\s*de\s*([a-zç]+)/g)].forEach(m=>{if(LG_MES[m[2]])F.datas.push([LG_MES[m[2]],+m[1]])});
+  else [...n.matchAll(/(\d{1,2})\s*(?:de\s*([a-zç]+)\s*)?a\s*(\d{1,2})\s*de\s*([a-zç]+)/g)].forEach(m=>{const m2=LG_MES[m[4]],m1=m[2]?LG_MES[m[2]]:m2;if(m1&&m2)F.per.push([m1*100+ +m[1],m2*100+ +m[3]])});
+  return F}
+function lgFechadoDia(F,d){const md=(d.getMonth()+1)*100+d.getDate();return F.dias.has(d.getDay())||(F.fer&&lgFeriado(d))||F.datas.some(([m,dd])=>m*100+dd===md)||F.per.some(([a,b])=>a<=b?md>=a&&md<=b:md>=a||md<=b)}
+/* estado de um fornecedor numa hora local "AAAA-MM-DDTHH:MM": {e:'aberto'|'fechado'|'?', t:'texto'} */
+function lgDisp(f,ts){const d=new Date(String(ts).slice(0,16)+':00'),m=d.getHours()*60+d.getMinutes(),F=lgFolgas(f.ferias),H=lgHorario(f.horario);
+  const ontem=new Date(d);ontem.setDate(d.getDate()-1);
+  const fechaHoje=lgFechadoDia(F,d);
+  if(!H)return fechaHoje?{e:'fechado',t:'Fechado (férias/folga)'}:{e:'?',t:'Horário por confirmar'};
+  if(H.sempre)return fechaHoje?{e:'fechado',t:'Fechado (férias/folga)'}:{e:'aberto',t:'Aberto 24 h'};
+  if(H.fechado.length&&!H.seg.length){const f0=H.fechado.some(([a,b])=>m>=a&&m<b);return fechaHoje?{e:'fechado',t:'Fechado (férias/folga)'}:f0?{e:'fechado',t:'Fechado a esta hora'}:{e:'aberto',t:'Aberto'}}
+  const segDe=dia=>{const fer=lgFeriado(dia),wd=dia.getDay();const esp=H.seg.filter(s=>s.dias&&((fer&&s.dias.has('F'))||s.dias.has(wd)));
+    if(esp.length)return esp.flatMap(s=>s.r);const temWd=H.seg.some(s=>s.dias&&s.dias.has(wd));return temWd?[]:H.seg.filter(s=>!s.dias).flatMap(s=>s.r)};
+  const hoje=fechaHoje?[]:segDe(d),ont=lgFechadoDia(F,ontem)?[]:segDe(ontem);
+  const ab=hoje.some(([a,b])=>b>a?m>=a&&m<b:m>=a)||ont.some(([a,b])=>b<=a&&m<b);
+  if(ab){const fim=[...hoje,...ont].find(([a,b])=>b>a?m>=a&&m<b:(m>=a||m<b));return{e:'aberto',t:(H.aprox?'Aberto (confirmar hora de abertura)':'Aberto')+(fim?' até às '+String(Math.floor(fim[1]/60)%24).padStart(2,'0')+':'+String(fim[1]%60).padStart(2,'0'):'')}}
+  if(fechaHoje)return{e:'fechado',t:'Fechado (férias/folga)'};
+  const prox=hoje.map(r=>r[0]).filter(a=>a>m).sort((a,b)=>a-b)[0];
+  return{e:'fechado',t:prox!=null?'Fechado · abre às '+String(Math.floor(prox/60)).padStart(2,'0')+':'+String(prox%60).padStart(2,'0'):'Fechado a esta hora'}}
+function lgKm(a,b,c,d){if([a,b,c,d].some(v=>v===''||v==null||isNaN(+v)))return null;const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function lgHoraRef(op){return LG.fornHora||(op&&op.estado==='Encerrada'&&op.inicio?String(op.inicio).slice(0,16):lgAg())}
+/* fornecedores ordenados: abertos primeiro, depois por confirmar, fechados no fim; em cada grupo, do mais próximo para o mais distante */
+function lgFornOrd(F,op,ts){ts=ts||lgHoraRef(op);const o={aberto:0,'?':1,fechado:2};
+  return F.map(f=>({f,d:lgDisp(f,ts),km:op?lgKm(op.lat,op.lon,f.lat,f.lon):null})).sort((a,b)=>(a.f.ativo==='nao')-(b.f.ativo==='nao')||o[a.d.e]-o[b.d.e]||(a.km==null)-(b.km==null)||(a.km||0)-(b.km||0)||String(a.f.nome).localeCompare(String(b.f.nome),'pt'))}
+const lgKmTxt=k=>k==null?'':(k<10?k.toFixed(1).replace('.',','):Math.round(k))+' km';
+async function lgGeocodifica(f){const limpa=String(f.morada||'').replace(/\(.*?\)/g,' ').replace(/[–—]/g,',').replace(/\s+/g,' ').trim(),fora=/barcelos|guimar|famalic|vila verde|amares|povoa/i.test(limpa);
+  const q=[limpa&&limpa+(fora?', Portugal':', Braga, Portugal'),limpa&&limpa.split(',').slice(-1)[0].trim()+(fora?', Portugal':', Braga, Portugal'),f.nome+', Braga, Portugal'].filter(Boolean);
+  for(const x of [...new Set(q)]){try{const r=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:x,format:'json',limit:1,countrycodes:'pt','accept-language':'pt'}));const j=await r.json();
+    if(j&&j[0])return{lat:(+j[0].lat).toFixed(6),lon:(+j[0].lon).toFixed(6),loc_fonte:'OSM: '+j[0].display_name.slice(0,180)}}catch(e){}await new Promise(o=>setTimeout(o,1100))}
+  return null}
+
+/* ---------- Meios complementares de apoio (base de dados RESERVADA) e o que há disponível para cada pedido ---------- */
+const LG_TIPOLOGIA={OT:'Máquinas e outros equipamentos',MR:'Máquinas de rasto',TC:'Tratores e cisternas agrícolas',VC:'Veículos-cisterna',VK:'Kits de 1.ª intervenção',PM:'Porta-máquinas'};
+const LG_PED_REC={'Máquinas':['OT','MR','PM'],'Água':['VC','TC'],'Equipamento ou material':['VK','OT','PM'],'Transporte':['PM','OT'],'Combustível':[],'Alimentação':[],'Alojamento':[],'Outro':null};
+const LG_PED_FORN={'Alimentação':['Restaurante (almoço e jantar)','Reforços'],'Água':['Reforços','Equipamento ou material'],'Combustível':['Combustível'],'Máquinas':['Máquinas'],'Equipamento ou material':['Equipamento ou material'],'Transporte':['Transporte'],'Alojamento':['Alojamento'],'Outro':null};
+const LG_PAL=['retro','rasto','bulldo','giratori','escavador','cisterna','aspersor','grua','camiao','trator','zorra','porta','kit','pulveriz','agua','lama','limpeza','gerador','iluminac'];
+const lgTels=t=>String(t||'').split(/\s*(?:[,;/]|\be\b|\bou\b|·|–)\s*/).map(x=>x.trim()).filter(Boolean).map(x=>{const d=x.replace(/[^\d+]/g,'');return d.length>=9?`<a href="tel:${esc(d)}">${esc(x)}</a>`:esc(x)}).join(' · ');
+function lgCandidatos(op,tipo,texto){const t=norm(texto||''),pal=LG_PAL.filter(p=>t.includes(p)),ts=lgHoraRef(op),tips=LG_PED_REC[tipo],cats=LG_PED_FORN[tipo];
+  const txtR=r=>norm([r.equipamento,r.caracteristicas,LG_TIPOLOGIA[r.tipologia]].join(' ')),bate=s=>pal.some(p=>s.includes(p)||(p==='agua'&&s.includes('cisterna')));
+  const R=lgL('recursos').filter(r=>r.ativo!=='nao'&&String(r.quantidade).trim()!=='0').filter(r=>pal.length?bate(txtR(r)):(tips?tips.includes(r.tipologia):true))
+    .map(r=>({k:'rec',r,km:op?lgKm(op.lat,op.lon,r.lat,r.lon):null,d:null}));
+  const F=lgFornOrd(lgL('fornecedores').filter(f=>f.ativo!=='nao'&&(cats?cats.includes(f.categoria):true)&&(!pal.length||cats||bate(norm(f.nome+' '+f.obs)))),op,ts).map(x=>({k:'forn',r:x.f,km:x.km,d:x.d}));
+  const o={aberto:0,'?':1,fechado:2};
+  return R.concat(F).sort((a,b)=>(a.d&&a.d.e==='fechado')-(b.d&&b.d.e==='fechado')||(a.km==null)-(b.km==null)||(a.km||0)-(b.km||0)||(o[(a.d||{}).e]||0)-(o[(b.d||{}).e]||0))}
+function lgDispHtml(op,tipo,texto){if(!lgGere()&&!lgVe())return'';const L=lgCandidatos(op,tipo,texto),sem=!op||op.lat===''||op.lat==null;
+  return `<fieldset class="lgDisp"><legend>Disponível na base de dados para "${esc(tipo||'—')}"${texto?' · '+esc(String(texto).slice(0,40)):''}</legend>
+    <p class="rn">${sem?'<b style="color:#fbbf24">A operação ainda não tem coordenadas: marque o local no separador Operação para ordenar por distância.</b> ':''}Ordenado do mais próximo para o mais distante da ocorrência; fornecedores fechados a esta hora ficam no fim. ${L.length} resultado(s).</p>
+    ${L.length?`<div class="lgTb"><table><thead><tr><th class="num">Dist.</th><th>O quê</th><th>De quem / onde</th><th>Contactos</th><th>Estado</th><th></th></tr></thead><tbody>${L.slice(0,40).map((x,i)=>{const r=x.r;
+      return x.k==='rec'?`<tr><td class="num">${lgKmTxt(x.km)||'<small>sem local</small>'}</td><td><b>${esc(r.equipamento)}</b>${r.quantidade?` <small>× ${esc(r.quantidade)}</small>`:''}${r.caracteristicas?`<br><small>${esc(r.caracteristicas)}</small>`:''}<br><small class="rn">${esc(r.tipologia)} · ${esc(LG_TIPOLOGIA[r.tipologia]||'')}</small></td>
+        <td>${esc(r.proprietario||'')}${r.responsavel&&r.responsavel!==r.proprietario?`<br><small>${esc(r.responsavel)}</small>`:''}<br><small>${esc([r.morada,r.freguesia].filter(Boolean).join(' · '))}</small></td><td>${lgTels(r.telemovel)}${r.telefone?'<br>'+lgTels(r.telefone):''}</td><td><small>Meio complementar</small></td>
+        <td>${lgGere()?`<button type="button" class="lk" data-atr="${i}">atribuir</button>`:''}</td></tr>`
+      :`<tr${x.d.e==='fechado'?' class="off"':''}><td class="num">${lgKmTxt(x.km)||'<small>sem local</small>'}</td><td><b>${esc(r.nome)}</b>${r.preco?`<br><small>${esc(r.preco)}</small>`:''}<br><small class="rn">Fornecedor · ${esc(r.categoria)}</small></td><td>${esc(r.contacto_nome||'')}<br><small>${esc(r.morada||'')}</small></td>
+        <td>${lgTels(r.telefone)}${r.telefone2?'<br>'+lgTels(r.telefone2):''}</td><td><span class="lgAb ${x.d.e==='aberto'?'ab':x.d.e==='fechado'?'fe':'cf'}">${esc(x.d.t)}</span></td><td>${lgGere()?`<button type="button" class="lk" data-atr="${i}">atribuir</button>`:''}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="rn">Nada na base de dados para este tipo de pedido. Os meios complementares e os fornecedores gerem-se nos separadores respetivos.</p>'}</fieldset>`}
+function lgDispLiga(op,tipo,texto){const L=lgCandidatos(op,tipo,texto);$('lgsCorpo').querySelectorAll('[data-atr]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.atr];if(!x||!$('lgf_fornecedor'))return;
+  const r=x.r,nome=x.k==='rec'?(r.proprietario||r.equipamento):r.nome;$('lgf_fornecedor').value=nome;
+  const n=x.k==='rec'?`${r.equipamento}${r.caracteristicas?' ('+r.caracteristicas+')':''} · ${r.proprietario||''} · ${[r.responsavel,r.telemovel||r.telefone].filter(Boolean).join(' ')}`:`${r.nome} · ${[r.contacto_nome,r.telefone].filter(Boolean).join(' ')}`;
+  if($('lgf_estado')&&$('lgf_estado').value==='Pedido')$('lgf_estado').value=(lgCfg().estPed||[])[1]||'Aceite';
+  lgMsg('Atribuído: '+nome+'. Guarde o pedido para registar.');$('lgf_fornecedor').dataset.nota=n;$('lgsCorpo').scrollTop=0})}
+function lgVe(){return LG.d&&LG.d.papel==='ver'}
+function lgTabRec(op){const ed=LG.ed.rec,Rr=lgL('recursos'),r=ed&&ed!=='novo'?Rr.find(x=>x.id===ed):null,gere=lgGere();
+  const C=[{k:'tipologia',l:'Tipologia',t:'sel',op:Object.entries(LG_TIPOLOGIA).map(([k,v])=>[k,k+' · '+v])},{k:'equipamento',l:'Equipamento',w:2},{k:'caracteristicas',l:'Características',w:2},{k:'quantidade',l:'Quantidade'},
+    {k:'proprietario',l:'Proprietário',w:2},{k:'freguesia',l:'Freguesia'},{k:'responsavel',l:'Responsável'},{k:'morada',l:'Morada',w:2},{k:'telefone',l:'Telefone'},{k:'telemovel',l:'Telemóvel'},
+    {k:'lat',l:'Latitude',t:'n',neg:1},{k:'lon',l:'Longitude',t:'n',neg:1},{k:'ativo',l:'Ativo',t:'sel',op:[['sim','Sim'],['nao','Não']]},{k:'obs',l:'Observações',w:2}];
+  const fil=LG.recFil||'',L=Rr.filter(x=>!fil||x.tipologia===fil).map(x=>({r:x,km:op?lgKm(op.lat,op.lon,x.lat,x.lon):null})).sort((a,b)=>(a.r.ativo==='nao')-(b.r.ativo==='nao')||(a.km==null)-(b.km==null)||(a.km||0)-(b.km||0)||String(a.r.equipamento).localeCompare(String(b.r.equipamento),'pt'));
+  const semLoc=Rr.filter(x=>x.lat===''||x.lat==null).length;
+  $('lgsCorpo').innerHTML=`${gere?`<fieldset><legend>${r?'Alterar meio complementar':'Novo meio complementar'}</legend><div class="fg">${lgCampos(C,r)}</div><div class="rb"><button type="button" id="lgGrava">${r?'Guardar':'Acrescentar'}</button>${r?'<button type="button" class="sec" id="lgNovo">Novo</button><button type="button" class="sec" id="lgRcLoc1">📍 Localizar pela morada</button><button type="button" class="perigo" id="lgApaga">Apagar</button>':''}
+    <span style="flex:1"></span><button type="button" class="sec" id="lgRcImp">📥 Importar de Excel</button><input type="file" id="lgRcF" accept=".xlsx,.xls,.csv" hidden>${semLoc?`<button type="button" class="sec" id="lgRcLoc">📍 Localizar ${semLoc} sem coordenadas</button>`:''}</div>
+    <p class="rn">Excel com as colunas Tipologia, Equipamento, Características, Quantidade, Proprietário, Freguesia, Responsável, Morada, Telefone e Telemóvel. A localização é procurada no OpenStreetMap só com a morada e a freguesia (sem nomes); confirme as que ficarem aproximadas.</p></fieldset>`:''}
+    <fieldset><legend>Meios complementares de apoio (${Rr.length}) · RESERVADO</legend><div class="rb"><label class="rn">Tipologia <select id="lgRcFil"><option value="">Todas</option>${Object.entries(LG_TIPOLOGIA).map(([k,v])=>`<option value="${k}"${fil===k?' selected':''}>${k} · ${esc(v)}</option>`).join('')}</select></label>${op&&op.lat?'<span class="rn">Ordenado pela distância à operação selecionada.</span>':''}</div>
+    <div class="lgTb"><table><thead><tr><th class="num">Dist.</th><th>Tip.</th><th>Equipamento</th><th class="num">Qt.</th><th>Proprietário / responsável</th><th>Local</th><th>Contactos</th></tr></thead><tbody>
+    ${L.map(({r:x,km})=>`<tr data-id="${esc(x.id)}"${x.id===ed?' class="sel"':''}${x.ativo==='nao'?' style="opacity:.5"':''}><td class="num">${lgKmTxt(km)||(x.lat?'':'<small>sem local</small>')}</td><td>${esc(x.tipologia)}</td><td><b>${esc(x.equipamento)}</b>${x.caracteristicas?`<br><small>${esc(x.caracteristicas)}</small>`:''}</td><td class="num">${esc(x.quantidade||'')}</td>
+      <td>${esc(x.proprietario||'')}${x.responsavel&&x.responsavel!==x.proprietario?`<br><small>${esc(x.responsavel)}</small>`:''}</td><td><small>${esc([x.morada,x.freguesia].filter(Boolean).join(' · '))}</small></td><td>${lgTels(x.telemovel)}${x.telefone?'<br>'+lgTels(x.telefone):''}</td></tr>`).join('')||'<tr><td colspan="7" class="rn">Sem registos. Importe o quadro de meios complementares do PMEPC.</td></tr>'}</tbody></table></div></fieldset>`;
+  $('lgRcFil').onchange=()=>{LG.recFil=$('lgRcFil').value;lgDesenha()};
+  $('lgsCorpo').querySelectorAll('tr[data-id]').forEach(tr=>tr.onclick=ev=>{if(ev.target.closest('a')||!gere)return;LG.ed.rec=tr.dataset.id;lgDesenha();$('lgsCorpo').scrollTop=0});
+  if(!gere)return;
+  $('lgGrava').onclick=async()=>{const v=Object.assign(lgLer(C),{id:r?r.id:''});if(!v.equipamento){lgMsg('Indique o equipamento.',1);return}const id=await lgGravar('Recursos',v,'Meio complementar guardado.');if(id){LG.ed.rec=null;lgDesenha()}};
+  if($('lgNovo'))$('lgNovo').onclick=()=>{LG.ed.rec=null;lgDesenha()};
+  if($('lgApaga'))$('lgApaga').onclick=()=>lgApagar('Recursos',r.id);
+  const loc=x=>lgGeocodifica({morada:[x.morada,x.freguesia].filter(Boolean).join(', '),nome:x.freguesia||'Braga'});
+  if($('lgRcLoc1'))$('lgRcLoc1').onclick=async()=>{lgMsg('A procurar a morada…');const g=await loc(r);if(!g){lgMsg('Não encontrei a morada. Indique a latitude e a longitude.',1);return}$('lgf_lat').value=g.lat;$('lgf_lon').value=g.lon;lgMsg('Encontrado: '+g.loc_fonte.slice(5,90)+'. Confirme e guarde.')};
+  if($('lgRcLoc'))$('lgRcLoc').onclick=()=>lgLocalizarTodos('Recursos',Rr.filter(x=>x.lat===''||x.lat==null),loc);
+  $('lgRcImp').onclick=()=>$('lgRcF').click();
+  $('lgRcF').onchange=async()=>{const f=$('lgRcF').files[0];if(!f)return;try{const X=await accXlsx(),wb=X.read(await f.arrayBuffer());
+    const rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}),k=(o,...n)=>{const e=Object.keys(o).find(x=>n.some(y=>norm(x).replace(/[^a-z]/g,'').startsWith(y)));return e?String(o[e]).trim():''};
+    const L=rows.map(o=>({tipologia:k(o,'tipolog'),equipamento:k(o,'equipamento','tipodeequipamento'),caracteristicas:k(o,'caracter'),quantidade:k(o,'quantidade'),proprietario:k(o,'proprietario'),freguesia:k(o,'freguesia'),
+      responsavel:k(o,'responsavel'),morada:k(o,'morada'),telefone:k(o,'telefone'),telemovel:k(o,'telemovel')})).filter(x=>x.equipamento);
+    if(!L.length){lgMsg('Não encontrei meios no ficheiro (falta a coluna Equipamento?).',1);return}
+    if(!await pergunta(`Importar ${L.length} meio(s) complementar(es)? Os iguais (tipologia, equipamento, proprietário e morada) são atualizados.`,{sim:'Importar'}))return;
+    const j=await authPost({acao:'log_rec_importar',t:AUTH.s.t,lista:L});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível importar.',1);return}
+    lgMsg(`${j.novos} meio(s) novo(s), ${j.alterados} atualizado(s). Use "Localizar sem coordenadas" para os pôr no mapa.`);LG.v='';await lgCarregar(true)}catch(e){lgMsg('Não foi possível ler o ficheiro: '+e.message,1)}finally{$('lgRcF').value=''}}}
+async function lgLocalizarTodos(tabela,L,fn){if(!L.length)return;if(!await pergunta(`Procurar a localização de ${L.length} registo(s) no OpenStreetMap? Demora cerca de ${Math.ceil(L.length*2.5/60)} minuto(s); pode continuar a usar o painel.`,{sim:'Localizar'}))return;
+  let ok=0,falha=[];for(let i=0;i<L.length;i++){const x=L[i];lgMsg(`A localizar ${i+1} de ${L.length}…`);const g=await fn(x);
+    if(g){try{const j=await authPost({acao:'log_gravar',t:AUTH.s.t,tabela,r:Object.assign({},x,g)});if(j&&j.ok)ok++;else falha.push(x.nome||x.equipamento)}catch(e){falha.push(x.nome||x.equipamento)}}else falha.push(x.nome||x.equipamento);
+    await new Promise(o=>setTimeout(o,1100))}
+  lgMsg(`${ok} localizado(s).${falha.length?' Sem resultado: '+falha.slice(0,6).join(', ')+(falha.length>6?'…':'')+' (indique as coordenadas à mão).':''}`,falha.length?1:0);LG.v='';await lgCarregar(true)}
 
 /* ---------- ligações ---------- */
 $('btnLog').onclick=()=>lgAbrir();
