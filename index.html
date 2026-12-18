@@ -504,6 +504,7 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 .lgTb{overflow-x:auto}#lgsBox td a{color:#60a5fa}#lgsBox tr.off,.lgFo.fe{opacity:.6}#lgsBox tr.sel{background:#1e3a8a55}.lgFo .t{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
 .lgAb{font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}.lgAb.ab{background:#065f46;color:#d1fae5}.lgAb.fe{background:#7f1d1d;color:#fee2e2}.lgAb.cf{background:#78350f;color:#fef3c7}
 .lgDisp{border-color:#2563eb!important}.lgMe{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px;margin:4px 0}.lgMe label{display:flex!important;gap:6px;align-items:center;background:#0b1220;border:1px solid #334155;border-radius:6px;padding:4px 7px;font-size:12.5px}.lgMe label.ja{opacity:.55}.lgMe input{width:auto!important}
+.lgEnt{font-size:12.5px;background:#064e3b55;border-left:3px solid #10b981;padding:3px 7px;border-radius:4px;margin:2px 0}
 .lgFos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
 .lgDi{border-left:3px solid #334155;padding:2px 0 2px 8px;font-size:12.5px}.lgDi small{color:#94a3b8}
 .lgPlan td.ok{color:#6ee7b7}.lgPlan td.falta{color:#fbbf24}
@@ -4946,7 +4947,7 @@ async function lgApagar(tabela,id,txt){if(!await pergunta(txt||'Apagar este regi
 /* tabela genérica: colunas [titulo, função(registo)->html, classe] */
 function lgTabela(L,cols,sel,foot){return `<table><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${L.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===sel?'ed':''}${x._fora?' fora':''}">${cols.map(c=>`<td class="${c[2]||''}">${c[1](x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="rn">Sem registos.</td></tr>`}</tbody>${foot?`<tfoot><tr>${foot.map(f=>`<td class="${f[1]||''}">${f[0]}</td>`).join('')}</tr></tfoot>`:''}</table>`}
 /* bloco formulário + lista, para as tabelas simples */
-function lgBloco(o){const ed=LG.ed[o.tab],r=ed&&ed!=='novo'?o.L.find(x=>x.id===ed):null,pode=o.pode!==false&&lgEscreve();
+function lgBloco(o){const ed=LG.ed[o.tab],r=ed&&ed!=='novo'?(o.Lall||o.L).find(x=>x.id===ed):null,pode=o.pode!==false&&lgEscreve();
   return `<fieldset><legend>${r?'Alterar':'Registar'} ${esc(o.nome)}</legend>${pode?`<div class="fg">${lgCampos(o.C,r)}</div>
     <div class="rb"><button type="button" id="lgGrava">${r?'Guardar alterações':'Registar'}</button>${r?`<button type="button" class="sec" id="lgNovo">Novo registo</button><button type="button" class="perigo" id="lgApaga">Apagar</button>`:''}${o.extra||''}</div>`:'<p class="rn">Só consulta.</p>'}</fieldset>
     <fieldset><legend>${esc(o.lista)}</legend>${o.topo||''}${lgTabela(o.L,o.cols,ed,o.foot)}</fieldset>`}
@@ -5009,19 +5010,28 @@ function lgTabOp(op){const nova=LG.ed.op==='novo',r=nova?null:op,C=lgCamposOp(no
       if(alvo==='op'){try{const f=typeof psFreguesia==='function'?psFreguesia({lat:ev.latlng.lat,lon:ev.latlng.lng}):null;if(f&&$('lgf_freguesia'))$('lgf_freguesia').value=f}catch(e){}}lgPontos()});lgPontos()}catch(e){}},50)}
 
 /* ---------- Quadro de meios ---------- */
-function lgTabMeios(op){const ag=lgAg(),L=lgDaOp('meios').map(m=>Object.assign(m,{_fora:!!(m.desmob&&m.desmob<=ag)})).sort((a,b)=>a._fora-b._fora||String(a.chegada).localeCompare(String(b.chegada)));
+function lgTabMeios(op){const ag=lgAg(),todos=lgDaOp('meios'),L=todos.filter(m=>!(m.desmob&&m.desmob<=ag)).sort((a,b)=>String(a.entidade).localeCompare(String(b.entidade),'pt')||String(a.chegada).localeCompare(String(b.chegada))),
+    D=todos.filter(m=>m.desmob&&m.desmob<=ag).sort((a,b)=>String(b.desmob).localeCompare(String(a.desmob)));
   const C=[{k:'entidade',l:'Meio / entidade',list:'lgdEnt'},{k:'meio',l:'Veículo / equipa',ph:'Ex.: VFCI 04'},{k:'matricula',l:'Matrícula'},{k:'elementos',l:'N.º de elementos',t:'n'},
-    {k:'chegada',l:'Chegada',t:'dh',def:lgAg},{k:'destino',l:'Destino / setor'},{k:'desmob',l:'Desmobilização',t:'dh'},{k:'obs',l:'Observações',w:2}];
-  const pres=lgPresentes(op.id),tot=L.reduce((s,m)=>s+lgNum(m.elementos),0);
-  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'meios',nome:'meio',lista:'Quadro de meios (como no QGO)',L,C,
-    cols:[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Destino',m=>esc(m.destino||'')],['Desmob.',m=>m.desmob?esc(lgH(m.desmob)):(lgEscreve()?`<button type="button" class="lk" data-dm="${esc(m.id)}">desmobilizar</button>`:'')]],
+    {k:'chegada',l:'Chegada',t:'dh',def:lgAg},{k:'destino',l:'Destino / setor'},{k:'desmob',l:'Desmobilização',t:'dh'},{k:'desmob_obs',l:'Observações da desmobilização'},{k:'obs',l:'Observações',w:2}];
+  const pres=lgPresentes(op.id),tot=L.reduce((s,m)=>s+lgNum(m.elementos),0),dm=LG.dm&&todos.find(x=>x.id===LG.dm);
+  $('lgsCorpo').innerHTML=lgListas()+(dm?`<fieldset class="lgDisp" id="lgDmBox"><legend>Desmobilizar ${esc(dm.meio||'')} · ${esc(dm.entidade||'')}</legend><div class="fg">
+      <label>Hora de desmobilização<input type="datetime-local" id="lgDmH" value="${esc(lgAg())}"></label><label class="w2">Observações (motivo, destino, rendição…)<input id="lgDmO" placeholder="Ex.: regressa ao quartel; rendido pelo VFCI 07"></label></div>
+      <div class="rb"><button type="button" id="lgDmOk">Desmobilizar</button><button type="button" class="sec" id="lgDmCanc">Cancelar</button></div></fieldset>`:'')+
+    lgBloco({tab:'meios',nome:'meio',lista:`Meios no teatro de operações (${L.length})`,L,Lall:todos,C,
+    cols:[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Destino',m=>esc(m.destino||'')],['Desmob.',m=>m.desmob?`<small>prevista ${esc(lgH(m.desmob))}</small>`:(lgEscreve()?`<button type="button" class="lk" data-dm="${esc(m.id)}">desmobilizar</button>`:'')]],
     foot:[['No TO agora'],[''],[String(pres),'num'],['de '+tot+' registados'],[''],['']],
-    topo:`${lgEscreve()?`<div class="rb"><button type="button" class="sec" id="lgImpBtn">📄 Importar lista de meios (PDF da CSREPC)</button><input type="file" id="lgImpF" accept=".pdf,application/pdf" hidden><span class="rn">Lê o PDF no próprio navegador; confirme antes de gravar.</span></div>`:''}<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`});
+    topo:`${lgEscreve()?`<div class="rb"><button type="button" class="sec" id="lgImpBtn">📄 Importar lista de meios (PDF da CSREPC)</button><input type="file" id="lgImpF" accept=".pdf,application/pdf" hidden><span class="rn">Lê o PDF no próprio navegador; confirme antes de gravar.</span></div>`:''}<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`})+
+    `<fieldset><legend>Meios desmobilizados (${D.length} · ${D.reduce((s,m)=>s+lgNum(m.elementos),0)} elementos)</legend>${lgTabela(D,[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Desmobilização',m=>esc(lgH(m.desmob))],['Observações',m=>esc(m.desmob_obs||'')],['',m=>lgEscreve()?`<button type="button" class="lk" data-rp="${esc(m.id)}">repor no TO</button>`:'']],LG.ed.meios)}</fieldset>`;
   if(LG.imp)$('lgsCorpo').insertAdjacentHTML('afterbegin',lgImpDesenha(op));lgImpLiga(op);
   if($('lgImpBtn')){$('lgImpBtn').onclick=()=>$('lgImpF').click();$('lgImpF').onchange=async()=>{const f=$('lgImpF').files[0];if(!f)return;lgMsg('A ler o PDF…');
     try{const r=await lgLerMeiosPdf(f);if(!r.meios.length){lgMsg('Não encontrei a lista de meios neste PDF (colunas Ent. Detentora, Meio e Guarnição).',1);return}
       LG.imp=Object.assign(r,{nome:f.name,hora:lgGdhFich(f.name)});lgMsg('');lgDesenha();$('lgsCorpo').scrollTop=0}catch(e){lgMsg('Não foi possível ler o PDF: '+e.message,1)}finally{$('lgImpF').value=''}}}
-  lgLigaBloco({tab:'meios',tabela:'Meios',C,liga:()=>$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{const m=L.find(x=>x.id===b.dataset.dm);if(m)await lgGravar('Meios',Object.assign({},m,{desmob:lgAg()}),'Meio desmobilizado.')})})}
+  if(dm){$('lgDmCanc').onclick=()=>{LG.dm=null;lgDesenha()};$('lgDmO').focus();
+    $('lgDmOk').onclick=async()=>{const h=$('lgDmH').value;if(!h){lgMsg('Indique a hora de desmobilização.',1);return}if(dm.chegada&&h<String(dm.chegada).slice(0,16)){lgMsg('A desmobilização não pode ser antes da chegada.',1);return}
+      const id=await lgGravar('Meios',Object.assign({},dm,{desmob:h,desmob_obs:$('lgDmO').value.trim()}),'Meio desmobilizado.');if(id){LG.dm=null;lgDesenha()}}}
+  lgLigaBloco({tab:'meios',tabela:'Meios',C,liga:()=>{$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{LG.dm=b.dataset.dm;lgDesenha();$('lgsCorpo').scrollTop=0});
+    $('lgsCorpo').querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{const m=todos.find(x=>x.id===b.dataset.rp);if(m&&await pergunta(`Repor ${m.meio||'o meio'} (${m.entidade||''}) no teatro de operações?`,{sim:'Repor'}))await lgGravar('Meios',Object.assign({},m,{desmob:'',desmob_obs:''}),'Meio reposto no TO.')})}})}
 
 /* Lista de meios da CSREPC (PDF com colunas Ent. Detentora | Meio | Guarnição): devolve [{entidade,meio,elementos}] e o total do PDF */
 function lgParseMeios(pages){const R=[];let total=null,cols=null;
@@ -5073,7 +5083,9 @@ function lgCamposPed(r){const c=lgCfg(),ped=lgPede();
     {k:'local_entrega',l:'Entregar em',list:'lgdArea',ph:'Ex.: ZCR, PCO, setor Norte'},{k:'para_hora',l:'Até à hora',t:'dh'},{k:'prioridade',l:'Prioridade',t:'sel',op:c.prior||['Normal','Urgente']},
     {k:'origem',l:'Pedido por (função)',t:'sel',op:c.origens||[],def:ped?'COS':'COS'},{k:'pedido_por',l:'Nome de quem pede',def:()=>ped&&AUTH.s?AUTH.s.nome:''},{k:'contacto',l:'Contacto'},{k:'hora',l:'Hora do pedido',t:'dh',def:lgAg}];
   if(ped)return C;
-  return C.concat([{k:'estado',l:'Estado',t:'sel',op:c.estPed||[]},{k:'responsavel',l:'Responsável SMPC',def:()=>AUTH.s?AUTH.s.nome:''},{k:'fornecedor',l:'Fornecedor',list:'lgdForn'},{k:'valor',l:'Valor (€)',t:'n'},{k:'resposta',l:'Resposta / nota para quem pediu',t:'ta',w:2}])}
+  return C.concat([{k:'estado',l:'Estado',t:'sel',op:c.estPed||[]},{k:'responsavel',l:'Responsável SMPC',def:()=>AUTH.s?AUTH.s.nome:''},{k:'fornecedor',l:'Fornecedor',list:'lgdForn'},{k:'valor',l:'Valor (€)',t:'n'},{k:'resposta',l:'Resposta / nota para quem pediu',t:'ta',w:2},
+    {k:'aceite_em',l:'Pedido aceite em',t:'dh'},{k:'entrega_modo',l:'Entrega',t:'sel',op:c.entrega||['Entrega no local','Levantamento no fornecedor'],vazio:'—'},{k:'entrega_hora',l:'Hora de entrega / levantamento',t:'dh'},
+    {k:'entrega_local',l:'Local de entrega / levantamento',w:2,list:'lgdArea'},{k:'entrega_por',l:'Entregue por / quem leva',ph:'Ex.: SMPC (Lino), fornecedor, CVP'}])}
 function lgTabPed(op){const ed=LG.ed.ped,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P.find(x=>x.id===ed):null,quem=LG.d.quem;
   const pode=lgGere()||(lgPede()&&(!r||(r.criado_por===quem&&r.estado==='Pedido')));
   const L=P.filter(p=>LG.filtro==='todos'||!LG_FIM.includes(p.estado)).sort((a,b)=>LG_FIM.includes(a.estado)-LG_FIM.includes(b.estado)||(b.prioridade==='Urgente')-(a.prioridade==='Urgente')||String(a.hora).localeCompare(String(b.hora)));
@@ -5088,9 +5100,26 @@ function lgTabPed(op){const ed=LG.ed.ped,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P
       ${p.descricao?`<div>${esc(p.descricao)}</div>`:''}
       <small>${esc(lgH(p.hora))} · ${esc(p.pedido_por||'')} (${esc(p.origem||'')})${p.contacto?' · <a href="tel:'+esc(p.contacto.replace(/\s/g,''))+'">'+esc(p.contacto)+'</a>':''}${p.local_entrega?' · entregar em '+esc(p.local_entrega):''}${p.para_hora?' · até '+esc(lgH(p.para_hora)):''}</small>
       ${p.responsavel||p.fornecedor||p.valor||p.resposta?`<small>${p.responsavel?'SMPC: '+esc(p.responsavel):''}${p.fornecedor?' · '+esc(p.fornecedor):''}${p.valor?' · '+lgEur(p.valor):''}${p.resposta?' · '+esc(p.resposta):''}</small>`:''}
+      ${lgEntregaTxt(p)?`<div class="lgEnt">${lgEntregaTxt(p)}</div>`:''}${p.meios?`<small>Para ${String(p.meios).split(',').filter(Boolean).length} meio(s): ${esc(lgMeiosNomes(p.meios))}</small>`:''}
       ${lgGere()&&!LG_FIM.includes(p.estado)?`<div class="rb">${est.slice(est.indexOf(p.estado)+1).filter(e=>e!=='Cancelado').map(e=>`<button type="button" class="${e==='Recusado'?'sec':''}" data-p="${esc(p.id)}" data-e="${esc(e)}">${esc(e)}</button>`).join('')}${lgAtalho(p)}</div>`:''}
       ${lgGere()&&p.estado==='Entregue'?`<div class="rb">${lgAtalho(p)}</div>`:''}</div>`).join('')||'<p class="rn">Sem pedidos.</p>'}</fieldset>`;
   $('lgsCorpo').querySelectorAll('input[name="lgPf"]').forEach(i=>i.onchange=()=>{LG.filtro=i.value;lgDesenha()});
+  // refeições: quem pede escolhe os meios presentes e a quantidade calcula-se
+  LG.pdSel=new Set(r?String(r.meios||'').split(',').filter(Boolean):[]);
+  const pdMe=()=>{let box=$('lgPdMe');if(!$('lgf_tipo'))return;const ali=$('lgf_tipo').value==='Alimentação';
+    if(!ali){if(box)box.remove();return}
+    if(!box){$('lgf_tipo').closest('fieldset').querySelector('.fg').insertAdjacentHTML('afterend','<div id="lgPdMe"></div>');box=$('lgPdMe')}
+    const h=lgAg(),ME=lgDaOp('meios').filter(m=>(!m.chegada||m.chegada<=h)&&(!m.desmob||m.desmob>h)).sort((a,b)=>String(a.entidade).localeCompare(String(b.entidade),'pt')||String(a.meio).localeCompare(String(b.meio),'pt'));
+    const soma=()=>{const S=ME.filter(m=>LG.pdSel.has(m.id)),n=S.reduce((a,m)=>a+lgNum(m.elementos),0);$('lgPdSoma').textContent=S.length?`${S.length} meio(s) · ${n} refeições`:'Sem meios escolhidos: indique a quantidade à mão.';
+      if(S.length&&!$('lgf_quantidade').disabled)$('lgf_quantidade').value=n+' refeições'};
+    box.innerHTML=`<div class="rb"><b class="rn">Para que meios? (${ME.length} no TO · ${ME.reduce((a,m)=>a+lgNum(m.elementos),0)} operacionais)</b><button type="button" class="sec" id="lgPdTodos">Todos</button><button type="button" class="sec" id="lgPdNenhum">Nenhum</button><span class="rn" id="lgPdSoma"></span></div>
+      <div class="lgMe">${ME.map(m=>`<label><input type="checkbox" value="${esc(m.id)}"${LG.pdSel.has(m.id)?' checked':''}${$('lgf_quantidade').disabled?' disabled':''}> <span><b>${esc(m.meio||'')}</b> ${esc(m.entidade||'')} · ${esc(m.elementos||0)} el.</span></label>`).join('')||'<p class="rn">Ainda não há meios no Quadro de meios desta operação. Registe-os (ou importe a lista da CSREPC) para calcular as refeições.</p>'}</div>`;
+    box.querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{i.checked?LG.pdSel.add(i.value):LG.pdSel.delete(i.value);soma()});
+    $('lgPdTodos').onclick=()=>{ME.forEach(m=>LG.pdSel.add(m.id));pdMe()};$('lgPdNenhum').onclick=()=>{LG.pdSel=new Set();pdMe()};soma()};
+  pdMe();if($('lgf_tipo'))$('lgf_tipo').addEventListener('change',pdMe);
+  if($('lgf_entrega_modo'))$('lgf_entrega_modo').addEventListener('change',()=>{const f=lgL('fornecedores').find(x=>x.nome===$('lgf_fornecedor').value);
+    if($('lgf_entrega_modo').value==='Levantamento no fornecedor'){if(f)$('lgf_entrega_local').value=[f.nome,f.morada].filter(Boolean).join(' · ')}else if(!$('lgf_entrega_local').value)$('lgf_entrega_local').value=$('lgf_local_entrega').value});
+  if($('lgf_estado'))$('lgf_estado').addEventListener('change',()=>{if(['Aceite','Em preparação','A caminho','Entregue'].includes($('lgf_estado').value)&&!$('lgf_aceite_em').value)$('lgf_aceite_em').value=lgAg()});
   const disp=()=>{if(!$('lgPdDisp'))return;const t=$('lgf_tipo')?$('lgf_tipo').value:(r&&r.tipo),x=[($('lgf_descricao')||{}).value,($('lgf_quantidade')||{}).value].filter(Boolean).join(' ')||(r?[r.descricao,r.quantidade].join(' '):'');
     $('lgPdDisp').innerHTML=lgDispHtml(op,t,x);lgDispLiga(op,t,x)};
   disp();['lgf_tipo','lgf_descricao','lgf_quantidade'].forEach(k=>{if($(k))$(k).addEventListener(k==='lgf_tipo'?'change':'input',()=>{clearTimeout(LG.tDisp);LG.tDisp=setTimeout(disp,250)})});
@@ -5100,10 +5129,16 @@ function lgTabPed(op){const ed=LG.ed.ped,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P
     const v=Object.assign({},p,{estado:b.dataset.e,resposta:resp,responsavel:p.responsavel||(AUTH.s?AUTH.s.nome:'')});await lgGravar('Pedidos',v,'Pedido: '+b.dataset.e+'.')});
   $('lgsCorpo').querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===b.dataset.p);LG.pre={pedido:p.id,tab:b.dataset.reg,p};LG.tab=b.dataset.reg;LG.ed={};lgDesenha()});
   if($('lgPdGrava'))$('lgPdGrava').onclick=async()=>{const v=Object.assign(lgLer(C),{id:r?r.id:''});if(r&&lgPede()){v.estado='Pedido'}
+    v.meios=v.tipo==='Alimentação'?[...LG.pdSel].join(','):'';
     const id=await lgGravar('Pedidos',v,r?'Pedido guardado.':'Pedido enviado ao SMPC.');if(id){LG.ed.ped=null;lgDesenha()}};
   if($('lgPdNovo'))$('lgPdNovo').onclick=()=>{LG.ed.ped=null;lgDesenha()};
   if($('lgPdCanc'))$('lgPdCanc').onclick=async()=>{if(await pergunta('Cancelar este pedido?',{sim:'Cancelar o pedido',perigo:true})){const id=await lgGravar('Pedidos',Object.assign({},r,{estado:'Cancelado'}),'Pedido cancelado.');if(id){LG.ed.ped=null;lgDesenha()}}};
   if($('lgPdApaga'))$('lgPdApaga').onclick=()=>lgApagar('Pedidos',r.id)}
+function lgMeiosNomes(ids){const M=lgL('meios');return String(ids||'').split(',').filter(Boolean).map(i=>{const m=M.find(x=>x.id===i);return m?(m.meio||'')+' '+(m.entidade||''):''}).filter(Boolean).join('; ').slice(0,300)}
+function lgEntregaTxt(p){const a=[];if(p.aceite_em)a.push('Aceite às '+esc(lgH(p.aceite_em)));
+  if(p.entrega_modo)a.push(`<b>${esc(p.entrega_modo)}</b>${p.entrega_local?': '+esc(p.entrega_local):''}${p.entrega_hora?' às '+esc(lgH(p.entrega_hora)):''}`);
+  else if(p.entrega_hora||p.entrega_local)a.push('Entrega'+(p.entrega_local?': '+esc(p.entrega_local):'')+(p.entrega_hora?' às '+esc(lgH(p.entrega_hora)):''));
+  if(p.entrega_por)a.push('por '+esc(p.entrega_por));return a.join(' · ')}
 function lgAtalho(p){const t={'Alimentação':'ali','Água':'out','Combustível':'comb'}[p.tipo]||'out',n={ali:'Registar refeições',comb:'Registar abastecimento',out:'Registar em Outros meios'}[t];
   return `<button type="button" class="sec" data-reg="${t}" data-p="${esc(p.id)}">${n}</button>`}
 function lgPedOpcoes(tipos){return [['','—']].concat(lgDaOp('pedidos').filter(p=>!tipos||tipos.includes(p.tipo)).map(p=>[p.id,`${lgH(p.hora)} · ${p.tipo}${p.quantidade?' · '+p.quantidade:''}`]))}
@@ -5138,7 +5173,7 @@ function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).loc
   const difTxt=v=>!v?'0,00 €':`<span style="color:${v>0?'#f87171':'#6ee7b7'}">${v>0?'+':'−'}${lgEur(Math.abs(v))}</span>`;
   const r0=pre?{pedido:pre.pedido,n:(String(pre.p.quantidade||'').match(/\d+/)||[''])[0]||pres,tipo:lgTipoHora(lgAg())}:LG.preAli||null;LG.preAli=null;
   const rEd=LG.ed.ali&&LG.ed.ali!=='novo'?L.find(x=>x.id===LG.ed.ali):null;
-  LG.aliSel=new Set(rEd?String(rEd.meios||'').split(',').filter(Boolean):r0&&r0.todos?['*']:[]);
+  LG.aliSel=new Set(rEd?String(rEd.meios||'').split(',').filter(Boolean):pre&&pre.p&&pre.p.meios?String(pre.p.meios).split(',').filter(Boolean):r0&&r0.todos?['*']:[]);
   const vrefs=`<details><summary class="rn" style="cursor:pointer">Valores de referência por refeição (Diretiva Financeira 2026, Tabela n.º 4): ${tipos.map(t=>esc(t)+' '+lgEur(lgVref(t))).join(' · ')}</summary>
     <div class="fg">${tipos.map(t=>`<label>${esc(t)} (€)<input type="number" step="any" min="0" class="lgVr" data-t="${esc(t)}" value="${lgVref(t)}"${lgGere()?'':' disabled'}></label>`).join('')}</div>
     ${lgGere()?'<div class="rb"><button type="button" id="lgVrGrava">Guardar valores de referência</button><span class="rn">Confirme-os pela Diretiva Financeira em vigor. Valem para todos os registos novos.</span></div>':''}</details>`;
