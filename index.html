@@ -4893,7 +4893,7 @@ function lgDesenha(){LG.rt=(LG.rt||0)+1;
 function lgInstrop(op){const n=lgPresentes(op.id),f=(lgCfg().fases||[]).indexOf(op.fase),e=(String(op.enquadramento||'').match(/^(iii|ii|i)\b/)||[])[1];
   const smpc=f>=2||n>=36;let t;
   if(smpc)t=`<b>Sustentação logística a cargo do SMPC.</b> ${f>=2?'Fase II do SGO ou superior.':'36 ou mais operacionais no TO.'} O SMPC pode acionar a Cruz Vermelha e o CNE para distribuir as refeições; o Município suporta o combustível das viaturas.`;
-  else if(e==='i')t='<b>Refeições, reforços e água: Companhia de Bombeiros Sapadores.</b> Combustível e máquinas: o COS pede ao SMPC.';
+  else if(e==='i')t='<b>Refeições, reforços e água: Batalhão de Sapadores Bombeiros.</b> Combustível e máquinas: o COS pede ao SMPC.';
   else if(e==='ii')t='<b>Refeições, reforços e água: Bombeiros Voluntários de Braga.</b> Combustível e máquinas: o COS pede ao SMPC.';
   else if(e==='iii')t='<b>O COS informa o CSREPC Cávado</b>, que pede ao SMPC refeições, reforços, água, combustível e máquinas de rasto; o SMPC mobiliza em articulação com o COS.';
   else t='Indique a fase e o enquadramento na ficha da operação para ver a quem cabe a sustentação logística.';
@@ -4908,7 +4908,7 @@ function lgCampos(C,r,ro,px){px=px||'lgf_';return C.map(c=>{let v=r&&r[c.k]!=nul
 function lgLer(C,px){px=px||'lgf_';const r={};C.forEach(c=>{const e=$(px+c.k);if(e)r[c.k]=e.value.trim()});return r}
 function lgListas(){const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'),ent=[...new Set(lgL('meios').map(m=>m.entidade).concat(lgL('combustivel').map(c=>c.corporacao)).filter(Boolean))].sort(),ar=lgDaOp('areas').map(a=>(a.nome||a.tipo));
   return `<datalist id="lgdForn">${forn.map(f=>`<option value="${esc(f.nome)}">${esc(f.categoria)}${f.preco?' · '+esc(f.preco):''}</option>`).join('')}</datalist>`+
-    `<datalist id="lgdEnt">${['Companhia de Bombeiros Sapadores de Braga','Bombeiros Voluntários de Braga','SMPC Braga','GNR','PSP','Cruz Vermelha Portuguesa','CNE','Sapadores Florestais','AFOCELCA'].concat(ent).filter((x,i,a)=>a.indexOf(x)===i).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
+    `<datalist id="lgdEnt">${['Batalhão de Sapadores Bombeiros de Braga','Bombeiros Voluntários de Braga','SMPC Braga','GNR','PSP','Cruz Vermelha Portuguesa','CNE','Sapadores Florestais','AFOCELCA'].concat(ent).filter((x,i,a)=>a.indexOf(x)===i).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
     `<datalist id="lgdArea">${ar.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
 async function lgGravar(tabela,r,msg){r.op=r.op||LG.op;
   try{const j=await authPost({acao:'log_gravar',t:AUTH.s.t,tabela,r});
@@ -5034,29 +5034,51 @@ function lgPre(tab){const x=LG.pre&&LG.pre.tab===tab?LG.pre:null;LG.pre=null;ret
 /* ---------- Alimentação ---------- */
 function lgPreco(f,tipo){if(!f||!f.preco)return 0;const s=String(f.preco),m=/refor[cç]o/i.test(tipo)?s.match(/refor[cç]os?\s*([\d.,]+)/i):null;
   if(m)return lgNum(m[1]);const a=s.match(/[\d]+(?:[.,]\d+)?/g)||[];return /refor[cç]o/i.test(tipo)&&a.length>1?lgNum(a[a.length-1]):lgNum(a[0])}
-function lgTipoHora(h){const H=lgCfg().horasRef||{},m=+String(h).slice(11,13)*60+ +String(h).slice(14,16);let best=null,bd=1e9;
+const LG_HREF={'Pequeno-almoço':'07:00','Almoço':'12:00','Lanche':'17:00','Jantar':'19:00','Reforço 1':'02:00','Reforço 2':'05:00'};
+function lgTipoHora(h){const H=LG_HREF,m=+String(h).slice(11,13)*60+ +String(h).slice(14,16);let best=null,bd=1e9;
   Object.entries(H).forEach(([t,hh])=>{const x=+hh.slice(0,2)*60+ +hh.slice(3,5);let d=Math.abs(m-x);d=Math.min(d,1440-d);if(d<bd){bd=d;best=t}});return best||'Almoço'}
+/* valores de referência por refeição (INSTROP / Diretiva Financeira), editáveis pelo SMPC */
+/* Diretiva Financeira 2026, Tabela n.º 4: máximo por refeição */
+const LG_VREF0={'Pequeno-almoço':3.2,'Almoço':11.6,'Lanche':3.2,'Jantar':11.6,'Reforço 1':3.2,'Reforço 2':3.2};
+const lgVref=t=>{const v=(lgCfg().valores||{})[t];return v!=null&&v!==''?lgNum(v):(LG_VREF0[t]??0)};
 function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),pre=lgPre('ali');
-  const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'&&/restaur|refor/i.test(f.categoria)),c=lgCfg(),agora=lgAg(),pres=lgPresentes(op.id);
-  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'tipo',l:'Tipo de refeição',t:'sel',op:c.refeicoes||[],def:()=>lgTipoHora(lgAg())},{k:'n',l:'N.º de refeições',t:'n',def:pres||''},
-    {k:'fornecedor',l:'Fornecedor',t:'sel',op:forn.map(f=>[f.nome,f.nome+(f.preco?' · '+f.preco:'')]).concat([['Outro','Outro (indicar nas observações)']]),vazio:'—'},{k:'local',l:'Onde',t:'sel',op:c.localRef||['No TO','No restaurante']},
-    {k:'valor',l:'Valor (€)',t:'n'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Alimentação','Água'])},{k:'obs',l:'Observações',w:2}];
-  // plano: períodos elegíveis desde o início da operação (máx. 3 dias) até às próximas 12 h
-  const H=c.horasRef||{},ini=String(op.inicio||agora).slice(0,10),fim=(op.estado==='Encerrada'&&op.fim)?op.fim:localNaive(new Date(Date.now()+12*3600e3)).slice(0,16),linhas=[];
+  const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'&&/restaur|refor/i.test(f.categoria)),c=lgCfg(),agora=lgAg(),pres=lgPresentes(op.id),tipos=c.refeicoes||Object.keys(LG_VREF0);
+  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'tipo',l:'Tipo de refeição',t:'sel',op:tipos,def:()=>lgTipoHora(lgAg())},{k:'n',l:'N.º de refeições',t:'n',def:pres||''},
+    {k:'fornecedor',l:'Fornecedor',t:'sel',op:forn.map(f=>[f.nome,f.nome+(f.preco?' · '+f.preco:'')]).concat([['Outro','Outro (indicar nas observações)']]),vazio:'—'},
+    {k:'preco_ref',l:'Valor de referência / refeição (€)',t:'n'},{k:'preco_unit',l:'Preço contratado / refeição (€)',t:'n'},{k:'valor',l:'Valor total (€)',t:'n'},
+    {k:'local',l:'Onde',t:'sel',op:c.localRef||['No TO','No restaurante']},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Alimentação','Água'])},{k:'obs',l:'Observações',w:2}];
+  // plano: períodos elegíveis desde o início da operação (máx. 4 dias) até às próximas 12 h
+  const H=LG_HREF,ini=String(op.inicio||agora).slice(0,10),fim=(op.estado==='Encerrada'&&op.fim)?op.fim:localNaive(new Date(Date.now()+12*3600e3)).slice(0,16),linhas=[];
   for(let d=new Date(ini+'T12:00:00'),k=0;k<4;k++,d.setDate(d.getDate()+1)){const dia=localNaive(d).slice(0,10);
     Object.entries(H).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([t,hh])=>{const ts=dia+'T'+hh;if(ts<String(op.inicio||'').slice(0,16)||ts>fim)return;
-      const reg=L.filter(x=>x.tipo===t&&String(x.hora).slice(0,10)===(t.startsWith('Reforço')&&hh<'08:00'?dia:dia)).reduce((s,x)=>s+lgNum(x.n),0);
+      const reg=L.filter(x=>x.tipo===t&&String(x.hora).slice(0,10)===dia).reduce((s,x)=>s+lgNum(x.n),0);
       linhas.push({ts,t,reg,pres:lgPresentes(op.id,ts)})})}
-  const tot=L.reduce((s,x)=>s+lgNum(x.n),0),tv=L.reduce((s,x)=>s+lgNum(x.valor),0);
-  const r0=pre?{pedido:pre.pedido,n:(String(pre.p.quantidade||'').match(/\d+/)||[''])[0]||pres,tipo:lgTipoHora(lgAg())}:null;
+  const ref=x=>x.preco_ref!=null&&x.preco_ref!==''?lgNum(x.preco_ref):lgVref(x.tipo),dif=x=>lgNum(x.valor)-lgNum(x.n)*ref(x);
+  const tot=L.reduce((s,x)=>s+lgNum(x.n),0),tv=L.reduce((s,x)=>s+lgNum(x.valor),0),tr=L.reduce((s,x)=>s+lgNum(x.n)*ref(x),0),td=tv-tr;
+  const difTxt=v=>!v?'0,00 €':`<span style="color:${v>0?'#f87171':'#6ee7b7'}">${v>0?'+':'−'}${lgEur(Math.abs(v))}</span>`;
+  const r0=pre?{pedido:pre.pedido,n:(String(pre.p.quantidade||'').match(/\d+/)||[''])[0]||pres,tipo:lgTipoHora(lgAg())}:LG.preAli||null;LG.preAli=null;
+  const vrefs=`<details><summary class="rn" style="cursor:pointer">Valores de referência por refeição (Diretiva Financeira 2026, Tabela n.º 4): ${tipos.map(t=>esc(t)+' '+lgEur(lgVref(t))).join(' · ')}</summary>
+    <div class="fg">${tipos.map(t=>`<label>${esc(t)} (€)<input type="number" step="any" min="0" class="lgVr" data-t="${esc(t)}" value="${lgVref(t)}"${lgGere()?'':' disabled'}></label>`).join('')}</div>
+    ${lgGere()?'<div class="rb"><button type="button" id="lgVrGrava">Guardar valores de referência</button><span class="rn">Confirme-os pela Diretiva Financeira em vigor. Valem para todos os registos novos.</span></div>':''}</details>`;
   $('lgsCorpo').innerHTML=lgBloco({tab:'ali',nome:'refeições',lista:'Alimentação fornecida (Anexo C)',L,C,
-    cols:[['Hora',x=>esc(lgH(x.hora))],['Tipo',x=>esc(x.tipo)],['N.º',x=>esc(x.n||''),'num'],['Fornecedor',x=>esc(x.fornecedor||'')],['TO / Rest.',x=>esc(x.local||'')],['Valor',x=>lgEur(x.valor),'num']],
-    foot:[['Total'],[''],[String(tot),'num'],[''],[''],[lgEur(tv),'num']],
-    topo:`<details${linhas.length?' open':''}><summary class="rn" style="cursor:pointer">Períodos elegíveis (INSTROP): refeições registadas e operacionais no TO à hora padrão</summary>
-      <table class="lgPlan"><thead><tr><th>Período</th><th>Hora padrão</th><th class="num">No TO</th><th class="num">Registadas</th></tr></thead><tbody>${linhas.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(lgH(x.ts))}</td><td class="num">${x.pres}</td><td class="num ${x.reg>=x.pres&&x.pres?'ok':x.pres&&x.ts<=agora?'falta':''}">${x.reg}</td></tr>`).join('')||'<tr><td colspan="4" class="rn">Sem períodos na duração da operação.</td></tr>'}</tbody></table></details>`});
+    cols:[['Hora',x=>esc(lgH(x.hora))],['Tipo',x=>esc(x.tipo)],['N.º',x=>esc(x.n||''),'num'],['Fornecedor',x=>esc(x.fornecedor||'')],['Ref./ref.',x=>lgEur(ref(x)),'num'],['Contratado/ref.',x=>lgEur(x.preco_unit||(lgNum(x.n)?lgNum(x.valor)/lgNum(x.n):'')),'num'],['Valor',x=>lgEur(x.valor),'num'],['Diferença',x=>difTxt(dif(x)),'num'],['TO / Rest.',x=>esc(x.local||'')]],
+    foot:[['Total'],[''],[String(tot),'num'],[''],[lgEur(tr)+' ref.','num'],[''],[lgEur(tv),'num'],[difTxt(td),'num'],['']],
+    topo:vrefs+`<details${linhas.length?' open':''}><summary class="rn" style="cursor:pointer">Períodos elegíveis (horas padrão da Diretiva Financeira): refeições previstas e registadas</summary>
+      <table class="lgPlan"><thead><tr><th>Período</th><th>Hora padrão</th><th class="num">No TO</th><th class="num">Valor previsto</th><th class="num">Registadas</th><th></th></tr></thead><tbody>${linhas.map((x,i)=>{const exc=x.reg>x.pres,ex10=x.reg>x.pres*1.1;return`<tr><td>${esc(x.t)}</td><td>${esc(lgH(x.ts))}</td><td class="num">${x.pres}</td><td class="num">${lgEur(x.pres*lgVref(x.t))}</td><td class="num ${exc?'falta':x.reg>=x.pres&&x.pres?'ok':x.pres&&x.ts<=agora?'falta':''}">${x.reg}${exc?` <small title="Diretiva Financeira, art. 62.º">${ex10?'mais de 10% acima dos operacionais: justificação do COS, validação COSREPC/COREPC e análise da ISEPC':'acima dos operacionais: justificação do COS e validação COSREPC/COREPC'}</small>`:''}</td><td>${lgEscreve()&&x.reg<x.pres?`<button type="button" class="lk" data-per="${i}">registar</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="rn">Sem períodos na duração da operação.</td></tr>'}</tbody></table></details>
+      <p class="rn">Valor de referência = máximo comparticipado pela Diretiva Financeira (Tabela n.º 4). Diferença = valor pago − referência (a vermelho quando o contratado fica acima). Pequeno-almoço, almoço e jantar: até duas horas após a hora padrão. Refeições acima dos operacionais registados no momento da requisição têm de ser justificadas pelo COS (art. 62.º).</p>`});
+  const calc=(mudouForn)=>{const f=lgL('fornecedores').find(x=>x.nome===$('lgf_fornecedor').value),t=$('lgf_tipo').value,n=lgNum($('lgf_n').value);
+    if(!$('lgf_preco_ref').dataset.mexido)$('lgf_preco_ref').value=lgVref(t);
+    if(mudouForn||!$('lgf_preco_unit').value){const p=lgPreco(f,t);if(p)$('lgf_preco_unit').value=p}
+    const pu=lgNum($('lgf_preco_unit').value);if(pu&&n)$('lgf_valor').value=(pu*n).toFixed(2)};
   if(r0&&!LG.ed.ali)Object.entries(r0).forEach(([k,v])=>{const e=$('lgf_'+k);if(e&&v!=null&&v!=='')e.value=v});
-  const calc=()=>{const f=lgL('fornecedores').find(x=>x.nome===$('lgf_fornecedor').value),p=lgPreco(f,$('lgf_tipo').value),n=lgNum($('lgf_n').value);if(p&&n)$('lgf_valor').value=(p*n).toFixed(2)};
-  lgLigaBloco({tab:'ali',tabela:'Refeicoes',C,liga:()=>{['lgf_fornecedor','lgf_n','lgf_tipo'].forEach(i=>{const e=$(i);if(e)e.addEventListener('change',calc)});if($('lgf_hora'))$('lgf_hora').addEventListener('change',()=>{$('lgf_tipo').value=lgTipoHora($('lgf_hora').value);calc()})}})}
+  lgLigaBloco({tab:'ali',tabela:'Refeicoes',C,liga:()=>{if(!$('lgf_tipo'))return;
+    $('lgf_fornecedor').addEventListener('change',()=>calc(true));['lgf_n','lgf_preco_unit'].forEach(i=>$(i).addEventListener('input',()=>calc(false)));
+    $('lgf_tipo').addEventListener('change',()=>{$('lgf_preco_ref').dataset.mexido='';calc(true)});$('lgf_preco_ref').addEventListener('input',()=>$('lgf_preco_ref').dataset.mexido='1');
+    $('lgf_hora').addEventListener('change',()=>{$('lgf_tipo').value=lgTipoHora($('lgf_hora').value);$('lgf_preco_ref').dataset.mexido='';calc(true)});
+    if(!LG.ed.ali)calc(false)}});
+  $('lgsCorpo').querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const x=linhas[+b.dataset.per];LG.preAli={hora:x.ts,tipo:x.t,n:Math.max(0,x.pres-x.reg)||x.pres};LG.ed.ali=null;lgDesenha()});
+  if($('lgVrGrava'))$('lgVrGrava').onclick=async()=>{const v={};document.querySelectorAll('.lgVr').forEach(i=>v[i.dataset.t]=i.value);
+    try{const j=await authPost({acao:'log_valores',t:AUTH.s.t,valores:v});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível guardar.',1);return}lgMsg('Valores de referência guardados.');LG.v='';await lgCarregar(true)}catch(e){lgMsg('Sem ligação ao servidor.',1)}}}
 
 /* ---------- Combustível ---------- */
 function lgTabComb(op){const L=lgDaOp('combustivel').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),c=lgCfg(),pre=lgPre('comb');
@@ -5164,13 +5186,14 @@ function lgPdf(op,tipo,comDiario){const Jp=window.jspdf,doc=new Jp.jsPDF({unit:'
         ['Operacionais no TO (máximo registado)',String(Math.max(0,...ME.map(m=>m.chegada).filter(Boolean).map(t=>lgPresentes(op.id,t))))],
         ['Refeições fornecidas',Object.entries(porT).map(([t,n])=>`${n} ${t.toLowerCase()}`).join(', ')||'0'],
         ['Combustível',`${CB.filter(c=>c.combustivel==='Gasóleo').reduce((s,c)=>s+lgNum(c.litros),0)} L gasóleo; ${CB.filter(c=>c.combustivel==='Gasolina').reduce((s,c)=>s+lgNum(c.litros),0)} L gasolina; ${CB.reduce((s,c)=>s+lgNum(c.adblue),0)} L AdBlue`],
-        ['Custos: alimentação',E(g(R))||'0,00 EUR'],['Custos: combustível',E(g(CB))||'0,00 EUR'],['Custos: outros meios',E(g(O))||'0,00 EUR'],['Custos: outros pedidos',E(tP)||'0,00 EUR'],['Total',E(g(R)+g(CB)+g(O)+tP)||'0,00 EUR']],{0:{cellWidth:70}});
+        ['Custos: alimentação',(E(g(R))||'0,00 EUR')+(()=>{const rf=R.reduce((s,r)=>s+lgNum(r.n)*(r.preco_ref!=null&&r.preco_ref!==''?lgNum(r.preco_ref):lgVref(r.tipo)),0),d=g(R)-rf;return ` (referência ${E(rf)||'0,00 EUR'}; diferença ${d>0?'+':d<0?'-':''}${E(Math.abs(d))||'0,00 EUR'})`})()],['Custos: combustível',E(g(CB))||'0,00 EUR'],['Custos: outros meios',E(g(O))||'0,00 EUR'],['Custos: outros pedidos',E(tP)||'0,00 EUR'],['Total',E(g(R)+g(CB)+g(O)+tP)||'0,00 EUR']],{0:{cellWidth:70}});
       tit('Pedidos');tab(['Hora','Pedido por','Tipo','Quantidade / descrição','Entregar em','Estado','Resp. SMPC'],P.sort((a,b)=>String(a.hora).localeCompare(String(b.hora))).map(p=>[lgH(p.hora),`${p.pedido_por||''} (${p.origem||''})`,p.tipo+(p.prioridade==='Urgente'?' · URGENTE':''),[p.quantidade,p.descricao].filter(Boolean).join(' · '),p.local_entrega||'',p.estado,p.responsavel||'']),{3:{cellWidth:52}});
       tit('Quadro de meios');tab(['Meio / entidade','Veículo','Matrícula','N.º elem.','Chegada','Destino','Desmob.'],ME.map(m=>[m.entidade||'',m.meio||'',m.matricula||'',m.elementos||'',lgH(m.chegada),m.destino||'',lgH(m.desmob)]));
       const A=lgDaOp('areas',op.id);if(A.length){tit('Áreas logísticas');tab(['Tipo','Nome','Coordenadas','Observações'],A.map(a=>[a.tipo,a.nome||'',a.lat&&a.lon?(+a.lat).toFixed(5)+', '+(+a.lon).toFixed(5):'',a.obs||'']))}
     }
-    tit('Alimentação fornecida');tab(['Hora','Tipo de refeição','N.º refeições','Fornecedor','TO / Rest.','Valor (EUR)'],R.map(r=>[lgH(r.hora),r.tipo,r.n||'',r.fornecedor||'',r.local||'',E(r.valor)]),{2:{halign:'right'},5:{halign:'right'}},
-      ['Total','',String(R.reduce((s,r)=>s+lgNum(r.n),0)),'','',E(R.reduce((s,r)=>s+lgNum(r.valor),0))]);
+    {const rf=r=>r.preco_ref!=null&&r.preco_ref!==''?lgNum(r.preco_ref):lgVref(r.tipo),df=r=>lgNum(r.valor)-lgNum(r.n)*rf(r),sg=v=>(v>0?'+':v<0?'-':'')+E(Math.abs(v));
+    tit('Alimentação fornecida');tab(['Hora','Tipo de refeição','N.º refeições','Fornecedor','TO / Rest.','Ref./refeição','Valor (EUR)','Diferença'],R.map(r=>[lgH(r.hora),r.tipo,r.n||'',r.fornecedor||'',r.local||'',E(rf(r)),E(r.valor),sg(df(r))]),{2:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'}},
+      ['Total','',String(R.reduce((s,r)=>s+lgNum(r.n),0)),'','',E(R.reduce((s,r)=>s+lgNum(r.n)*rf(r),0)),E(R.reduce((s,r)=>s+lgNum(r.valor),0)),sg(R.reduce((s,r)=>s+df(r),0))])}
     tit('Outros meios');tab(['Hora','Entidade','Material','Fornecedor','Valor (EUR)'],O.map(o=>[lgH(o.hora),o.entidade||'',o.material||'',o.fornecedor||'',E(o.valor)]),{4:{halign:'right'}},['Total','','','',E(O.reduce((s,o)=>s+lgNum(o.valor),0))]);
     tit('Combustível');tab(['Hora','Corporação','Veículo','Matrícula','Litros','AdBlue','Motorista','No TO / Bomba','Valor (EUR)'],CB.map(c=>[lgH(c.hora),c.corporacao||'',c.veiculo||'',c.matricula||'',(c.litros||'')+(c.combustivel&&c.combustivel!=='Gasóleo'?' '+c.combustivel:''),c.adblue||'',c.motorista||'',c.local||'',E(c.valor)]),{8:{halign:'right'}},
       ['Total','','','',String(CB.reduce((s,c)=>s+lgNum(c.litros),0)),String(CB.reduce((s,c)=>s+lgNum(c.adblue),0)||''),'','',E(CB.reduce((s,c)=>s+lgNum(c.valor),0))]);
