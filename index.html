@@ -4954,7 +4954,8 @@ function lgCamposOp(nova){const c=lgCfg(),fr=(S.freg||[]).map(f=>f.nome).sort((a
     {k:'local',l:'Local / lugar',w:2},{k:'freguesia',l:'Freguesia',t:'sel',op:fr,vazio:'—'},{k:'lat',l:'Latitude',t:'n',neg:1},{k:'lon',l:'Longitude',t:'n',neg:1},
     {k:'fase',l:'Fase',t:'sel',op:c.fases||[]},{k:'enquadramento',l:'Enquadramento (INSTROP)',t:'sel',op:c.enq||[],w:2},{k:'cos',l:'COS'},{k:'cos_contacto',l:'Contacto do COS'}];
   if(lgPede())return C;
-  return C.concat([{k:'resp_smpc',l:'Responsável SMPC (logística)',def:()=>AUTH.s?AUTH.s.nome:''},{k:'estado',l:'Estado',t:'sel',op:c.estOp||['Ativa','Encerrada']},
+  return C.concat([{k:'csrepc',l:'CSREPC',def:'Cávado'},{k:'concelho',l:'Concelho',def:'Braga'},{k:'sado',l:'Ocorrência registada no SADO / plataforma',t:'sel',op:LG_SN},
+    {k:'resp_smpc',l:'Responsável SMPC (logística)',def:()=>AUTH.s?AUTH.s.nome:''},{k:'estado',l:'Estado',t:'sel',op:c.estOp||['Ativa','Encerrada']},
     {k:'inicio',l:'Início',t:'dh',def:lgAg},{k:'fim',l:'Fim',t:'dh'},{k:'obs',l:'Observações',t:'ta',w:3}])}
 function lgTabOp(op){const nova=LG.ed.op==='novo',r=nova?null:op,C=lgCamposOp(nova),ro=!nova&&!lgGere();
   const ifp=(S.ifp||[]).concat(S.ifpHist||[]).filter(o=>o.data&&o.data>=localNaive(new Date(Date.now()-48*3600e3)));
@@ -5005,8 +5006,56 @@ function lgTabMeios(op){const ag=lgAg(),L=lgDaOp('meios').map(m=>Object.assign(m
   $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'meios',nome:'meio',lista:'Quadro de meios (como no QGO)',L,C,
     cols:[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Destino',m=>esc(m.destino||'')],['Desmob.',m=>m.desmob?esc(lgH(m.desmob)):(lgEscreve()?`<button type="button" class="lk" data-dm="${esc(m.id)}">desmobilizar</button>`:'')]],
     foot:[['No TO agora'],[''],[String(pres),'num'],['de '+tot+' registados'],[''],['']],
-    topo:`<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`});
+    topo:`${lgEscreve()?`<div class="rb"><button type="button" class="sec" id="lgImpBtn">📄 Importar lista de meios (PDF da CSREPC)</button><input type="file" id="lgImpF" accept=".pdf,application/pdf" hidden><span class="rn">Lê o PDF no próprio navegador; confirme antes de gravar.</span></div>`:''}<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`});
+  if(LG.imp)$('lgsCorpo').insertAdjacentHTML('afterbegin',lgImpDesenha(op));lgImpLiga(op);
+  if($('lgImpBtn')){$('lgImpBtn').onclick=()=>$('lgImpF').click();$('lgImpF').onchange=async()=>{const f=$('lgImpF').files[0];if(!f)return;lgMsg('A ler o PDF…');
+    try{const r=await lgLerMeiosPdf(f);if(!r.meios.length){lgMsg('Não encontrei a lista de meios neste PDF (colunas Ent. Detentora, Meio e Guarnição).',1);return}
+      LG.imp=Object.assign(r,{nome:f.name,hora:lgGdhFich(f.name)});lgMsg('');lgDesenha();$('lgsCorpo').scrollTop=0}catch(e){lgMsg('Não foi possível ler o PDF: '+e.message,1)}finally{$('lgImpF').value=''}}}
   lgLigaBloco({tab:'meios',tabela:'Meios',C,liga:()=>$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{const m=L.find(x=>x.id===b.dataset.dm);if(m)await lgGravar('Meios',Object.assign({},m,{desmob:lgAg()}),'Meio desmobilizado.')})})}
+
+/* Lista de meios da CSREPC (PDF com colunas Ent. Detentora | Meio | Guarnição): devolve [{entidade,meio,elementos}] e o total do PDF */
+function lgParseMeios(pages){const R=[];let total=null,cols=null;
+  pages.forEach(items=>{items=items.filter(i=>String(i.s).trim());
+    const h=k=>items.find(i=>k.test(String(i.s).trim()));const he=h(/detentora|^entidade/i),hm=h(/^meios?$/i),hg=h(/guarni|elementos|^n\.?º/i);
+    if(he&&hm&&hg){const c=i=>i.x+i.w/2,ce=c(he),cm=c(hm),cg=c(hg);cols={b1:(ce+cm)/2,b2:(cm+cg)/2,y:Math.min(he.y,hm.y,hg.y)}}
+    if(!cols)return;const col=i=>{const c=i.x+i.w/2;return c<cols.b1?0:c<cols.b2?1:2};
+    const corpo=items.filter(i=>i.y<cols.y-1);
+    const anc=corpo.filter(i=>col(i)===2&&/^\d+$/.test(String(i.s).trim())).sort((a,b)=>b.y-a.y);
+    const lin=anc.map(a=>({y:a.y,n:+String(a.s).trim(),p:[[],[]]}));
+    corpo.filter(i=>col(i)<2).forEach(i=>{let best=null,bd=1e9;lin.forEach(l=>{const d=Math.abs(l.y-i.y);if(d<bd){bd=d;best=l}});if(best&&bd<16)best.p[col(i)].push(i)});
+    const junta=L=>L.sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>String(i.s).trim()).reduce((s,t)=>!s?t:/[a-zà-ú]$/i.test(s)&&/^[a-zà-ú]/.test(t)?s+t:s+' '+t,'');
+    // o total aparece na coluna "Meio" (n.º de meios) e na da guarnição
+    corpo.filter(i=>col(i)===0&&/^total$/i.test(String(i.s).trim())).forEach(t=>{const l=lin.find(l=>Math.abs(l.y-t.y)<4);const m=corpo.find(i=>col(i)===1&&Math.abs(i.y-t.y)<4&&/^\d+$/.test(String(i.s).trim()));total={meios:m?+String(m.s).trim():null,elementos:l?l.n:null};if(l)l.total=1});
+    lin.filter(l=>!l.total).forEach(l=>{const e=junta(l.p[0]),m=junta(l.p[1].filter(i=>!/^\d+$/.test(String(i.s).trim())||l.p[1].length===1));if(e||m)R.push({entidade:e,meio:m,elementos:l.n})})});
+  return{meios:R,total}}
+/* ---------- Importar a lista de meios da CSREPC (PDF) ---------- */
+const lgChaveMeio=(e,m)=>norm(e).replace(/[^a-z0-9]/g,'')+'|'+norm(m).replace(/[^a-z0-9]/g,'');
+function lgGdhFich(n){const M={JAN:1,FEV:2,MAR:3,ABR:4,MAI:5,JUN:6,JUL:7,AGO:8,SET:9,OUT:10,NOV:11,DEZ:12},x=String(n||'').toUpperCase().match(/(\d{2})(\d{2})(\d{2})(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)(\d{2})/);
+  if(!x)return '';const p=v=>String(v).padStart(2,'0');return `20${x[5]}-${p(M[x[4]])}-${x[1]}T${x[2]}:${x[3]}`}
+async function lgLerMeiosPdf(f){const lib=await ctPdfJs(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,P=[];
+  for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();P.push(c.items.map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width})))}
+  return lgParseMeios(P)}
+function lgImpDesenha(op){const I=LG.imp;if(!I)return '';const ativos=lgDaOp('meios').filter(m=>!m.desmob),mapa={};ativos.forEach(m=>mapa[lgChaveMeio(m.entidade,m.meio)]=m);
+  I.linhas=I.meios.map(r=>{const e=mapa[lgChaveMeio(r.entidade,r.meio)];return Object.assign({},r,{id:e?e.id:'',ant:e?lgNum(e.elementos):null})});
+  const naLista=new Set(I.linhas.filter(l=>l.id).map(l=>l.id)),fora=ativos.filter(m=>!naLista.has(m.id));I.fora=fora;
+  const soma=I.meios.reduce((s,m)=>s+m.elementos,0),ok=!I.total||(I.total.meios===I.meios.length&&I.total.elementos===soma);
+  return `<fieldset style="border-color:#60a5fa"><legend>Lista de meios da CSREPC · ${esc(I.nome)}</legend>
+    <p class="rn">${I.meios.length} meios e ${soma} elementos lidos${I.total?` · total do PDF: ${I.total.meios} meios e ${I.total.elementos} elementos ${ok?'<b style="color:#6ee7b7">✓ confere</b>':'<b style="color:#fbbf24">não confere: reveja a lista</b>'}`:''}.</p>
+    <div class="fg"><label>Hora da lista (fica como chegada dos meios novos)<input type="datetime-local" id="lgImpHora" value="${esc(I.hora||lgAg())}"></label></div>
+    <table><thead><tr><th><input type="checkbox" id="lgImpTodos" checked style="width:auto"></th><th>Entidade</th><th>Meio</th><th class="num">Elem.</th><th>No quadro</th></tr></thead><tbody>${I.linhas.map((l,i)=>`<tr><td><input type="checkbox" class="lgImpL" data-i="${i}" checked style="width:auto"></td><td>${esc(l.entidade)}</td><td>${esc(l.meio)}</td><td class="num">${l.elementos}</td><td>${l.id?(l.ant===l.elementos?'<span class="rn">já está, igual</span>':`<span style="color:#fbbf24">atualiza ${l.ant} → ${l.elementos}</span>`):'<span style="color:#6ee7b7">novo</span>'}</td></tr>`).join('')}</tbody></table>
+    ${fora.length?`<label class="rn" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lgImpDes" style="width:auto"> Desmobilizar ${fora.length} meio(s) do quadro que já não constam da lista: ${fora.map(m=>esc((m.entidade||'')+' '+(m.meio||''))).join(', ')}</label>`:''}
+    <div class="rb"><button type="button" id="lgImpOk">Importar para o quadro de meios</button><button type="button" class="sec" id="lgImpCanc">Cancelar</button></div></fieldset>`}
+function lgImpLiga(op){if(!LG.imp)return;
+  $('lgImpTodos').onchange=()=>document.querySelectorAll('.lgImpL').forEach(c=>c.checked=$('lgImpTodos').checked);
+  $('lgImpCanc').onclick=()=>{LG.imp=null;lgDesenha()};
+  $('lgImpOk').onclick=async()=>{const I=LG.imp,lin=[...document.querySelectorAll('.lgImpL')].filter(c=>c.checked).map(c=>I.linhas[+c.dataset.i]).filter(l=>!l.id||l.ant!==l.elementos);
+    const des=$('lgImpDes')&&$('lgImpDes').checked?I.fora.map(m=>m.id):[];
+    if(!lin.length&&!des.length){lgMsg('Nada a importar: o quadro já está igual à lista.');LG.imp=null;lgDesenha();return}
+    $('lgImpOk').disabled=true;
+    try{const j=await authPost({acao:'log_meios_importar',t:AUTH.s.t,op:op.id,chegada:$('lgImpHora').value,linhas:lin.map(l=>({id:l.id,entidade:l.entidade,meio:l.meio,elementos:l.elementos})),desmob:des});
+      if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível importar.',1);$('lgImpOk').disabled=false;return}
+      LG.imp=null;lgMsg(`Quadro de meios atualizado: ${j.novos} novo(s), ${j.alterados} atualizado(s), ${j.desmob} desmobilizado(s).`);LG.v='';await lgCarregar(true);lgDesenha()}
+    catch(e){lgMsg('Sem ligação ao servidor.',1);$('lgImpOk').disabled=false}}}
 
 /* ---------- Pedidos ---------- */
 function lgCamposPed(r){const c=lgCfg(),ped=lgPede();
@@ -5061,7 +5110,9 @@ function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).loc
   const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'tipo',l:'Tipo de refeição',t:'sel',op:tipos,def:()=>lgTipoHora(lgAg())},{k:'n',l:'N.º de refeições',t:'n',def:pres||''},
     {k:'fornecedor',l:'Fornecedor',t:'sel',op:forn.map(f=>[f.nome,f.nome+(f.preco?' · '+f.preco:'')]).concat([['Outro','Outro (indicar nas observações)']]),vazio:'—'},
     {k:'preco_ref',l:'Valor de referência / refeição (€)',t:'n'},{k:'preco_unit',l:'Preço contratado / refeição (€)',t:'n'},{k:'valor',l:'Valor total (€)',t:'n'},
-    {k:'local',l:'Onde',t:'sel',op:c.localRef||['No TO','No restaurante']},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Alimentação','Água'])},{k:'obs',l:'Observações',w:2}];
+    {k:'local',l:'Onde',t:'sel',op:c.localRef||['No TO','No restaurante']},{k:'entidade',l:'Entidade servida',list:'lgdEnt',ph:'Vazio = todas as forças no TO'},
+    {k:'doc_tipo',l:'Documento de despesa',t:'sel',op:c.docTipos||[],vazio:'—'},{k:'doc_num',l:'N.º do documento'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Alimentação','Água'])},
+    {k:'justificacao',l:'Justificação do COS (refeições acima dos operacionais, art. 62.º)',w:2},{k:'obs',l:'Observações',w:2}];
   // plano: períodos elegíveis desde o início da operação (máx. 4 dias) até às próximas 12 h
   const H=LG_HREF,ini=String(op.inicio||agora).slice(0,10),fim=(op.estado==='Encerrada'&&op.fim)?op.fim:localNaive(new Date(Date.now()+12*3600e3)).slice(0,16),linhas=[];
   for(let d=new Date(ini+'T12:00:00'),k=0;k<4;k++,d.setDate(d.getDate()+1)){const dia=localNaive(d).slice(0,10);
@@ -5075,8 +5126,8 @@ function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).loc
   const vrefs=`<details><summary class="rn" style="cursor:pointer">Valores de referência por refeição (Diretiva Financeira 2026, Tabela n.º 4): ${tipos.map(t=>esc(t)+' '+lgEur(lgVref(t))).join(' · ')}</summary>
     <div class="fg">${tipos.map(t=>`<label>${esc(t)} (€)<input type="number" step="any" min="0" class="lgVr" data-t="${esc(t)}" value="${lgVref(t)}"${lgGere()?'':' disabled'}></label>`).join('')}</div>
     ${lgGere()?'<div class="rb"><button type="button" id="lgVrGrava">Guardar valores de referência</button><span class="rn">Confirme-os pela Diretiva Financeira em vigor. Valem para todos os registos novos.</span></div>':''}</details>`;
-  $('lgsCorpo').innerHTML=lgBloco({tab:'ali',nome:'refeições',lista:'Alimentação fornecida (Anexo C)',L,C,
-    cols:[['Hora',x=>esc(lgH(x.hora))],['Tipo',x=>esc(x.tipo)],['N.º',x=>esc(x.n||''),'num'],['Fornecedor',x=>esc(x.fornecedor||'')],['Ref./ref.',x=>lgEur(ref(x)),'num'],['Contratado/ref.',x=>lgEur(x.preco_unit||(lgNum(x.n)?lgNum(x.valor)/lgNum(x.n):'')),'num'],['Valor',x=>lgEur(x.valor),'num'],['Diferença',x=>difTxt(dif(x)),'num'],['TO / Rest.',x=>esc(x.local||'')]],
+  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'ali',nome:'refeições',lista:'Alimentação fornecida (INSTROP: Anexo C · Diretiva Financeira: arts. 61.º e 62.º, Anexo 1)',L,C,
+    cols:[['Hora',x=>esc(lgH(x.hora))],['Tipo',x=>esc(x.tipo)],['N.º',x=>esc(x.n||''),'num'],['Fornecedor',x=>esc(x.fornecedor||'')+(x.doc_num?` <small>${esc([x.doc_tipo,x.doc_num].filter(Boolean).join(' '))}</small>`:'')],['Ref./ref.',x=>lgEur(ref(x)),'num'],['Contratado/ref.',x=>lgEur(x.preco_unit||(lgNum(x.n)?lgNum(x.valor)/lgNum(x.n):'')),'num'],['Valor',x=>lgEur(x.valor),'num'],['Diferença',x=>difTxt(dif(x)),'num'],['TO / Rest.',x=>esc(x.local||'')]],
     foot:[['Total'],[''],[String(tot),'num'],[''],[lgEur(tr)+' ref.','num'],[''],[lgEur(tv),'num'],[difTxt(td),'num'],['']],
     topo:vrefs+`<details${linhas.length?' open':''}><summary class="rn" style="cursor:pointer">Períodos elegíveis (horas padrão da Diretiva Financeira): refeições previstas e registadas</summary>
       <table class="lgPlan"><thead><tr><th>Período</th><th>Hora padrão</th><th class="num">No TO</th><th class="num">Valor previsto</th><th class="num">Registadas</th><th></th></tr></thead><tbody>${linhas.map((x,i)=>{const exc=x.reg>x.pres,ex10=x.reg>x.pres*1.1;return`<tr><td>${esc(x.t)}</td><td>${esc(lgH(x.ts))}</td><td class="num">${x.pres}</td><td class="num">${lgEur(x.pres*lgVref(x.t))}</td><td class="num ${exc?'falta':x.reg>=x.pres&&x.pres?'ok':x.pres&&x.ts<=agora?'falta':''}">${x.reg}${exc?` <small title="Diretiva Financeira, art. 62.º">${ex10?'mais de 10% acima dos operacionais: justificação do COS, validação COSREPC/COREPC e análise da ISEPC':'acima dos operacionais: justificação do COS e validação COSREPC/COREPC'}</small>`:''}</td><td>${lgEscreve()&&x.reg<x.pres?`<button type="button" class="lk" data-per="${i}">registar</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="rn">Sem períodos na duração da operação.</td></tr>'}</tbody></table></details>
@@ -5096,27 +5147,41 @@ function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).loc
     try{const j=await authPost({acao:'log_valores',t:AUTH.s.t,valores:v});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível guardar.',1);return}lgMsg('Valores de referência guardados.');LG.v='';await lgCarregar(true)}catch(e){lgMsg('Sem ligação ao servidor.',1)}}}
 
 /* ---------- Combustível ---------- */
+/* litros por combustível de um registo (os registos antigos só têm "litros" e "combustivel") */
+function lgLt(x){const g=lgNum(x.gasoleo),s=lgNum(x.gasolina),m=lgNum(x.mistura);if(g||s||m||x.gasoleo!=null&&x.gasoleo!=='')return{g,s,m,a:lgNum(x.adblue)};
+  const l=lgNum(x.litros),c=String(x.combustivel||'Gasóleo');return{g:c==='Gasóleo'?l:0,s:c==='Gasolina'?l:0,m:/mistura/i.test(c)?l:0,a:lgNum(x.adblue)}}
+const LG_SN=[['nao','Não'],['sim','Sim']];
 function lgTabComb(op){const L=lgDaOp('combustivel').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),c=lgCfg(),pre=lgPre('comb');
-  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'corporacao',l:'Corporação / entidade',list:'lgdEnt'},{k:'veiculo',l:'Veículo',ph:'Ex.: VFCI 04'},{k:'matricula',l:'Matrícula'},
-    {k:'combustivel',l:'Combustível',t:'sel',op:c.combust||['Gasóleo','Gasolina']},{k:'litros',l:'Litros',t:'n'},{k:'adblue',l:'AdBlue (L)',t:'n'},{k:'motorista',l:'Motorista / chefe de equipa'},
-    {k:'local',l:'Onde',t:'sel',op:c.localAbast||['No TO','Bomba']},{k:'entregue_por',l:'Entregue por (SMPC)',def:()=>AUTH.s?AUTH.s.nome:''},{k:'valor',l:'Valor (€)',t:'n'},
-    {k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Combustível'])},{k:'obs',l:'Observações',w:2}];
-  const tl=t=>L.filter(x=>x.combustivel===t).reduce((s,x)=>s+lgNum(x.litros),0),ad=L.reduce((s,x)=>s+lgNum(x.adblue),0),tv=L.reduce((s,x)=>s+lgNum(x.valor),0);
-  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'comb',nome:'abastecimento',lista:'Combustível (Anexos C e F)',L,C,
-    cols:[['Hora',x=>esc(lgH(x.hora))],['Corporação',x=>esc(x.corporacao||'')],['Veículo',x=>esc(x.veiculo||'')+(x.matricula?` <small>${esc(x.matricula)}</small>`:'')],['Litros',x=>esc(x.litros||'')+' <small>'+esc(x.combustivel||'')+'</small>','num'],['AdBlue',x=>esc(x.adblue||''),'num'],['Motorista',x=>esc(x.motorista||'')],['Onde',x=>esc(x.local||'')],['Valor',x=>lgEur(x.valor),'num']],
-    foot:[['Total'],[''],[''],[`${tl('Gasóleo')} L gasóleo${tl('Gasolina')?' · '+tl('Gasolina')+' L gasolina':''}`,'num'],[ad?ad+' L':'','num'],[''],[''],[lgEur(tv),'num']],
-    topo:'<p class="rn">Abastecimento em bomba: preencher a ficha de pedido de estorno do corpo de bombeiros, assinada pelo motorista ou chefe de equipa (Anexos D e E).</p>'});
-  if(pre&&!LG.ed.comb){$('lgf_pedido').value=pre.pedido;const l=(String(pre.p.quantidade||'').match(/\d+/)||[''])[0];if(l)$('lgf_litros').value=l}
-  lgLigaBloco({tab:'comb',tabela:'Combustivel',C})}
+  const C=[{k:'hora',l:'Data e hora',t:'dh',def:lgAg},{k:'corporacao',l:'Corpo de bombeiros / entidade',list:'lgdEnt'},{k:'tipo_veic',l:'Tipo de veículo',ph:'Ex.: VFCI, VLCI, VTTU'},{k:'veiculo',l:'Veículo (indicativo)',ph:'Ex.: VFCI 04'},{k:'matricula',l:'Matrícula'},
+    {k:'cond_nop',l:'Condutor: n.º operacional'},{k:'motorista',l:'Condutor: nome'},{k:'cond_cat',l:'Condutor: categoria'},
+    {k:'gasoleo',l:'Gasóleo (L)',t:'n'},{k:'gasolina',l:'Gasolina (L)',t:'n'},{k:'mistura',l:'Gasolina com mistura (L)',t:'n'},{k:'adblue',l:'AdBlue (L)',t:'n'},
+    {k:'local',l:'Onde',t:'sel',op:c.localAbast||['No TO','Bomba']},{k:'abastecedora',l:'Entidade abastecedora / posto',list:'lgdForn'},{k:'doc_num',l:'N.º do talão / fatura / requisição'},{k:'valor',l:'Valor (€)',t:'n'},
+    {k:'assinado',l:'Comprovativo assinado pelo condutor',t:'sel',op:LG_SN},{k:'sado',l:'Registado no SADO / plataforma',t:'sel',op:LG_SN},
+    {k:'entregue_por',l:'Entregue por (SMPC)',def:()=>AUTH.s?AUTH.s.nome:''},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Combustível'])},{k:'obs',l:'Observações',w:2}];
+  const S=L.reduce((t,x)=>{const v=lgLt(x);t.g+=v.g;t.s+=v.s;t.m+=v.m;t.a+=v.a;t.v+=lgNum(x.valor);return t},{g:0,s:0,m:0,a:0,v:0});
+  const falta=x=>[!x.matricula&&'matrícula',!x.tipo_veic&&'tipo de veículo',!x.motorista&&'condutor',x.assinado!=='sim'&&'assinatura',x.sado!=='sim'&&'SADO'].filter(Boolean);
+  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'comb',nome:'abastecimento',lista:'Combustível (Diretiva Financeira: arts. 42.º e 44.º, Anexo 2 · INSTROP: Anexos C e F)',L,C,
+    cols:[['Data',x=>esc(lgH(x.hora))],['Corpo / entidade',x=>esc(x.corporacao||'')],['Veículo',x=>esc([x.tipo_veic,x.veiculo].filter(Boolean).join(' · '))+(x.matricula?` <small>${esc(x.matricula)}</small>`:'')],['Condutor',x=>esc([x.cond_nop,x.motorista].filter(Boolean).join(' '))],
+      ['Gasóleo',x=>lgLt(x).g||'','num'],['Gasolina',x=>lgLt(x).s||'','num'],['Mistura',x=>lgLt(x).m||'','num'],['AdBlue',x=>lgLt(x).a||'','num'],['Valor',x=>lgEur(x.valor),'num'],
+      ['Falta (Diretiva)',x=>{const f=falta(x);return f.length?`<small style="color:#fbbf24">${esc(f.join(', '))}</small>`:'<small style="color:#6ee7b7">completo</small>'}]],
+    foot:[['Total'],[''],[''],[''],[S.g?S.g+' L':'','num'],[S.s?S.s+' L':'','num'],[S.m?S.m+' L':'','num'],[S.a?S.a+' L':'','num'],[lgEur(S.v),'num'],['']],
+    topo:'<p class="rn">A Diretiva Financeira (art. 44.º, n.º 5) exige no comprovativo de cada abastecimento a assinatura do condutor, a categoria, o corpo de bombeiros, a matrícula e o tipo de veículo; a despesa só é elegível com registo no SADO/plataforma (art. 42.º, n.º 2). Combustível fornecido a outras forças: fatura individualizada por entidade (n.º 6). Em bomba, preencher também o pedido de estorno do corpo de bombeiros (INSTROP, Anexos D e E).</p>'});
+  if(LG.ed.comb&&LG.ed.comb!=='novo'){const x=L.find(y=>y.id===LG.ed.comb);if(x&&(x.gasoleo==null||x.gasoleo==='')){const v=lgLt(x);$('lgf_gasoleo').value=v.g||'';$('lgf_gasolina').value=v.s||'';$('lgf_mistura').value=v.m||''}}
+  if(pre&&!LG.ed.comb){$('lgf_pedido').value=pre.pedido;const l=(String(pre.p.quantidade||'').match(/\d+/)||[''])[0];if(l)$('lgf_gasoleo').value=l}
+  lgLigaBloco({tab:'comb',tabela:'Combustivel',C,antes:r=>{if(!lgNum(r.gasoleo)&&!lgNum(r.gasolina)&&!lgNum(r.mistura)&&!lgNum(r.adblue)){lgMsg('Indique os litros abastecidos.',1);return false}}})}
 
 /* ---------- Outros meios ---------- */
-function lgTabOut(op){const L=lgDaOp('outros').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),pre=lgPre('out');
-  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'entidade',l:'Entidade',list:'lgdEnt'},{k:'material',l:'Material / meio',w:2,ph:'Ex.: máquina de rasto com manobrador, gerador, água'},
-    {k:'fornecedor',l:'Fornecedor',list:'lgdForn'},{k:'valor',l:'Valor (€)',t:'n'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes()},{k:'obs',l:'Observações',w:2}];
+function lgTabOut(op){const L=lgDaOp('outros').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),pre=lgPre('out'),c=lgCfg();
+  const C=[{k:'hora',l:'Data e hora',t:'dh',def:lgAg},{k:'categoria',l:'Categoria (Anexo 1 da Diretiva)',t:'sel',op:c.catOutros||['Outras despesas']},{k:'entidade',l:'Entidade (a quem se destinou)',list:'lgdEnt'},
+    {k:'material',l:'Descrição',w:2,ph:'Ex.: máquina de rasto com manobrador, gerador, reparação de pneu'},{k:'tipo',l:'Tipo (veículo / equipamento)',ph:'Ex.: VFCI, gerador 5 kW'},{k:'matricula',l:'Matrícula (veículos)'},
+    {k:'quantidade',l:'Quantidade',t:'n'},{k:'unidade',l:'Unidade',ph:'h, un, L, dias'},{k:'fornecedor',l:'Fornecedor',list:'lgdForn'},
+    {k:'doc_tipo',l:'Documento',t:'sel',op:c.docTipos||[],vazio:'—'},{k:'doc_num',l:'N.º do documento'},{k:'valor',l:'Valor (€)',t:'n'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes()},{k:'obs',l:'Observações',w:2}];
   const tv=L.reduce((s,x)=>s+lgNum(x.valor),0);
-  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'out',nome:'outros meios',lista:'Outros meios (Anexo C)',L,C,
-    cols:[['Hora',x=>esc(lgH(x.hora))],['Entidade',x=>esc(x.entidade||'')],['Material',x=>esc(x.material||'')],['Fornecedor',x=>esc(x.fornecedor||'')],['Valor',x=>lgEur(x.valor),'num']],foot:[['Total'],[''],[''],[''],[lgEur(tv),'num']]});
-  if(pre&&!LG.ed.out){$('lgf_pedido').value=pre.pedido;$('lgf_material').value=[pre.p.tipo,pre.p.quantidade,pre.p.descricao].filter(Boolean).join(' · ')}
+  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'out',nome:'outros meios',lista:'Outros meios e despesas (INSTROP: Anexo C · Diretiva: Anexo 1)',L,C,
+    cols:[['Data',x=>esc(lgH(x.hora))],['Categoria',x=>esc(x.categoria||'')],['Entidade',x=>esc(x.entidade||'')],['Descrição',x=>esc(x.material||'')+(x.quantidade?` <small>${esc(x.quantidade)} ${esc(x.unidade||'')}</small>`:'')],['Fornecedor',x=>esc(x.fornecedor||'')],['Documento',x=>esc([x.doc_tipo,x.doc_num].filter(Boolean).join(' '))],['Valor',x=>lgEur(x.valor),'num']],
+    foot:[['Total'],[''],[''],[''],[''],[''],[lgEur(tv),'num']],
+    topo:'<p class="rn">O Anexo 1 da Diretiva (despesas extraordinárias) agrupa veículos (tipo, matrícula, entidade, n.º do documento, orçamento ou fatura, valor) e equipamentos (tipo, entidade, n.º do documento, valor).</p>'});
+  if(pre&&!LG.ed.out){$('lgf_pedido').value=pre.pedido;$('lgf_material').value=[pre.p.tipo,pre.p.quantidade,pre.p.descricao].filter(Boolean).join(' · ');if(pre.p.tipo==='Água')$('lgf_categoria').value='Água';if(pre.p.tipo==='Máquinas')$('lgf_categoria').value='Máquinas com manobrador'}
   lgLigaBloco({tab:'out',tabela:'OutrosMeios',C})}
 
 /* ---------- Fornecedores (Anexo A) ---------- */
@@ -5159,19 +5224,21 @@ function lgTabDia(op){const D=lgDaOp('diario').sort((a,b)=>String(b.data).locale
 function lgTabRel(op){$('lgsCorpo').innerHTML=`<fieldset><legend>Relatório da logística</legend>
   <div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgRt" value="completo" checked style="width:auto"> Relatório logístico completo (resumo, pedidos, meios, Anexo C, custos)</label>
   <label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgRt" value="c" style="width:auto"> Só a lista de controlo (Anexo C)</label>
-  <label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgRt" value="f" style="width:auto"> Só o combustível entregue pelo SMPC (Anexo F)</label></div>
+  <label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgRt" value="f" style="width:auto"> Só o combustível entregue pelo SMPC (Anexo F)</label>
+  <label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgRt" value="anepc" style="width:auto"> Processo de despesa para a ANEPC (Diretiva Financeira: Anexo 1, Anexo 2, RELMIS e verificação)</label></div>
   <div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="lgRDi" style="width:auto"> Incluir o diário</label>
-  <button type="button" id="lgRGera">Gerar PDF</button><button type="button" class="sec" id="lgRDesc" disabled>Descarregar</button></div>
+  <button type="button" id="lgRGera">Gerar PDF</button><button type="button" class="sec" id="lgRDesc" disabled>Descarregar</button><button type="button" class="sec" id="lgRXls">Excel para a ANEPC</button></div>
   <p class="rn">Documento RESERVADO: tem valores e fornecedores. Serve para o registo da despesa, para o relatório de ocorrência e para informar o CSREPC Cávado antes do fecho da ocorrência.</p></fieldset>
   <iframe id="lgsPdf" title="Pré-visualização do relatório"></iframe>`;
   const gera=()=>{try{const t=document.querySelector('input[name="lgRt"]:checked').value;LG.pdf=lgPdf(op,t,$('lgRDi').checked);if(LG.url)URL.revokeObjectURL(LG.url);LG.url=URL.createObjectURL(LG.pdf.output('blob'));$('lgsPdf').src=LG.url;$('lgRDesc').disabled=false}catch(e){lgMsg('Não foi possível gerar o PDF: '+e.message,1)}};
   $('lgRGera').onclick=gera;document.querySelectorAll('input[name="lgRt"],#lgRDi').forEach(i=>i.onchange=gera);
-  $('lgRDesc').onclick=()=>{if(!LG.pdf)return;const t=document.querySelector('input[name="lgRt"]:checked').value;LG.pdf.save(`Logistica_${(op.ocorrencia||op.nome).replace(/[^\w-]+/g,'_')}_${t==='f'?'AnexoF':t==='c'?'AnexoC':'relatorio'}.pdf`)};
+  $('lgRDesc').onclick=()=>{if(!LG.pdf)return;const t=document.querySelector('input[name="lgRt"]:checked').value;LG.pdf.save(`Logistica_${(op.ocorrencia||op.nome).replace(/[^\w-]+/g,'_')}_${t==='f'?'AnexoF':t==='c'?'AnexoC':t==='anepc'?'ANEPC':'relatorio'}.pdf`)};
+  $('lgRXls').onclick=()=>lgXlsAnepc(op);
   setTimeout(gera,30)}
 function lgPdf(op,tipo,comDiario){const Jp=window.jspdf,doc=new Jp.jsPDF({unit:'mm',format:'a4'}),W=210,M=14,CW=W-2*M,AZ=[18,53,91],INK=[30,41,59],LIM=280;let y;
   const T=(t,x,yy,o)=>doc.text(Array.isArray(t)?t:san(t),x,yy,o),E=v=>lgEur(v).replace('€','EUR'),ag=lgAg(),emit=`${ag.slice(8,10)}/${ag.slice(5,7)}/${ag.slice(0,4)} ${ag.slice(11,16)}`;
   const cab=()=>{try{doc.addImage(LOGOS_B64,'JPEG',M,7,48,48*138/468)}catch(e){}
-    doc.setTextColor(...AZ).setFont('helvetica','bold').setFontSize(13);T(tipo==='f'?'Logística · Combustível - SMPC (Anexo F)':tipo==='c'?'Lista de controlo - Logística (Anexo C)':'Relatório logístico da operação',W-M,12,{align:'right'});
+    doc.setTextColor(...AZ).setFont('helvetica','bold').setFontSize(13);T(tipo==='anepc'?'Processo de despesa - Diretiva Financeira':tipo==='f'?'Logística · Combustível - SMPC (Anexo F)':tipo==='c'?'Lista de controlo - Logística (Anexo C)':'Relatório logístico da operação',W-M,12,{align:'right'});
     doc.setFontSize(8.5);T('Serviço Municipal de Proteção Civil · Município de Braga · INSTROP 001/2026',W-M,17.5,{align:'right'});
     doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(185,28,28);T('Documento RESERVADO · emitido em '+emit,W-M,21.5,{align:'right'});doc.setDrawColor(...AZ).setLineWidth(.5).line(M,25,W-M,25);y=30};
   const novaPag=h=>{if(y+h>LIM){doc.addPage();cab()}};
@@ -5188,9 +5255,10 @@ function lgPdf(op,tipo,comDiario){const Jp=window.jspdf,doc=new Jp.jsPDF({unit:'
   cab();
   if(tipo==='f'){const F=CB.filter(c=>c.entregue_por);
     dados([['Data',data,'N.º ocorrência',op.ocorrencia||''],['Freguesia',op.freguesia||'','Lugar',op.local||''],['COS',op.cos||'','Combustível entregue por',[...new Set(F.map(c=>c.entregue_por))].join('; ')]]);
-    tit('Combustível');tab(['Hora','Corporação','Veículo','Matrícula','Gasóleo/Gasolina (L)','AdBlue (L)','Motorista','No TO / Bomba','Observações'],
-      F.map(c=>[lgH(c.hora),c.corporacao||'',c.veiculo||'',c.matricula||'',(c.litros||'')+(c.combustivel&&c.combustivel!=='Gasóleo'?' '+c.combustivel:''),c.adblue||'',c.motorista||'',c.local||'',c.obs||'']),{},
-      ['Total','','','',String(F.reduce((s,c)=>s+lgNum(c.litros),0)),String(F.reduce((s,c)=>s+lgNum(c.adblue),0)||''),'','','']);
+    tit('Combustível');tab(['Hora','Corporação','Veículo','Matrícula','Gasóleo','Gasolina','Mistura','AdBlue','Condutor','No TO / Bomba','Observações'],
+      F.map(c=>{const v=lgLt(c);return[lgH(c.hora),c.corporacao||'',[c.tipo_veic,c.veiculo].filter(Boolean).join(' '),c.matricula||'',v.g||'',v.s||'',v.m||'',v.a||'',[c.cond_nop,c.motorista,c.cond_cat].filter(Boolean).join(' · '),c.local||'',c.obs||'']}),{},
+      ['Total','','','',...lgLtTot(F).map(x=>x?String(x):''),'','','']);
+  }else if(tipo==='anepc'){lgPdfAnepc(op,{doc,T,tit,tab,dados,novaPag,E,P,R,O,CB,ME,data,get y(){return y},set y(v){y=v}});
   }else{
     dados([['Data',data,'N.º ocorrência',op.ocorrencia||''],['Freguesia',op.freguesia||'','Lugar',op.local||''],['COS',(op.cos||'')+(op.cos_contacto?' · '+op.cos_contacto:''),'Logística requisitada por',origem]].concat(tipo==='completo'?[['Operação',op.nome||'','Tipologia',op.tipologia||''],['Fase',op.fase||'','Enquadramento',op.enquadramento||''],['Período',lgH(op.inicio)+(op.fim?' a '+lgH(op.fim):' (em curso)'),'Responsável SMPC',op.resp_smpc||'']]:[]));
     if(tipo==='completo'){
@@ -5200,7 +5268,7 @@ function lgPdf(op,tipo,comDiario){const Jp=window.jspdf,doc=new Jp.jsPDF({unit:'
         ['Pedidos recebidos',`${P.length} (${P.filter(p=>p.estado==='Entregue').length} entregues, ${P.filter(p=>!LG_FIM.includes(p.estado)).length} por concluir, ${P.filter(p=>['Recusado','Cancelado'].includes(p.estado)).length} recusados/cancelados)`],
         ['Operacionais no TO (máximo registado)',String(Math.max(0,...ME.map(m=>m.chegada).filter(Boolean).map(t=>lgPresentes(op.id,t))))],
         ['Refeições fornecidas',Object.entries(porT).map(([t,n])=>`${n} ${t.toLowerCase()}`).join(', ')||'0'],
-        ['Combustível',`${CB.filter(c=>c.combustivel==='Gasóleo').reduce((s,c)=>s+lgNum(c.litros),0)} L gasóleo; ${CB.filter(c=>c.combustivel==='Gasolina').reduce((s,c)=>s+lgNum(c.litros),0)} L gasolina; ${CB.reduce((s,c)=>s+lgNum(c.adblue),0)} L AdBlue`],
+        ['Combustível',(t=>`${t[0]} L gasóleo; ${t[1]} L gasolina; ${t[2]} L gasolina com mistura; ${t[3]} L AdBlue`)(lgLtTot(CB))],
         ['Custos: alimentação',(E(g(R))||'0,00 EUR')+(()=>{const rf=R.reduce((s,r)=>s+lgNum(r.n)*(r.preco_ref!=null&&r.preco_ref!==''?lgNum(r.preco_ref):lgVref(r.tipo)),0),d=g(R)-rf;return ` (referência ${E(rf)||'0,00 EUR'}; diferença ${d>0?'+':d<0?'-':''}${E(Math.abs(d))||'0,00 EUR'})`})()],['Custos: combustível',E(g(CB))||'0,00 EUR'],['Custos: outros meios',E(g(O))||'0,00 EUR'],['Custos: outros pedidos',E(tP)||'0,00 EUR'],['Total',E(g(R)+g(CB)+g(O)+tP)||'0,00 EUR']],{0:{cellWidth:70}});
       tit('Pedidos');tab(['Hora','Pedido por','Tipo','Quantidade / descrição','Entregar em','Estado','Resp. SMPC'],P.sort((a,b)=>String(a.hora).localeCompare(String(b.hora))).map(p=>[lgH(p.hora),`${p.pedido_por||''} (${p.origem||''})`,p.tipo+(p.prioridade==='Urgente'?' · URGENTE':''),[p.quantidade,p.descricao].filter(Boolean).join(' · '),p.local_entrega||'',p.estado,p.responsavel||'']),{3:{cellWidth:52}});
       tit('Quadro de meios');tab(['Meio / entidade','Veículo','Matrícula','N.º elem.','Chegada','Destino','Desmob.'],ME.map(m=>[m.entidade||'',m.meio||'',m.matricula||'',m.elementos||'',lgH(m.chegada),m.destino||'',lgH(m.desmob)]));
@@ -5209,15 +5277,69 @@ function lgPdf(op,tipo,comDiario){const Jp=window.jspdf,doc=new Jp.jsPDF({unit:'
     {const rf=r=>r.preco_ref!=null&&r.preco_ref!==''?lgNum(r.preco_ref):lgVref(r.tipo),df=r=>lgNum(r.valor)-lgNum(r.n)*rf(r),sg=v=>(v>0?'+':v<0?'-':'')+E(Math.abs(v));
     tit('Alimentação fornecida');tab(['Hora','Tipo de refeição','N.º refeições','Fornecedor','TO / Rest.','Ref./refeição','Valor (EUR)','Diferença'],R.map(r=>[lgH(r.hora),r.tipo,r.n||'',r.fornecedor||'',r.local||'',E(rf(r)),E(r.valor),sg(df(r))]),{2:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'}},
       ['Total','',String(R.reduce((s,r)=>s+lgNum(r.n),0)),'','',E(R.reduce((s,r)=>s+lgNum(r.n)*rf(r),0)),E(R.reduce((s,r)=>s+lgNum(r.valor),0)),sg(R.reduce((s,r)=>s+df(r),0))])}
-    tit('Outros meios');tab(['Hora','Entidade','Material','Fornecedor','Valor (EUR)'],O.map(o=>[lgH(o.hora),o.entidade||'',o.material||'',o.fornecedor||'',E(o.valor)]),{4:{halign:'right'}},['Total','','','',E(O.reduce((s,o)=>s+lgNum(o.valor),0))]);
-    tit('Combustível');tab(['Hora','Corporação','Veículo','Matrícula','Litros','AdBlue','Motorista','No TO / Bomba','Valor (EUR)'],CB.map(c=>[lgH(c.hora),c.corporacao||'',c.veiculo||'',c.matricula||'',(c.litros||'')+(c.combustivel&&c.combustivel!=='Gasóleo'?' '+c.combustivel:''),c.adblue||'',c.motorista||'',c.local||'',E(c.valor)]),{8:{halign:'right'}},
-      ['Total','','','',String(CB.reduce((s,c)=>s+lgNum(c.litros),0)),String(CB.reduce((s,c)=>s+lgNum(c.adblue),0)||''),'','',E(CB.reduce((s,c)=>s+lgNum(c.valor),0))]);
+    tit('Outros meios');tab(['Hora','Categoria','Entidade','Descrição','Fornecedor','Documento','Valor (EUR)'],O.map(o=>[lgH(o.hora),o.categoria||'',o.entidade||'',[o.material,o.matricula].filter(Boolean).join(' · ')+(o.quantidade?` (${o.quantidade} ${o.unidade||''})`:''),o.fornecedor||'',[o.doc_tipo,o.doc_num].filter(Boolean).join(' '),E(o.valor)]),{6:{halign:'right'}},['Total','','','','','',E(O.reduce((s,o)=>s+lgNum(o.valor),0))]);
+    tit('Combustível');tab(['Hora','Corporação','Veículo','Matrícula','Gasóleo','Gasolina','Mistura','AdBlue','Condutor','No TO / Bomba','Valor (EUR)'],CB.map(c=>{const v=lgLt(c);return[lgH(c.hora),c.corporacao||'',[c.tipo_veic,c.veiculo].filter(Boolean).join(' '),c.matricula||'',v.g||'',v.s||'',v.m||'',v.a||'',[c.cond_nop,c.motorista].filter(Boolean).join(' '),c.local||'',E(c.valor)]}),{10:{halign:'right'}},
+      ['Total','','','',...lgLtTot(CB).map(x=>x?String(x):''),'','',E(CB.reduce((s,c)=>s+lgNum(c.valor),0))]);
     tit('Observações');novaPag(14);doc.setFont('helvetica','normal').setFontSize(8.5).setTextColor(...INK);const ob=doc.splitTextToSize(san(op.obs||'-'),CW);novaPag(ob.length*4);T(ob,M,y+3);y+=ob.length*4+6;
   }
   if(comDiario){const D=lgDaOp('diario',op.id).sort((a,b)=>String(a.data).localeCompare(String(b.data)));tit('Diário');tab(['Hora','Registo','Autor'],D.map(d=>[lgH(d.data),d.texto,d.autor||'']),{1:{cellWidth:120}})}
   novaPag(24);doc.setFont('helvetica','normal').setFontSize(8.5).setTextColor(...INK);T('O responsável SMPC: ______________________________',M,y+10);T('Data: ____ / ____ / ______',W-M,y+10,{align:'right'});
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal').setFontSize(7).setTextColor(100,116,139);T(`${op.nome||''} · página ${i} de ${n}`,W/2,292,{align:'center'})}
   return doc}
+
+/* ---------- Processo de despesa para a ANEPC (Diretiva Financeira 2026) ---------- */
+function lgLtTot(L){return L.reduce((t,x)=>{const v=lgLt(x);t[0]+=v.g;t[1]+=v.s;t[2]+=v.m;t[3]+=v.a;return t},[0,0,0,0]).map(n=>Math.round(n*100)/100)}
+const lgHD=x=>x?String(x).slice(0,16).replace(/^(\d{4})-(\d\d)-(\d\d)T?/,'$3/$2/$1 ').trim():'';
+const LG_RELMIS=[['Pequeno-almoço','P.A.'],['Almoço','Almoço'],['Lanche','Lanche'],['Jantar','Jantar'],['Reforço 1','Reforço'],['Reforço 2','2.º Reforço']];
+function lgAnepc(op){const P=lgDaOp('pedidos',op.id),ord=(a,b)=>String(a.hora).localeCompare(String(b.hora)),R=lgDaOp('refeicoes',op.id).sort(ord),O=lgDaOp('outros',op.id).sort(ord),
+    CB=lgDaOp('combustivel',op.id).sort(ord),ME=lgDaOp('meios',op.id).sort((a,b)=>String(a.chegada).localeCompare(String(b.chegada))),d=x=>lgHD(x).slice(0,10),eur=v=>lgNum(v)?lgNum(v).toFixed(2).replace('.',','):'';
+  const falta=[],F=(onde,o,txt)=>falta.push([onde,o,txt]);
+  if(!op.ocorrencia)F('Operação','Ficha','sem n.º de ocorrência do CSREPC');
+  if(op.sado!=='sim')F('Operação','Ficha','ocorrência não confirmada como registada no SADO/plataforma (art. 42.º, n.º 2)');
+  CB.forEach(c=>{const m=[!c.corporacao&&'corpo de bombeiros/entidade',!c.tipo_veic&&'tipo de veículo',!c.matricula&&'matrícula',!c.motorista&&'nome do condutor',!c.cond_cat&&'categoria do condutor',
+      c.assinado!=='sim'&&'assinatura do condutor no comprovativo',c.sado!=='sim'&&'registo no SADO',c.local==='Bomba'&&!c.doc_num&&'n.º do talão/fatura'].filter(Boolean);
+    if(m.length)F('Combustível',`${lgHD(c.hora)} · ${c.corporacao||''} ${c.veiculo||''}`,'falta: '+m.join(', '))});
+  R.forEach(r=>{const m=[];if(lgNum(r.valor)&&!r.doc_num)m.push('n.º do documento de despesa');const pr=lgPresentes(op.id,r.hora);
+    if(pr&&lgNum(r.n)>pr&&!r.justificacao)m.push(`justificação do COS: ${r.n} refeições para ${pr} operacionais registados (art. 62.º${lgNum(r.n)>pr*1.1?', mais de 10%: análise da ISEPC':''})`);
+    if(m.length)F('Alimentação',`${lgHD(r.hora)} · ${r.tipo}`,'falta: '+m.join('; '))});
+  O.forEach(o=>{const m=[lgNum(o.valor)&&!o.doc_num&&'n.º do documento',/^Veículos/.test(o.categoria||'')&&!o.matricula&&'matrícula'].filter(Boolean);if(m.length)F('Outros meios',`${lgHD(o.hora)} · ${o.material||o.categoria||''}`,'falta: '+m.join(', '))});
+  const dias=[...new Set(R.map(r=>String(r.hora).slice(0,10)))].sort();
+  const relmis=dias.map(di=>[di.split('-').reverse().join('/'),...LG_RELMIS.map(([t])=>R.filter(r=>r.tipo===t&&String(r.hora).slice(0,10)===di).reduce((s,r)=>s+lgNum(r.n),0)||'')]);
+  const S=[];
+  S.push({t:'Alimentação por dia (RELMIS, Anexo I, p. 2)',h:['Data',...LG_RELMIS.map(x=>x[1])],b:relmis,f:['Total',...LG_RELMIS.map(([t])=>R.filter(r=>r.tipo===t).reduce((s,r)=>s+lgNum(r.n),0)||'')],num:[1,2,3,4,5,6]});
+  S.push({t:'Alimentação: documentos de despesa (Anexo 1)',h:['Data','Refeição','N.º','Entidade servida','Fornecedor','Documento','N.º doc.','Valor (EUR)','Justificação (art. 62.º)'],
+    b:R.map(r=>[lgHD(r.hora),r.tipo,r.n||'',r.entidade||'Todas as forças no TO',r.fornecedor||'',r.doc_tipo||'',r.doc_num||'',eur(r.valor),r.justificacao||'']),f:['Total','',String(R.reduce((s,r)=>s+lgNum(r.n),0)),'','','','',eur(R.reduce((s,r)=>s+lgNum(r.valor),0))||'0,00',''],num:[2,7]});
+  S.push({t:'Combustíveis por veículo (Anexo 2 · art. 44.º, n.º 5)',h:['Data','Corpo de bombeiros','N.º op.','Condutor','Categoria','Tipo','Matrícula','Gasóleo','Gasolina','Mistura','AdBlue','Abastecedora / talão','SADO'],
+    b:CB.map(c=>{const v=lgLt(c);return[lgHD(c.hora),c.corporacao||'',c.cond_nop||'',c.motorista||'',c.cond_cat||'',c.tipo_veic||c.veiculo||'',c.matricula||'',v.g||'',v.s||'',v.m||'',v.a||'',[c.abastecedora||c.local,c.doc_num].filter(Boolean).join(' · '),c.sado==='sim'?'Sim':'Não']}),
+    f:['Total','','','','','','',...lgLtTot(CB).map(x=>x||''),'',''],num:[7,8,9,10]});
+  const ents=[...new Set(CB.map(c=>c.corporacao||'(sem entidade)'))].sort();
+  S.push({t:'Combustíveis por entidade, em litros e valor (base do Anexo K)',h:['Entidade','Gasóleo','Gasolina','Mistura','AdBlue','Valor (EUR)'],
+    b:ents.map(e=>{const L=CB.filter(c=>(c.corporacao||'(sem entidade)')===e);return[e,...lgLtTot(L).map(x=>x||''),eur(L.reduce((s,c)=>s+lgNum(c.valor),0))]}),f:['Total',...lgLtTot(CB).map(x=>x||''),eur(CB.reduce((s,c)=>s+lgNum(c.valor),0))||'0,00'],num:[1,2,3,4,5]});
+  const V=O.filter(o=>/^Veículos/.test(o.categoria||'')),Q=O.filter(o=>o.categoria==='Equipamentos'),X=O.filter(o=>!V.includes(o)&&!Q.includes(o));
+  S.push({t:'Veículos (Anexo 1)',h:['Data','Tipo','Matrícula','Entidade','Descrição','Documento','N.º doc.','Valor (EUR)'],b:V.map(o=>[lgHD(o.hora),o.tipo||'',o.matricula||'',o.entidade||'',o.material||'',o.doc_tipo||'',o.doc_num||'',eur(o.valor)]),f:['Total','','','','','','',eur(V.reduce((s,o)=>s+lgNum(o.valor),0))||'0,00'],num:[7]});
+  S.push({t:'Equipamentos (Anexo 1)',h:['Data','Tipo','Entidade','Descrição','Documento','N.º doc.','Valor (EUR)'],b:Q.map(o=>[lgHD(o.hora),o.tipo||'',o.entidade||'',o.material||'',o.doc_tipo||'',o.doc_num||'',eur(o.valor)]),f:['Total','','','','','',eur(Q.reduce((s,o)=>s+lgNum(o.valor),0))||'0,00'],num:[6]});
+  S.push({t:'Outras despesas',h:['Data','Categoria','Entidade','Descrição','Quantidade','Fornecedor','Documento','Valor (EUR)'],b:X.map(o=>[lgHD(o.hora),o.categoria||'',o.entidade||'',o.material||'',o.quantidade?`${o.quantidade} ${o.unidade||''}`.trim():'',o.fornecedor||'',[o.doc_tipo,o.doc_num].filter(Boolean).join(' '),eur(o.valor)]),f:['Total','','','','','','',eur(X.reduce((s,o)=>s+lgNum(o.valor),0))||'0,00'],num:[7]});
+  S.push({t:'Meios empenhados (quadro de meios)',h:['Entidade','Meio','Matrícula','Guarnição','Chegada','Desmobilização'],b:ME.map(m=>[m.entidade||'',m.meio||'',m.matricula||'',m.elementos||'',lgHD(m.chegada),lgHD(m.desmob)]),f:['Total',String(ME.length)+' meios','',String(ME.reduce((s,m)=>s+lgNum(m.elementos),0)),'',''],num:[3]});
+  const id=[['CSREPC',op.csrepc||'Cávado','N.º ocorrência',op.ocorrencia||''],['Concelho',op.concelho||'Braga','Freguesia',op.freguesia||''],['Tipologia',op.tipologia||'','Registo SADO',op.sado==='sim'?'Sim':'Não confirmado'],
+    ['Início',lgHD(op.inicio),'Fim',op.fim?lgHD(op.fim):'(em curso)'],['COS',op.cos||'','Responsável SMPC',op.resp_smpc||'']];
+  return{id,S,falta,tot:{ali:R.reduce((s,r)=>s+lgNum(r.valor),0),comb:CB.reduce((s,c)=>s+lgNum(c.valor),0),out:O.reduce((s,o)=>s+lgNum(o.valor),0)}}}
+function lgPdfAnepc(op,c){const A=lgAnepc(op);c.dados(A.id);
+  c.tit(`Verificação antes de enviar ao CSREPC (${A.falta.length?A.falta.length+' pendente(s)':'nada em falta'})`);
+  if(A.falta.length)c.tab(['Parte','Registo','O que falta'],A.falta,{2:{cellWidth:95}});
+  else{c.doc.setFont('helvetica','normal').setFontSize(8.5).setTextColor(21,128,61);c.T('Todos os registos têm os elementos exigidos pela Diretiva Financeira.',14,c.y+3);c.y+=9}
+  A.S.forEach(s=>{if(!s.b.length)return;c.tit(s.t);const st={};(s.num||[]).forEach(i=>st[i]={halign:'right'});c.tab(s.h,s.b.map(r=>r.map(String)),st,s.f.map(String))});
+  c.tit('Resumo de custos');c.tab(['Rubrica','Valor (EUR)'],[['Alimentação',c.E(A.tot.ali)||'0,00 EUR'],['Combustíveis',c.E(A.tot.comb)||'0,00 EUR'],['Outros meios',c.E(A.tot.out)||'0,00 EUR'],['Total',c.E(A.tot.ali+A.tot.comb+A.tot.out)||'0,00 EUR']],{1:{halign:'right'}});
+  c.novaPag(30);c.doc.setFont('helvetica','normal').setFontSize(7.8).setTextColor(71,85,105);
+  const nt=c.doc.splitTextToSize('Os originais das faturas e recibos de combustível fornecido a outras forças ou agentes de proteção civil são individualizados por entidade (art. 44.º, n.º 6). Os valores de referência da alimentação são os da Tabela n.º 4; o combustível é comparticipado pelo valor médio mensal da DGEG (art. 44.º, n.º 1), com AdBlue e gasolina com mistura contra fatura (n.º 2).',182);
+  c.T(nt,14,c.y+3);c.y+=nt.length*3.6+4}
+async function lgXlsAnepc(op){let X;try{X=await accXlsx()}catch(e){lgMsg(e.message,1);return}
+  const A=lgAnepc(op),wb=X.utils.book_new(),num=v=>{if(typeof v==='number')return v;const s=String(v??'');return /^-?\d+(,\d+)?$/.test(s)?parseFloat(s.replace(',','.')):s};
+  const add=(nome,rows,w)=>{const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=(w||rows[0].map(()=>16)).map(x=>({wch:x}));X.utils.book_append_sheet(wb,ws,nome.slice(0,31))};
+  add('Identificação',[['Processo de despesa · Diretiva Financeira 2026','','',''],['Município de Braga · Serviço Municipal de Proteção Civil','','',''],[]].concat(A.id),[18,30,18,30]);
+  add('Verificação',[['Parte','Registo','O que falta']].concat(A.falta.length?A.falta:[['—','—','Nada em falta']]),[14,40,90]);
+  const nomes=['Alimentação por dia','Alimentação Anexo 1','Combustível Anexo 2','Combustível por entidade','Veículos Anexo 1','Equipamentos Anexo 1','Outras despesas','Meios empenhados'];
+  A.S.forEach((s,i)=>{const nn=r=>r.map((v,k)=>(s.num||[]).includes(k)?num(v):v);add(nomes[i]||s.t,[[s.t],s.h].concat(s.b.map(nn)).concat([nn(s.f)]),s.h.map(h=>Math.max(10,Math.min(34,String(h).length+6))))});
+  X.writeFile(wb,`ANEPC_${String(op.ocorrencia||op.nome||'operacao').replace(/[^\w-]+/g,'_')}.xlsx`)}
 
 /* ---------- ligações ---------- */
 $('btnLog').onclick=()=>lgAbrir();
