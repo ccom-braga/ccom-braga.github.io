@@ -20,22 +20,27 @@ def det():
 agora=D.datetime.now();AV=[{'idAreaAviso':'BRG','awarenessTypeName':'Precipitação','awarenessLevelID':'yellow','startTime':iso(agora+D.timedelta(hours=3))+':00','endTime':iso(agora+D.timedelta(hours=12))+':00','text':'Aviso simulado'}]
 html=open(RAIZ+'/index.html',encoding='utf-8').read();M=sorted(set(re.findall(r'data-mod="(\w+)"',html))|{'equipas','ifprotec','mapa'})
 SES={'t':'teste','exp':int(time.time()*1000)+9e7,'id':'CORMPC','utilizador':'TESTE','nome':'Teste','ver':M,'editar':M,'admin':True,'rel':True}
-F={'mod':False,'ipma':False,'ifp':False,'ir':False};PX=[0]
+F={'mod':False,'ipma':False,'ifp':False,'ir':False};PX=[0];DIR=[0];OMC={}
 def rota(r):
     u=r.request.url;ok=lambda j:r.fulfill(json=j,headers=CORS)
     if u.startswith(URL) or 'cdnjs' in u or 'fonts.g' in u:return r.continue_()
-    if 'script.google' in u and 'acao=om' in u:
-        PX[0]+=1;from urllib.parse import urlparse,parse_qs;v=parse_qs(urlparse(u).query)['u'][0]
-        if 'ensemble-api' in v:return ok({'erro':'open_meteo','motivo':'simulado'}) if F['mod'] else ok(ens())
-        if 'api.open-meteo' in v:return ok(det()) if 'relative_humidity' in v and not F['ir'] else ok({'erro':'open_meteo'})
-        return ok({'erro':'open_meteo'})
-    if 'ensemble-api' in u:return r.abort() if F['mod'] else ok(ens())
+    if 'script.google' in u and 'acao=om' in u:  # cache partilhada simulada do OpenMeteo.gs
+        from urllib.parse import urlparse,parse_qs;q=parse_qs(urlparse(u).query);v=q['u'][0]
+        if q.get('so')==['cache']:
+            caiu=(F['mod'] and 'ensemble-api' in v) or (F['ir'] and 'api.open-meteo' in v)  # cache expirada
+            if v in OMC and not caiu:PX[0]+=1;return ok(OMC[v])
+            return ok({'erro':'sem_cache'})
+        return ok({'erro':'open_meteo','motivo':'Daily API request limit exceeded'})
+    if 'ensemble-api' in u:
+        DIR[0]+=1;return r.abort() if F['mod'] else ok(ens())
     if 'api.open-meteo' in u:return ok(det()) if 'relative_humidity' in u and not F['ir'] else r.abort()
     if 'warnings_www' in u:return r.abort() if F['ipma'] else ok(AV)
     if 'rcm-d' in u:return r.abort() if F['ipma'] else ok({'dataPrev':iso(agora)[:10],'fileDate':iso(agora),'local':{'0303':{'data':{'rcm':1}}}})
     if 'script.google' in u:
         if r.request.method=='GET':return r.abort() if F['ifp'] else ok({'ocorrencias':[{'id':1,'natureza':'Inundação de via','entidadeNome':'SMPC','estado':'Em curso','lat':41.556,'lon':-8.42,'data':iso(agora),'meios':2}],'total':1,'atualizado':int(time.time()*1000)})
-        return ok(dict(ok=True,**SES) if '"sessao"' in (r.request.post_data or '') else {'ok':True})
+        pd=r.request.post_data or ''
+        if '"om_put"' in pd:j=json.loads(pd);OMC[j['u']]=json.loads(j['txt']);return ok({'ok':True})
+        return ok(dict(ok=True,**SES) if '"sessao"' in pd else {'ok':True})
     return r.abort()
 EST="""()=>({pil:document.querySelector('#pilDados .dot').className,txt:$('pilDadosV').textContent,mun:$('faixaMun').innerText,cheias:document.querySelector('#temas [data-tema=cheias]').dataset.n,inc:document.querySelector('#temas [data-tema=incendios]').dataset.n,kpi:$('kpis').innerText})"""
 erros=[]
@@ -49,7 +54,8 @@ with sync_playwright() as p:
         g.add_init_script(f"if(!localStorage.getItem('smpc_sessao'))localStorage.setItem('smpc_sessao',JSON.stringify({json.dumps(SES)}))");g.goto(URL,wait_until='domcontentloaded');g.wait_for_timeout(9000);g.evaluate("$('alertaOk').click()");return g
     foto=lambda g,n:SAI and g.screenshot(path=f'{SAI}/{n}.png')
     g=abre();e=g.evaluate(EST);conf('ok' in e['pil'].split(),'normal: DADOS verde ('+e['txt']+')');conf('recomendado pelo painel' in e['mun'],'normal: faixa do Município com nível');conf(e['cheias'] in '123','normal: tema da chuva com nível');conf(e['inc']=='0','normal: incêndios em Monitorização');foto(g,'normal')
-    conf(PX[0]>0,f'previsão pedida através do Apps Script ({PX[0]} pedidos)')
+    n0=DIR[0];conf(n0>0 and len(OMC)>0,f'1.º painel: pede diretamente ({n0}) e deixa {len(OMC)} respostas na cache do servidor')
+    g2=abre();conf(DIR[0]==n0 and PX[0]>0,f'2.º painel: usa a cache ({PX[0]}) sem pedidos diretos ({DIR[0]-n0})');e2=g2.evaluate(EST);conf('recomendado pelo painel' in e2['mun'],'2.º painel: faixa do Município com nível');g2.context.close()
     g.click('#btnGest');conf(g.is_visible('#btnAn') and g.is_visible('#btnBR'),'menu Gestão abre');foto(g,'gestao');g.keyboard.press('Escape');conf(not g.is_visible('#gestMenu'),'menu Gestão fecha com Esc')
     g.click('#temas [data-tema=cheias]');g.wait_for_timeout(600);foto(g,'cheias');g.evaluate('temaFecha()')
     F['mod']=True;g.evaluate('carregarModelos()');g.wait_for_timeout(8000);e=g.evaluate(EST);conf('err' in e['pil'],'modelos falham com dados recentes: DADOS vermelho ('+e['txt']+')');conf('a atualização falhou' in e['mun'],'mantém o nível e diz que a atualização falhou');foto(g,'falha_recente')
