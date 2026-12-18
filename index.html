@@ -5005,8 +5005,56 @@ function lgTabMeios(op){const ag=lgAg(),L=lgDaOp('meios').map(m=>Object.assign(m
   $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'meios',nome:'meio',lista:'Quadro de meios (como no QGO)',L,C,
     cols:[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Destino',m=>esc(m.destino||'')],['Desmob.',m=>m.desmob?esc(lgH(m.desmob)):(lgEscreve()?`<button type="button" class="lk" data-dm="${esc(m.id)}">desmobilizar</button>`:'')]],
     foot:[['No TO agora'],[''],[String(pres),'num'],['de '+tot+' registados'],[''],['']],
-    topo:`<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`});
+    topo:`${lgEscreve()?`<div class="rb"><button type="button" class="sec" id="lgImpBtn">📄 Importar lista de meios (PDF da CSREPC)</button><input type="file" id="lgImpF" accept=".pdf,application/pdf" hidden><span class="rn">Lê o PDF no próprio navegador; confirme antes de gravar.</span></div>`:''}<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`});
+  if(LG.imp)$('lgsCorpo').insertAdjacentHTML('afterbegin',lgImpDesenha(op));lgImpLiga(op);
+  if($('lgImpBtn')){$('lgImpBtn').onclick=()=>$('lgImpF').click();$('lgImpF').onchange=async()=>{const f=$('lgImpF').files[0];if(!f)return;lgMsg('A ler o PDF…');
+    try{const r=await lgLerMeiosPdf(f);if(!r.meios.length){lgMsg('Não encontrei a lista de meios neste PDF (colunas Ent. Detentora, Meio e Guarnição).',1);return}
+      LG.imp=Object.assign(r,{nome:f.name,hora:lgGdhFich(f.name)});lgMsg('');lgDesenha();$('lgsCorpo').scrollTop=0}catch(e){lgMsg('Não foi possível ler o PDF: '+e.message,1)}finally{$('lgImpF').value=''}}}
   lgLigaBloco({tab:'meios',tabela:'Meios',C,liga:()=>$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{const m=L.find(x=>x.id===b.dataset.dm);if(m)await lgGravar('Meios',Object.assign({},m,{desmob:lgAg()}),'Meio desmobilizado.')})})}
+
+/* Lista de meios da CSREPC (PDF com colunas Ent. Detentora | Meio | Guarnição): devolve [{entidade,meio,elementos}] e o total do PDF */
+function lgParseMeios(pages){const R=[];let total=null,cols=null;
+  pages.forEach(items=>{items=items.filter(i=>String(i.s).trim());
+    const h=k=>items.find(i=>k.test(String(i.s).trim()));const he=h(/detentora|^entidade/i),hm=h(/^meios?$/i),hg=h(/guarni|elementos|^n\.?º/i);
+    if(he&&hm&&hg){const c=i=>i.x+i.w/2,ce=c(he),cm=c(hm),cg=c(hg);cols={b1:(ce+cm)/2,b2:(cm+cg)/2,y:Math.min(he.y,hm.y,hg.y)}}
+    if(!cols)return;const col=i=>{const c=i.x+i.w/2;return c<cols.b1?0:c<cols.b2?1:2};
+    const corpo=items.filter(i=>i.y<cols.y-1);
+    const anc=corpo.filter(i=>col(i)===2&&/^\d+$/.test(String(i.s).trim())).sort((a,b)=>b.y-a.y);
+    const lin=anc.map(a=>({y:a.y,n:+String(a.s).trim(),p:[[],[]]}));
+    corpo.filter(i=>col(i)<2).forEach(i=>{let best=null,bd=1e9;lin.forEach(l=>{const d=Math.abs(l.y-i.y);if(d<bd){bd=d;best=l}});if(best&&bd<16)best.p[col(i)].push(i)});
+    const junta=L=>L.sort((a,b)=>b.y-a.y||a.x-b.x).map(i=>String(i.s).trim()).reduce((s,t)=>!s?t:/[a-zà-ú]$/i.test(s)&&/^[a-zà-ú]/.test(t)?s+t:s+' '+t,'');
+    // o total aparece na coluna "Meio" (n.º de meios) e na da guarnição
+    corpo.filter(i=>col(i)===0&&/^total$/i.test(String(i.s).trim())).forEach(t=>{const l=lin.find(l=>Math.abs(l.y-t.y)<4);const m=corpo.find(i=>col(i)===1&&Math.abs(i.y-t.y)<4&&/^\d+$/.test(String(i.s).trim()));total={meios:m?+String(m.s).trim():null,elementos:l?l.n:null};if(l)l.total=1});
+    lin.filter(l=>!l.total).forEach(l=>{const e=junta(l.p[0]),m=junta(l.p[1].filter(i=>!/^\d+$/.test(String(i.s).trim())||l.p[1].length===1));if(e||m)R.push({entidade:e,meio:m,elementos:l.n})})});
+  return{meios:R,total}}
+/* ---------- Importar a lista de meios da CSREPC (PDF) ---------- */
+const lgChaveMeio=(e,m)=>norm(e).replace(/[^a-z0-9]/g,'')+'|'+norm(m).replace(/[^a-z0-9]/g,'');
+function lgGdhFich(n){const M={JAN:1,FEV:2,MAR:3,ABR:4,MAI:5,JUN:6,JUL:7,AGO:8,SET:9,OUT:10,NOV:11,DEZ:12},x=String(n||'').toUpperCase().match(/(\d{2})(\d{2})(\d{2})(JAN|FEV|MAR|ABR|MAI|JUN|JUL|AGO|SET|OUT|NOV|DEZ)(\d{2})/);
+  if(!x)return '';const p=v=>String(v).padStart(2,'0');return `20${x[5]}-${p(M[x[4]])}-${x[1]}T${x[2]}:${x[3]}`}
+async function lgLerMeiosPdf(f){const lib=await ctPdfJs(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,P=[];
+  for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();P.push(c.items.map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width})))}
+  return lgParseMeios(P)}
+function lgImpDesenha(op){const I=LG.imp;if(!I)return '';const ativos=lgDaOp('meios').filter(m=>!m.desmob),mapa={};ativos.forEach(m=>mapa[lgChaveMeio(m.entidade,m.meio)]=m);
+  I.linhas=I.meios.map(r=>{const e=mapa[lgChaveMeio(r.entidade,r.meio)];return Object.assign({},r,{id:e?e.id:'',ant:e?lgNum(e.elementos):null})});
+  const naLista=new Set(I.linhas.filter(l=>l.id).map(l=>l.id)),fora=ativos.filter(m=>!naLista.has(m.id));I.fora=fora;
+  const soma=I.meios.reduce((s,m)=>s+m.elementos,0),ok=!I.total||(I.total.meios===I.meios.length&&I.total.elementos===soma);
+  return `<fieldset style="border-color:#60a5fa"><legend>Lista de meios da CSREPC · ${esc(I.nome)}</legend>
+    <p class="rn">${I.meios.length} meios e ${soma} elementos lidos${I.total?` · total do PDF: ${I.total.meios} meios e ${I.total.elementos} elementos ${ok?'<b style="color:#6ee7b7">✓ confere</b>':'<b style="color:#fbbf24">não confere: reveja a lista</b>'}`:''}.</p>
+    <div class="fg"><label>Hora da lista (fica como chegada dos meios novos)<input type="datetime-local" id="lgImpHora" value="${esc(I.hora||lgAg())}"></label></div>
+    <table><thead><tr><th><input type="checkbox" id="lgImpTodos" checked style="width:auto"></th><th>Entidade</th><th>Meio</th><th class="num">Elem.</th><th>No quadro</th></tr></thead><tbody>${I.linhas.map((l,i)=>`<tr><td><input type="checkbox" class="lgImpL" data-i="${i}" checked style="width:auto"></td><td>${esc(l.entidade)}</td><td>${esc(l.meio)}</td><td class="num">${l.elementos}</td><td>${l.id?(l.ant===l.elementos?'<span class="rn">já está, igual</span>':`<span style="color:#fbbf24">atualiza ${l.ant} → ${l.elementos}</span>`):'<span style="color:#6ee7b7">novo</span>'}</td></tr>`).join('')}</tbody></table>
+    ${fora.length?`<label class="rn" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="lgImpDes" style="width:auto"> Desmobilizar ${fora.length} meio(s) do quadro que já não constam da lista: ${fora.map(m=>esc((m.entidade||'')+' '+(m.meio||''))).join(', ')}</label>`:''}
+    <div class="rb"><button type="button" id="lgImpOk">Importar para o quadro de meios</button><button type="button" class="sec" id="lgImpCanc">Cancelar</button></div></fieldset>`}
+function lgImpLiga(op){if(!LG.imp)return;
+  $('lgImpTodos').onchange=()=>document.querySelectorAll('.lgImpL').forEach(c=>c.checked=$('lgImpTodos').checked);
+  $('lgImpCanc').onclick=()=>{LG.imp=null;lgDesenha()};
+  $('lgImpOk').onclick=async()=>{const I=LG.imp,lin=[...document.querySelectorAll('.lgImpL')].filter(c=>c.checked).map(c=>I.linhas[+c.dataset.i]).filter(l=>!l.id||l.ant!==l.elementos);
+    const des=$('lgImpDes')&&$('lgImpDes').checked?I.fora.map(m=>m.id):[];
+    if(!lin.length&&!des.length){lgMsg('Nada a importar: o quadro já está igual à lista.');LG.imp=null;lgDesenha();return}
+    $('lgImpOk').disabled=true;
+    try{const j=await authPost({acao:'log_meios_importar',t:AUTH.s.t,op:op.id,chegada:$('lgImpHora').value,linhas:lin.map(l=>({id:l.id,entidade:l.entidade,meio:l.meio,elementos:l.elementos})),desmob:des});
+      if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível importar.',1);$('lgImpOk').disabled=false;return}
+      LG.imp=null;lgMsg(`Quadro de meios atualizado: ${j.novos} novo(s), ${j.alterados} atualizado(s), ${j.desmob} desmobilizado(s).`);LG.v='';await lgCarregar(true);lgDesenha()}
+    catch(e){lgMsg('Sem ligação ao servidor.',1);$('lgImpOk').disabled=false}}}
 
 /* ---------- Pedidos ---------- */
 function lgCamposPed(r){const c=lgCfg(),ped=lgPede();
