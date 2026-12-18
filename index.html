@@ -495,7 +495,7 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 #lgsBox .num{text-align:right;white-space:nowrap}
 #lgsMapa{height:300px;border-radius:8px;border:1px solid #334155}
 .lgPd{border:1px solid #334155;border-left:5px solid #64748b;border-radius:8px;padding:7px 9px;display:grid;gap:4px;background:#0b1220}
-.lgPd.urg{border-left-color:#dc2626}.lgPd.ped{box-shadow:0 0 0 1px #f97316 inset}.lgPd.fim{opacity:.6}
+.lgPd.urg{border-left-color:#dc2626}.lgPd.mud{box-shadow:0 0 0 2px #22c55e inset;animation:lgPisca 1s 3}@keyframes lgPisca{50%{background:#14532d}}.lgPd .num{font-family:ui-monospace,monospace;color:#fbbf24;margin-right:6px}#lgNcOk{position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,.6);display:none;align-items:center;justify-content:center}#lgNcOk.on{display:flex}#lgNcOk>div{background:#0f172a;border:1px solid #22c55e;border-radius:12px;padding:18px 22px;max-width:420px;display:grid;gap:10px;text-align:center;font-size:14px}#lgNcOk .n{font-size:34px;font-weight:800;color:#22c55e;font-family:ui-monospace,monospace}#lgNcOk button{background:#1d4ed8;color:#fff;border:0;border-radius:7px;padding:8px 16px;font-size:14px;cursor:pointer}.lgPd.ped{box-shadow:0 0 0 1px #f97316 inset}.lgPd.fim{opacity:.6}
 .lgPd .t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.lgPd b{font-size:13.5px}.lgPd small{color:#94a3b8;font-size:12px}
 .lgEst{display:inline-block;padding:0 7px;border-radius:9px;font-size:11.5px;font-weight:700;background:#334155}
 .lgEst.Pedido{background:#c2410c}.lgEst.Aceite,.lgEst.Em{background:#1d4ed8}.lgEst.A{background:#7c3aed}.lgEst.Entregue{background:#15803d}.lgEst.Recusado,.lgEst.Cancelado{background:#475569}
@@ -4948,7 +4948,7 @@ $('btnVp').onclick=vpAbrir;
    O SMPC gere os pedidos do COS e da célula de logística dos bombeiros, o quadro de meios, a alimentação, o combustível,
    outros meios e os fornecedores (Anexo A); o relatório segue a lista de controlo (Anexo C) e o Anexo F.
    Perfil LOGISTICA (COS / logística dos bombeiros): só este ecrã; abre operações, mantém o quadro de meios e faz pedidos. */
-const LG={d:null,v:'',op:null,tab:'op',ed:{},vistos:null,est:{},t:0,para:'',mapa:null,mkLay:null,erro:'',pdf:null,url:'',filtro:'abertos'};
+const LG={mud:new Set(),d:null,v:'',op:null,tab:'op',ed:{},vistos:null,est:{},t:0,para:'',mapa:null,mkLay:null,erro:'',pdf:null,url:'',filtro:'abertos'};
 const lgPode=()=>temAcesso('logistica');
 const lgSo=()=>podeEditar('logistica')&&!temAcesso('mapa');
 const LG_SO0=lgSo(); // conta só de logística (COS / bombeiros): entra diretamente neste ecrã
@@ -4979,8 +4979,8 @@ function lgAvisa(){const P=lgL('pedidos');
   if(LG.vistos===null){LG.vistos=new Set(P.map(p=>p.id));P.forEach(p=>LG.est[p.id]=p.estado);return}
   const quem=LG.d.quem;
   P.forEach(p=>{const op=lgOp(p.op)||{};
-    if(!LG.vistos.has(p.id)){LG.vistos.add(p.id);if(lgGere()&&p.criado_por!==quem)mostrarAlerta('Novo pedido de logística',`<b>${p.prioridade==='Urgente'?'URGENTE · ':''}Pedido de ${esc(String(p.tipo).toLowerCase())}</b>${p.quantidade?' ('+esc(p.quantidade)+')':''}<br>${esc(p.descricao||'')}<br>${esc(op.nome||'')} · ${esc(p.pedido_por||'')} (${esc(p.origem||'')})<br><a href="#" onclick="lgAbrir('ped','${esc(p.op)}');return false">Abrir a logística</a>`)}
-    else if(LG.est[p.id]&&LG.est[p.id]!==p.estado&&lgPede()&&p.criado_por===quem)mostrarAlerta('Pedido atualizado pelo SMPC',`<b>${esc(p.tipo)}${p.quantidade?' ('+esc(p.quantidade)+')':''}: ${esc(p.estado)}</b>${p.resposta?'<br>'+esc(p.resposta):''}<br>${esc(op.nome||'')}`);
+    if(!LG.vistos.has(p.id)){LG.vistos.add(p.id);if(lgGere()&&p.criado_por!==quem)mostrarAlerta('Novo pedido de logística',`<b>${p.prioridade==='Urgente'?'URGENTE · ':''}Pedido n.º ${lgNumPed(p)} · ${esc(p.tipo)}</b>${p.quantidade?' ('+esc(p.quantidade)+')':''}<br>${esc(p.descricao||'')}<br>${esc(op.nome||'')} · ${esc(p.pedido_por||'')} (${esc(p.origem||'')})<br><a href="#" onclick="lgAbrir('ped','${esc(p.op)}');return false">Abrir a logística</a>`)}
+    else if(LG.est[p.id]&&LG.est[p.id]!==p.estado&&lgPede()&&p.estado!=='Cancelado'){LG.mud.add(p.id);mostrarAlerta('Pedido atualizado pelo SMPC',`<b>Pedido n.º ${lgNumPed(p)} · ${esc(p.tipo)}${p.quantidade?' ('+esc(p.quantidade)+')':''}: ${esc(p.estado)}</b>${p.resposta?'<br>'+esc(p.resposta):''}${lgEntregaTxt(p)?'<br>'+lgEntregaTxt(p):''}<br>${esc(op.nome||'')} · <a href="#" onclick="lgAbrir('nec','${esc(p.op)}');return false">Abrir as necessidades</a>`)}
     LG.est[p.id]=p.estado})}
 function lgBotao(){const b=$('btnLog');if(!b)return;b.classList.toggle('semAcesso',!lgPode()||LG_SO0);
   const n=lgGere()?lgPorTratar().length:lgPede()?lgL('pedidos').filter(p=>p.criado_por===LG.d.quem&&!LG_FIM.includes(p.estado)).length:0;
@@ -4997,8 +4997,8 @@ function lgMapaPrincipal(){if(typeof mapa==='undefined'||!mapa||LG_SO0)return;tr
 
 /* ---------- janela ---------- */
 const LG_TABS_BASE=[['bmeios','Meios por entidade e tipologia'],['forn','Fornecedores']];
-const LG_TABS=[['op','Operação'],['meios','Quadro de meios'],['ped','Pedidos'],['ali','Alimentação'],['comb','Combustível'],['out','Outros meios'],['dia','Diário'],['rel','Relatório']];
-function lgAbrir(tab,op){if(!lgPode())return;$('lgsOv').classList.add('on');if(op)LG.op=op;if(tab)LG.tab=tab;if(!LG.d)lgCarregar(true);lgDesenha()}
+const LG_TABS=[['op','Operação'],['meios','Quadro de meios'],['nec','Necessidades TO'],['ped','Pedidos SMPC'],['ali','Alimentação'],['comb','Combustível'],['out','Outros meios'],['dia','Diário'],['rel','Relatório']];
+function lgAbrir(tab,op){if(!lgPode())return;if(tab==='ped'&&lgPede())tab='nec';$('lgsOv').classList.add('on');if(op)LG.op=op;if(tab)LG.tab=tab;if(!LG.d)lgCarregar(true);lgDesenha()}
 function lgAEditar(){const a=document.activeElement;return !!(a&&$('lgsCorpo').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)}
 function lgRelogio(){if(!$('lgsOv').classList.contains('on'))return;const d=new Date();
   $('lgsHora').textContent=new Intl.DateTimeFormat('pt-PT',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(d);
@@ -5014,16 +5014,16 @@ function lgDesenha(){LG.rt=(LG.rt||0)+1;try{if(!$('lgsLogos').src)$('lgsLogos').
   if(lgPede())LG.modo='op';const base=LG.modo==='base';
   $('lgsModo').innerHTML=lgPede()?'':`<button type="button" data-m="op"${base?'':' class="on"'}>🚒 Operações</button><button type="button" data-m="base"${base?' class="on"':''}>📚 Base de meios e fornecedores</button>`;
   $('lgsModo').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{LG.modo=b.dataset.m;LG.tab=LG.modo==='base'?'bmeios':'op';LG.ed={};lgDesenha()});
-  const tabs=base?LG_TABS_BASE:lgPede()?LG_TABS.filter(t=>['op','meios','ped'].includes(t[0])):LG_TABS;if(!tabs.some(t=>t[0]===LG.tab))LG.tab=tabs[0][0];
+  const tabs=base?LG_TABS_BASE:lgPede()?LG_TABS.filter(t=>['op','meios','nec'].includes(t[0])):LG_TABS;if(!tabs.some(t=>t[0]===LG.tab))LG.tab=tabs[0][0];
   const np=lgPorTratar().filter(p=>p.op===LG.op).length;
-  $('lgsTabs').innerHTML=tabs.map(([k,n])=>`<button type="button" data-t="${k}" class="${LG.tab===k?'on':''}">${n}${k==='ped'&&np&&lgGere()?`<span class="bdg">${np}</span>`:''}</button>`).join('');
+  $('lgsTabs').innerHTML=tabs.map(([k,n])=>`<button type="button" data-t="${k}" class="${LG.tab===k?'on':''}">${n}${k==='ped'&&np&&lgGere()?`<span class="bdg">${np}</span>`:''}${k==='nec'&&lgPede()&&LG.mud.size?`<span class="bdg">${LG.mud.size}</span>`:''}</button>`).join('');
   $('lgsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{LG.tab=b.dataset.t;LG.ed={};lgDesenha()});
   const op=lgOp();$('lgsInstrop').innerHTML=op&&!base?lgInstrop(op):'';if(base){$('lgsTit').textContent='Base de meios e fornecedores';$('lgsSub').textContent='Comum a todas as operações'+(op&&op.lat?' · distâncias a '+op.nome:'')}
   if(LG.erro&&!LG.d){$('lgsCorpo').innerHTML=`<p class="rn" style="color:#fbbf24">${esc(LG.erro)}</p>`;return}
   if(!LG.d){$('lgsCorpo').innerHTML='<p class="rn">A carregar…</p>';return}
   if(LG.mapa){try{LG.mapa.remove()}catch(e){}LG.mapa=null}
   if(!op&&LG.modo!=='base'&&!(LG.tab==='op'&&LG.ed.op==='novo')){$('lgsCorpo').innerHTML=`<p class="rn">Ainda não há operações. ${lgEscreve()?'Carregue em <b>+ Nova operação</b> para abrir a primeira.':''}</p>`;return}
-  ({op:lgTabOp,meios:lgTabMeios,ped:lgTabPed,ali:lgTabAli,comb:lgTabComb,out:lgTabOut,forn:lgTabForn,bmeios:lgTabBase,dia:lgTabDia,rel:lgTabRel}[LG.tab]||lgTabOp)(op)}
+  ({op:lgTabOp,meios:lgTabMeios,nec:lgTabNec,ped:lgTabPed,ali:lgTabAli,comb:lgTabComb,out:lgTabOut,forn:lgTabForn,bmeios:lgTabBase,dia:lgTabDia,rel:lgTabRel}[LG.tab]||lgTabOp)(op)}
 function lgInstrop(op){const n=lgPresentes(op.id),f=(lgCfg().fases||[]).indexOf(op.fase),e=(String(op.enquadramento||'').match(/^(iii|ii|i)\b/)||[])[1];
   const smpc=f>=2||n>=36;let t;
   if(smpc)t=`<b>Sustentação logística a cargo do SMPC.</b> ${f>=2?'Fase II do SGO ou superior.':'36 ou mais operacionais no TO.'} O SMPC pode acionar a Cruz Vermelha e o CNE para distribuir as refeições; o Município suporta o combustível das viaturas.`;
@@ -5186,59 +5186,100 @@ function lgImpLiga(op){if(!LG.imp)return;
     catch(e){lgMsg('Sem ligação ao servidor.',1);$('lgImpOk').disabled=false}}}
 
 /* ---------- Pedidos ---------- */
-function lgCamposPed(r){const c=lgCfg(),ped=lgPede();
+function lgCamposPed(r,soPedido){const c=lgCfg(),ped=lgPede()||soPedido;
   const C=[{k:'tipo',l:'O que é preciso',t:'sel',op:c.tipos||[]},{k:'quantidade',l:'Quantidade',ph:'Ex.: 40 refeições, 200 L'},{k:'descricao',l:'Descrição',t:'ta',w:2},
     {k:'local_entrega',l:'Entregar em',list:'lgdArea',ph:'Ex.: ZCR, PCO, setor Norte'},{k:'para_hora',l:'Até à hora',t:'dh'},{k:'prioridade',l:'Prioridade',t:'sel',op:c.prior||['Normal','Urgente']},
-    {k:'origem',l:'Pedido por (função)',t:'sel',op:c.origens||[],def:ped?'COS':'COS'},{k:'pedido_por',l:'Nome de quem pede',def:()=>ped&&AUTH.s?AUTH.s.nome:''},{k:'contacto',l:'Contacto'},{k:'hora',l:'Hora do pedido',t:'dh',def:lgAg}];
+    {k:'origem',l:'Pedido por (função)',t:'sel',op:c.origens||[],def:'COS'},{k:'pedido_por',l:'Nome de quem pede',def:()=>lgPede()&&AUTH.s?AUTH.s.nome:''},{k:'contacto',l:'Contacto'},{k:'hora',l:'Hora do pedido',t:'dh',def:lgAg}];
   if(ped)return C;
   return C.concat([{k:'estado',l:'Estado',t:'sel',op:c.estPed||[]},{k:'responsavel',l:'Responsável SMPC',def:()=>AUTH.s?AUTH.s.nome:''},{k:'fornecedor',l:'Fornecedor',list:'lgdForn'},{k:'valor',l:'Valor (€)',t:'n'},{k:'resposta',l:'Resposta / nota para quem pediu',t:'ta',w:2},
     {k:'aceite_em',l:'Pedido aceite em',t:'dh'},{k:'entrega_modo',l:'Entrega',t:'sel',op:c.entrega||['Entrega no local','Levantamento no fornecedor'],vazio:'—'},{k:'entrega_hora',l:'Hora de entrega / levantamento',t:'dh'},
     {k:'entrega_local',l:'Local de entrega / levantamento',w:2,list:'lgdArea'},{k:'entrega_por',l:'Entregue por / quem leva',ph:'Ex.: SMPC (Lino), fornecedor, CVP'}])}
-function lgTabPed(op){const ed=LG.ed.ped,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P.find(x=>x.id===ed):null,quem=LG.d.quem;
-  const pode=lgGere()||(lgPede()&&(!r||(r.criado_por===quem&&r.estado==='Pedido')));
-  const L=P.filter(p=>LG.filtro==='todos'||!LG_FIM.includes(p.estado)).sort((a,b)=>LG_FIM.includes(a.estado)-LG_FIM.includes(b.estado)||(b.prioridade==='Urgente')-(a.prioridade==='Urgente')||String(a.hora).localeCompare(String(b.hora)));
-  const C=lgCamposPed(r),est=lgCfg().estPed||[];
-  $('lgsCorpo').innerHTML=lgListas()+`<fieldset><legend>${r?'Pedido':'Novo pedido ao SMPC'}</legend>${pode?`<div class="fg">${lgCampos(C,r)}</div>
-    <div class="rb"><button type="button" id="lgPdGrava">${r?'Guardar':'Enviar pedido ao SMPC'}</button>${r?'<button type="button" class="sec" id="lgPdNovo">Novo pedido</button>':''}${r&&lgPede()&&r.estado==='Pedido'?'<button type="button" class="perigo" id="lgPdCanc">Cancelar o pedido</button>':''}${r&&lgGere()?'<button type="button" class="perigo" id="lgPdApaga">Apagar</button>':''}</div>`:
-    r?`<p class="rn">${esc(r.tipo)} · ${esc(r.estado)}${r.resposta?' · '+esc(r.resposta):''}</p><div class="rb"><button type="button" class="sec" id="lgPdNovo">Novo pedido</button></div>`:'<p class="rn">Só consulta.</p>'}</fieldset>
-    ${lgGere()||lgVe()?'<div id="lgPdDisp"></div>':''}
-    <fieldset><legend>Pedidos da operação</legend><div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="abertos" style="width:auto"${LG.filtro!=='todos'?' checked':''}> Por concluir</label><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="todos" style="width:auto"${LG.filtro==='todos'?' checked':''}> Todos (${P.length})</label></div>
-    ${L.map(p=>`<div class="lgPd${p.prioridade==='Urgente'?' urg':''}${p.estado==='Pedido'?' ped':''}${LG_FIM.includes(p.estado)?' fim':''}" data-id="${esc(p.id)}">
-      <div class="t"><b>${esc(p.tipo)}${p.quantidade?' · '+esc(p.quantidade):''}${p.prioridade==='Urgente'?' <span style="color:#f87171">URGENTE</span>':''}</b><span class="lgEst ${esc(String(p.estado).split(' ')[0])}">${esc(p.estado)}</span></div>
+// número do pedido na operação (pela ordem de criação), para o COS o referir por rádio ou telefone
+function lgNumPed(p){const L=lgDaOp('pedidos',p.op).slice().sort((a,b)=>String(a.criado_em||a.hora).localeCompare(String(b.criado_em||b.hora))||String(a.id).localeCompare(String(b.id)));return L.findIndex(x=>x.id===p.id)+1}
+function lgOkMostra(html){let o=$('lgNcOk');if(!o){document.body.insertAdjacentHTML('beforeend','<div id="lgNcOk" role="dialog" aria-modal="true"><div><div id="lgNcOkTxt"></div><div><button type="button" id="lgNcOkBt">OK</button></div></div></div>');o=$('lgNcOk');
+  $('lgNcOkBt').onclick=()=>o.classList.remove('on');o.onclick=e=>{if(e.target===o)o.classList.remove('on')}}
+  $('lgNcOkTxt').innerHTML=html;o.classList.add('on');setTimeout(()=>$('lgNcOkBt').focus(),30)}
+const LG_EST_TO={'Pedido':'Recebido pelo SMPC, a aguardar resposta'};
+// Necessidades TO: quem está no teatro de operações pede e acompanha; o SMPC pode registar aqui um pedido recebido por rádio ou telefone
+function lgTabNec(op){const ed=LG.ed.nec,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P.find(x=>x.id===ed):null,quem=LG.d.quem;
+  const podeEd=r&&r.estado==='Pedido'&&(lgGere()||r.criado_por===quem),C=lgCamposPed(r,true);
+  const L=P.filter(p=>LG.filtro==='todos'||!LG_FIM.includes(p.estado)).sort((a,b)=>LG_FIM.includes(a.estado)-LG_FIM.includes(b.estado)||lgNumPed(b)-lgNumPed(a));
+  const novo=!r,ve=r&&!podeEd;
+  $('lgsCorpo').innerHTML=lgListas()+`<fieldset><legend>${novo?'Nova necessidade · pedido ao SMPC':`Pedido n.º ${lgNumPed(r)}`}</legend>
+    ${!lgEscreve()?'<p class="rn">Só consulta.</p>':ve?`<p class="rn">${esc(r.tipo)}${r.quantidade?' · '+esc(r.quantidade):''} · <b>${esc(r.estado)}</b>${r.resposta?' · '+esc(r.resposta):''}</p><p class="rn">O pedido já está a ser tratado pelo SMPC e não pode ser alterado. Para mudar alguma coisa, faça um pedido novo ou contacte o SMPC.</p><div class="rb"><button type="button" class="sec" id="lgNcNovo">Novo pedido</button></div>`
+      :`<div class="fg">${lgCampos(C,r)}</div><div class="rb"><button type="button" id="lgNcGrava">${r?'Guardar alterações':'Registar e enviar ao SMPC'}</button>${r?'<button type="button" class="sec" id="lgNcNovo">Novo pedido</button><button type="button" class="perigo" id="lgNcCanc">Cancelar o pedido</button>':''}</div>`}</fieldset>
+    <fieldset><legend>Pedidos desta operação e estado</legend><div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="abertos" style="width:auto"${LG.filtro!=='todos'?' checked':''}> Por concluir</label><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="todos" style="width:auto"${LG.filtro==='todos'?' checked':''}> Todos (${P.length})</label></div>
+    ${L.map(p=>`<div class="lgPd${p.prioridade==='Urgente'?' urg':''}${LG_FIM.includes(p.estado)?' fim':''}${LG.mud.has(p.id)?' mud':''}" data-id="${esc(p.id)}">
+      <div class="t"><b><span class="num">n.º ${lgNumPed(p)}</span>${esc(p.tipo)}${p.quantidade?' · '+esc(p.quantidade):''}${p.prioridade==='Urgente'?' <span style="color:#f87171">URGENTE</span>':''}</b><span class="lgEst ${esc(String(p.estado).split(' ')[0])}">${esc(LG_EST_TO[p.estado]||p.estado)}</span></div>
       ${p.descricao?`<div>${esc(p.descricao)}</div>`:''}
-      <small>${esc(lgH(p.hora))} · ${esc(p.pedido_por||'')} (${esc(p.origem||'')})${p.contacto?' · <a href="tel:'+esc(p.contacto.replace(/\s/g,''))+'">'+esc(p.contacto)+'</a>':''}${p.local_entrega?' · entregar em '+esc(p.local_entrega):''}${p.para_hora?' · até '+esc(lgH(p.para_hora)):''}</small>
-      ${p.responsavel||p.fornecedor||p.valor||p.resposta?`<small>${p.responsavel?'SMPC: '+esc(p.responsavel):''}${p.fornecedor?' · '+esc(p.fornecedor):''}${p.valor?' · '+lgEur(p.valor):''}${p.resposta?' · '+esc(p.resposta):''}</small>`:''}
-      ${lgEntregaTxt(p)?`<div class="lgEnt">${lgEntregaTxt(p)}</div>`:''}${p.meios?`<small>Para ${String(p.meios).split(',').filter(Boolean).length} meio(s): ${esc(lgMeiosNomes(p.meios))}</small>`:''}
-      ${lgGere()&&!LG_FIM.includes(p.estado)?`<div class="rb">${est.slice(est.indexOf(p.estado)+1).filter(e=>e!=='Cancelado').map(e=>`<button type="button" class="${e==='Recusado'?'sec':''}" data-p="${esc(p.id)}" data-e="${esc(e)}">${esc(e)}</button>`).join('')}${lgAtalho(p)}</div>`:''}
-      ${lgGere()&&p.estado==='Entregue'?`<div class="rb">${lgAtalho(p)}</div>`:''}</div>`).join('')||'<p class="rn">Sem pedidos.</p>'}</fieldset>`;
+      <small>Pedido às ${esc(lgH(p.hora))} por ${esc(p.pedido_por||'')} (${esc(p.origem||'')})${p.local_entrega?' · entregar em '+esc(p.local_entrega):''}${p.para_hora?' · até '+esc(lgH(p.para_hora)):''}</small>
+      ${p.responsavel||p.resposta?`<small>${p.responsavel?'SMPC: '+esc(p.responsavel):''}${p.resposta?(p.responsavel?' · ':'')+esc(p.resposta):''}</small>`:''}
+      ${lgEntregaTxt(p)?`<div class="lgEnt">${lgEntregaTxt(p)}</div>`:''}</div>`).join('')||'<p class="rn">Ainda não há pedidos nesta operação.</p>'}</fieldset>`;
+  LG.mud.clear();lgBotao();
   $('lgsCorpo').querySelectorAll('input[name="lgPf"]').forEach(i=>i.onchange=()=>{LG.filtro=i.value;lgDesenha()});
-  // refeições: quem pede escolhe os meios presentes e a quantidade calcula-se
+  lgPdMeios(r,!!(r&&!podeEd));
+  $('lgsCorpo').querySelectorAll('.lgPd').forEach(d=>d.onclick=ev=>{if(ev.target.closest('button,a'))return;LG.ed.nec=d.dataset.id;lgDesenha();$('lgsCorpo').scrollTop=0});
+  if($('lgNcNovo'))$('lgNcNovo').onclick=()=>{LG.ed.nec=null;lgDesenha()};
+  if($('lgNcGrava'))$('lgNcGrava').onclick=async()=>{const v=Object.assign(lgLer(C),{id:r?r.id:'',estado:'Pedido'});
+    if(!v.tipo){lgMsg('Indique o que é preciso.',1);return}
+    if(r)['responsavel','fornecedor','valor','resposta'].forEach(k=>{if(r[k])v[k]=r[k]});
+    v.meios=v.tipo==='Alimentação'?[...LG.pdSel].join(','):'';
+    const b=$('lgNcGrava');b.disabled=true;const id=await lgGravar('Pedidos',v,r?'Pedido alterado.':'Pedido registado e enviado ao SMPC.');b.disabled=false;
+    if(id){const p=lgDaOp('pedidos').find(x=>x.id===id)||Object.assign({},v,{id});LG.ed.nec=null;lgDesenha();
+      lgOkMostra(`<div>${r?'Pedido alterado':'Pedido registado e enviado ao SMPC'}</div><div class="n">n.º ${lgNumPed(p)||'—'}</div><div><b>${esc(v.tipo)}</b>${v.quantidade?' · '+esc(v.quantidade):''}${v.local_entrega?'<br>Entregar em '+esc(v.local_entrega):''}${v.para_hora?' até '+esc(lgH(v.para_hora)):''}</div><div class="rn">${lgH(lgAg())} · O estado vai sendo atualizado neste separador e recebe um aviso quando o SMPC responder.</div>`)}};
+  if($('lgNcCanc'))$('lgNcCanc').onclick=async()=>{if(await pergunta(`Cancelar o pedido n.º ${lgNumPed(r)}?`,{sim:'Cancelar o pedido',perigo:true})){const id=await lgGravar('Pedidos',Object.assign({},r,{estado:'Cancelado'}),'Pedido cancelado.');if(id){LG.ed.nec=null;lgDesenha()}}}}
+// refeições: quem pede escolhe os meios presentes e a quantidade calcula-se (usado nos dois separadores)
+function lgPdMeios(r,ro){
   LG.pdSel=new Set(r?String(r.meios||'').split(',').filter(Boolean):[]);
   const pdMe=()=>{let box=$('lgPdMe');if(!$('lgf_tipo'))return;const ali=$('lgf_tipo').value==='Alimentação';
     if(!ali){if(box)box.remove();return}
     if(!box){$('lgf_tipo').closest('fieldset').querySelector('.fg').insertAdjacentHTML('afterend','<div id="lgPdMe"></div>');box=$('lgPdMe')}
     const h=lgAg(),ME=lgDaOp('meios').filter(m=>(!m.chegada||m.chegada<=h)&&(!m.desmob||m.desmob>h)).sort((a,b)=>String(a.entidade).localeCompare(String(b.entidade),'pt')||String(a.meio).localeCompare(String(b.meio),'pt'));
+    const dis=ro||$('lgf_quantidade').disabled;
     const soma=()=>{const S=ME.filter(m=>LG.pdSel.has(m.id)),n=S.reduce((a,m)=>a+lgNum(m.elementos),0);$('lgPdSoma').textContent=S.length?`${S.length} meio(s) · ${n} refeições`:'Sem meios escolhidos: indique a quantidade à mão.';
-      if(S.length&&!$('lgf_quantidade').disabled)$('lgf_quantidade').value=n+' refeições'};
-    box.innerHTML=`<div class="rb"><b class="rn">Para que meios? (${ME.length} no TO · ${ME.reduce((a,m)=>a+lgNum(m.elementos),0)} operacionais)</b><button type="button" class="sec" id="lgPdTodos">Todos</button><button type="button" class="sec" id="lgPdNenhum">Nenhum</button><span class="rn" id="lgPdSoma"></span></div>
-      <div class="lgMe">${ME.map(m=>`<label><input type="checkbox" value="${esc(m.id)}"${LG.pdSel.has(m.id)?' checked':''}${$('lgf_quantidade').disabled?' disabled':''}> <span><b>${esc(m.meio||'')}</b> ${esc(m.entidade||'')} · ${esc(m.elementos||0)} el.</span></label>`).join('')||'<p class="rn">Ainda não há meios no Quadro de meios desta operação. Registe-os (ou importe a lista da CSREPC) para calcular as refeições.</p>'}</div>`;
+      if(S.length&&!dis)$('lgf_quantidade').value=n+' refeições'};
+    box.innerHTML=`<div class="rb"><b class="rn">Para que meios? (${ME.length} no TO · ${ME.reduce((a,m)=>a+lgNum(m.elementos),0)} operacionais)</b>${dis?'':'<button type="button" class="sec" id="lgPdTodos">Todos</button><button type="button" class="sec" id="lgPdNenhum">Nenhum</button>'}<span class="rn" id="lgPdSoma"></span></div>
+      <div class="lgMe">${ME.map(m=>`<label><input type="checkbox" value="${esc(m.id)}"${LG.pdSel.has(m.id)?' checked':''}${dis?' disabled':''}> <span><b>${esc(m.meio||'')}</b> ${esc(m.entidade||'')} · ${esc(m.elementos||0)} el.</span></label>`).join('')||'<p class="rn">Ainda não há meios no Quadro de meios desta operação. Registe-os (ou importe a lista da CSREPC) para calcular as refeições.</p>'}</div>`;
     box.querySelectorAll('input[type=checkbox]').forEach(i=>i.onchange=()=>{i.checked?LG.pdSel.add(i.value):LG.pdSel.delete(i.value);soma()});
-    $('lgPdTodos').onclick=()=>{ME.forEach(m=>LG.pdSel.add(m.id));pdMe()};$('lgPdNenhum').onclick=()=>{LG.pdSel=new Set();pdMe()};soma()};
-  pdMe();if($('lgf_tipo'))$('lgf_tipo').addEventListener('change',pdMe);
+    if($('lgPdTodos')){$('lgPdTodos').onclick=()=>{ME.forEach(m=>LG.pdSel.add(m.id));pdMe()};$('lgPdNenhum').onclick=()=>{LG.pdSel=new Set();pdMe()}}soma()};
+  pdMe();if($('lgf_tipo'))$('lgf_tipo').addEventListener('change',pdMe)}
+function lgPdListaHtml(P,L,est){return `<fieldset><legend>Pedidos da operação</legend><div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="abertos" style="width:auto"${LG.filtro!=='todos'?' checked':''}> Por concluir</label><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="todos" style="width:auto"${LG.filtro==='todos'?' checked':''}> Todos (${P.length})</label></div>
+    ${L.map(p=>`<div class="lgPd${p.prioridade==='Urgente'?' urg':''}${p.estado==='Pedido'?' ped':''}${LG_FIM.includes(p.estado)?' fim':''}" data-id="${esc(p.id)}">
+      <div class="t"><b><span class="num">n.º ${lgNumPed(p)}</span>${esc(p.tipo)}${p.quantidade?' · '+esc(p.quantidade):''}${p.prioridade==='Urgente'?' <span style="color:#f87171">URGENTE</span>':''}</b><span class="lgEst ${esc(String(p.estado).split(' ')[0])}">${esc(p.estado)}</span></div>
+      ${p.descricao?`<div>${esc(p.descricao)}</div>`:''}
+      <small>${esc(lgH(p.hora))} · ${esc(p.pedido_por||'')} (${esc(p.origem||'')})${p.contacto?' · <a href="tel:'+esc(p.contacto.replace(/\s/g,''))+'">'+esc(p.contacto)+'</a>':''}${p.local_entrega?' · entregar em '+esc(p.local_entrega):''}${p.para_hora?' · até '+esc(lgH(p.para_hora)):''}</small>
+      ${p.responsavel||p.fornecedor||p.valor||p.resposta?`<small>${p.responsavel?'SMPC: '+esc(p.responsavel):''}${p.fornecedor?' · '+esc(p.fornecedor):''}${p.valor?' · '+lgEur(p.valor):''}${p.resposta?' · '+esc(p.resposta):''}</small>`:''}
+      ${lgEntregaTxt(p)?`<div class="lgEnt">${lgEntregaTxt(p)}</div>`:''}${p.meios?`<small>Para ${String(p.meios).split(',').filter(Boolean).length} meio(s): ${esc(lgMeiosNomes(p.meios))}</small>`:''}
+      ${lgGere()&&!LG_FIM.includes(p.estado)?`<div class="rb">${est.slice(est.indexOf(p.estado)+1).filter(e=>e!=='Cancelado').map(e=>`<button type="button" class="${e==='Recusado'?'sec':''}" data-p="${esc(p.id)}" data-e="${esc(e)}">${esc(e)}</button>`).join('')}${lgAtalho(p)}</div>`:''}
+      ${lgGere()&&p.estado==='Entregue'?`<div class="rb">${lgAtalho(p)}</div>`:''}</div>`).join('')||'<p class="rn">Sem pedidos.</p>'}</fieldset>`}
+function lgPdListaLiga(P){
+  $('lgsCorpo').querySelectorAll('input[name="lgPf"]').forEach(i=>i.onchange=()=>{LG.filtro=i.value;lgDesenha()});
+  $('lgsCorpo').querySelectorAll('.lgPd').forEach(d=>d.onclick=ev=>{if(ev.target.closest('button,a'))return;LG.ed.ped=d.dataset.id;lgDesenha();$('lgsCorpo').scrollTop=0});
+  $('lgsCorpo').querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const p=P.find(x=>x.id===b.dataset.p);if(!p)return;
+    let resp=p.resposta||'';if(b.dataset.e==='Recusado'){const q=await pergunta('Recusar este pedido? Indique o motivo, que fica visível para quem pediu.',{sim:'Recusar',motivo:1,perigo:true});if(!q)return;if(q.motivo)resp=q.motivo}
+    const v=Object.assign({},p,{estado:b.dataset.e,resposta:resp,responsavel:p.responsavel||(AUTH.s?AUTH.s.nome:'')});await lgGravar('Pedidos',v,'Pedido: '+b.dataset.e+'.')});
+  $('lgsCorpo').querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===b.dataset.p);LG.pre={pedido:p.id,tab:b.dataset.reg,p};LG.tab=b.dataset.reg;LG.ed={};lgDesenha()});
+}
+function lgTabPed(op){const ed=LG.ed.ped,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P.find(x=>x.id===ed):null,quem=LG.d.quem;
+  const pode=lgGere();
+  const L=P.filter(p=>LG.filtro==='todos'||!LG_FIM.includes(p.estado)).sort((a,b)=>LG_FIM.includes(a.estado)-LG_FIM.includes(b.estado)||(b.prioridade==='Urgente')-(a.prioridade==='Urgente')||String(a.hora).localeCompare(String(b.hora)));
+  const C=lgCamposPed(r),est=lgCfg().estPed||[];
+  if(!r&&!lgVe()){$('lgsCorpo').innerHTML=lgListas()+`<fieldset><legend>Pedidos SMPC</legend><p class="rn">Escolha um pedido da lista para o tratar: fornecedor, entrega, valor e estado. Cada mudança aparece logo em <b>Necessidades TO</b>. Para registar um pedido recebido por rádio ou telefone, use o separador <b>Necessidades TO</b>.</p></fieldset>`+lgPdListaHtml(P,L,est);lgPdListaLiga(P);return}
+  $('lgsCorpo').innerHTML=lgListas()+`<fieldset><legend>${r?'Pedido n.º '+lgNumPed(r):'Pedidos SMPC'}</legend>${pode?`<div class="fg">${lgCampos(C,r)}</div>
+    <div class="rb"><button type="button" id="lgPdGrava">Guardar</button><button type="button" class="sec" id="lgPdNovo">Fechar</button>${r&&lgPede()&&r.estado==='Pedido'?'<button type="button" class="perigo" id="lgPdCanc">Cancelar o pedido</button>':''}${r&&lgGere()?'<button type="button" class="perigo" id="lgPdApaga">Apagar</button>':''}</div>`:
+    r?`<p class="rn">${esc(r.tipo)} · ${esc(r.estado)}${r.resposta?' · '+esc(r.resposta):''}</p><div class="rb"><button type="button" class="sec" id="lgPdNovo">Novo pedido</button></div>`:'<p class="rn">Só consulta.</p>'}</fieldset>
+    ${lgGere()||lgVe()?'<div id="lgPdDisp"></div>':''}
+`+lgPdListaHtml(P,L,est);lgPdListaLiga(P);
+  lgPdMeios(r,false);
   if($('lgf_entrega_modo'))$('lgf_entrega_modo').addEventListener('change',()=>{const f=lgL('fornecedores').find(x=>x.nome===$('lgf_fornecedor').value);
     if($('lgf_entrega_modo').value==='Levantamento no fornecedor'){if(f)$('lgf_entrega_local').value=[f.nome,f.morada].filter(Boolean).join(' · ')}else if(!$('lgf_entrega_local').value)$('lgf_entrega_local').value=$('lgf_local_entrega').value});
   if($('lgf_estado'))$('lgf_estado').addEventListener('change',()=>{if(['Aceite','Em preparação','A caminho','Entregue'].includes($('lgf_estado').value)&&!$('lgf_aceite_em').value)$('lgf_aceite_em').value=lgAg()});
   const disp=()=>{if(!$('lgPdDisp'))return;const t=$('lgf_tipo')?$('lgf_tipo').value:(r&&r.tipo),x=[($('lgf_descricao')||{}).value,($('lgf_quantidade')||{}).value].filter(Boolean).join(' ')||(r?[r.descricao,r.quantidade].join(' '):'');
     $('lgPdDisp').innerHTML=lgDispHtml(op,t,x);lgDispLiga(op,t,x)};
   disp();['lgf_tipo','lgf_descricao','lgf_quantidade'].forEach(k=>{if($(k))$(k).addEventListener(k==='lgf_tipo'?'change':'input',()=>{clearTimeout(LG.tDisp);LG.tDisp=setTimeout(disp,250)})});
-  $('lgsCorpo').querySelectorAll('.lgPd').forEach(d=>d.onclick=ev=>{if(ev.target.closest('button,a'))return;LG.ed.ped=d.dataset.id;lgDesenha();$('lgsCorpo').scrollTop=0});
-  $('lgsCorpo').querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const p=P.find(x=>x.id===b.dataset.p);if(!p)return;
-    let resp=p.resposta||'';if(b.dataset.e==='Recusado'){const q=await pergunta('Recusar este pedido? Indique o motivo, que fica visível para quem pediu.',{sim:'Recusar',motivo:1,perigo:true});if(!q)return;if(q.motivo)resp=q.motivo}
-    const v=Object.assign({},p,{estado:b.dataset.e,resposta:resp,responsavel:p.responsavel||(AUTH.s?AUTH.s.nome:'')});await lgGravar('Pedidos',v,'Pedido: '+b.dataset.e+'.')});
-  $('lgsCorpo').querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===b.dataset.p);LG.pre={pedido:p.id,tab:b.dataset.reg,p};LG.tab=b.dataset.reg;LG.ed={};lgDesenha()});
-  if($('lgPdGrava'))$('lgPdGrava').onclick=async()=>{const v=Object.assign(lgLer(C),{id:r?r.id:''});if(r&&lgPede()){v.estado='Pedido'}
+  if($('lgPdGrava'))$('lgPdGrava').onclick=async()=>{const v=Object.assign(lgLer(C),{id:r?r.id:''});
     v.meios=v.tipo==='Alimentação'?[...LG.pdSel].join(','):'';
-    const id=await lgGravar('Pedidos',v,r?'Pedido guardado.':'Pedido enviado ao SMPC.');if(id){LG.ed.ped=null;lgDesenha()}};
+    const id=await lgGravar('Pedidos',v,`Pedido n.º ${lgNumPed(r)} guardado.`);if(id){LG.ed.ped=null;lgDesenha()}};
   if($('lgPdNovo'))$('lgPdNovo').onclick=()=>{LG.ed.ped=null;lgDesenha()};
   if($('lgPdCanc'))$('lgPdCanc').onclick=async()=>{if(await pergunta('Cancelar este pedido?',{sim:'Cancelar o pedido',perigo:true})){const id=await lgGravar('Pedidos',Object.assign({},r,{estado:'Cancelado'}),'Pedido cancelado.');if(id){LG.ed.ped=null;lgDesenha()}}};
   if($('lgPdApaga'))$('lgPdApaga').onclick=()=>lgApagar('Pedidos',r.id)}
