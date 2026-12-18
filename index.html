@@ -477,6 +477,9 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 #lgsBox button:disabled{opacity:.5;cursor:default}#lgsBox button.lk{background:none;color:#60a5fa;padding:0 4px;text-decoration:underline}
 #lgsModo{display:flex;gap:6px;padding:6px 12px 0;flex:none}#lgsModo:empty{display:none}#lgsModo button{background:#1e293b;border:1px solid #334155;font-weight:700}#lgsModo button.on{background:#0f766e;border-color:#5eead4}
 .lgGr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#lgsBox .lgGr button{background:#1e293b;border:1px solid #334155}#lgsBox .lgGr button.on{background:#1d4ed8;border-color:#60a5fa}.lgGr b{margin-left:4px;opacity:.8}#lgsBox tr.lgTip td{background:#172554;color:#bfdbfe;font-weight:700;font-size:12px}
+#lgOkW{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:10060;display:flex;gap:10px;align-items:center;max-width:min(92vw,520px);background:#052e1b;border:1px solid #10b981;color:#d1fae5;border-radius:12px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.55);font-size:14px;transition:.2s}
+#lgOkW.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#lgOkW.er{background:#450a0a;border-color:#f87171;color:#fee2e2}#lgOkW .i{flex:none;width:28px;height:28px;border-radius:50%;background:#10b981;color:#052e1b;display:grid;place-items:center;font-weight:900}#lgOkW.er .i{background:#f87171;color:#450a0a}
+#lgOkW .t{flex:1;line-height:1.35}#lgOkW button{background:#065f46;color:#fff;border:0;border-radius:7px;padding:6px 12px;cursor:pointer}#lgOkW.er button{background:#7f1d1d}
 #lgsInstrop{padding:6px 12px;font-size:12.5px;line-height:1.4;background:#1e293b;border-bottom:1px solid #334155}#lgsInstrop:empty{display:none}#lgsInstrop .n{display:inline-block;background:#0b1220;border:1px solid #475569;border-radius:10px;padding:0 7px;margin-right:6px;font-weight:700}
 #lgsTabs{display:flex;gap:4px;padding:6px 12px 0;overflow-x:auto;border-bottom:1px solid #334155;flex:none}
 #lgsTabs button{background:#1e293b;border:1px solid #334155;border-bottom:0;border-radius:7px 7px 0 0;white-space:nowrap;position:relative}#lgsTabs button.on{background:#1d4ed8;border-color:#60a5fa}
@@ -509,7 +512,7 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 .lgDi{border-left:3px solid #334155;padding:2px 0 2px 8px;font-size:12.5px}.lgDi small{color:#94a3b8}
 .lgPlan td.ok{color:#6ee7b7}.lgPlan td.falta{color:#fbbf24}
 #lgsPdf{width:100%;height:65vh;border:1px solid #334155;border-radius:8px;background:#fff}
-body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not(script){display:none!important}
+body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not(#lgOkW):not(script){display:none!important}
 @media(max-width:700px){#lgsBox .g2{grid-template-columns:1fr}#lgsBox .fg{grid-template-columns:1fr 1fr}#lgsBox .fg .w2{grid-column:1/-1}#lgsBox table{font-size:12px}#lgsBox .hd select{max-width:100%}}
 #anBox{width:min(1180px,97vw)}#anBox .rg{grid-template-columns:minmax(0,500px) minmax(0,1fr)}@media(max-width:800px){#anBox .rg{grid-template-columns:1fr}}</style>
 </head>
@@ -4942,7 +4945,11 @@ const lgOp=id=>lgL('operacoes').find(o=>o.id===(id||LG.op))||null;
 const lgCfg=()=>(LG.d&&LG.d.cfg)||{};
 const LG_FIM=['Entregue','Recusado','Cancelado'];
 function lgPresentes(op,t){t=t||lgAg();return lgDaOp('meios',op).filter(m=>(!m.chegada||m.chegada<=t)&&(!m.desmob||m.desmob>t)).reduce((s,m)=>s+lgNum(m.elementos),0)}
-function lgMsg(t,er){const m=$('lgsMsg');m.textContent=t||'';m.className=er?'er':'ok';if(t&&!er)setTimeout(()=>{if(m.textContent===t)m.textContent=''},4000)}
+function lgMsg(t,er,conf){const m=$('lgsMsg');m.textContent=t||'';m.className=er?'er':'ok';if(t&&!er)setTimeout(()=>{if(m.textContent===t)m.textContent=''},4000);if(t&&(conf||er===2))lgOk(t,er===2)}
+/* janela pequena de confirmação depois de cada registo (fecha sozinha) */
+function lgOk(t,erro){let w=$('lgOkW');if(!w){w=document.createElement('div');w.id='lgOkW';w.setAttribute('role','alertdialog');w.setAttribute('aria-live','assertive');document.body.appendChild(w)}
+  clearTimeout(LG.tOk);w.className='on'+(erro?' er':'');w.innerHTML=`<div class="i">${erro?'!':'✓'}</div><div class="t">${esc(t)}</div><button type="button" aria-label="Fechar">OK</button>`;
+  const fecha=()=>{w.className='';clearTimeout(LG.tOk)};w.querySelector('button').onclick=fecha;w.querySelector('button').focus();LG.tOk=setTimeout(fecha,erro?9000:5000)}
 
 /* ---------- carregar e avisar ---------- */
 async function lgCarregar(forcar){if(!lgPode()||!AUTH.s)return;
@@ -5025,12 +5032,12 @@ function lgListas(){const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'),en
     `<datalist id="lgdArea">${ar.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
 async function lgGravar(tabela,r,msg){r.op=r.op||LG.op;
   try{const j=await authPost({acao:'log_gravar',t:AUTH.s.t,tabela,r});
-    if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível gravar.',1);return null}
-    lgMsg(msg||'Guardado.');LG.v='';await lgCarregar(true);return j.id}
-  catch(e){lgMsg('Sem ligação ao servidor. Tente de novo.',1);return null}}
+    if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível gravar.',2);return null}
+    lgMsg((msg||'Guardado.')+(j.email?' O SMPC foi avisado por email.':''),0,1);LG.v='';await lgCarregar(true);return j.id}
+  catch(e){lgMsg('Sem ligação ao servidor. Tente de novo.',2);return null}}
 async function lgApagar(tabela,id,txt){if(!await pergunta(txt||'Apagar este registo?',{sim:'Apagar',perigo:true}))return false;
   try{const j=await authPost({acao:'log_apagar',t:AUTH.s.t,tabela,id});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível apagar.',1);return false}
-    lgMsg('Apagado.');LG.ed={};LG.v='';await lgCarregar(true);return true}catch(e){lgMsg('Sem ligação ao servidor.',1);return false}}
+    lgMsg('Registo apagado.',0,1);LG.ed={};LG.v='';await lgCarregar(true);return true}catch(e){lgMsg('Sem ligação ao servidor.',1);return false}}
 /* tabela genérica: colunas [titulo, função(registo)->html, classe] */
 function lgTabela(L,cols,sel,foot){return `<table><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${L.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===sel?'ed':''}${x._fora?' fora':''}">${cols.map(c=>`<td class="${c[2]||''}">${c[1](x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="rn">Sem registos.</td></tr>`}</tbody>${foot?`<tfoot><tr>${foot.map(f=>`<td class="${f[1]||''}">${f[0]}</td>`).join('')}</tr></tfoot>`:''}</table>`}
 /* bloco formulário + lista, para as tabelas simples */
@@ -5161,7 +5168,7 @@ function lgImpLiga(op){if(!LG.imp)return;
     $('lgImpOk').disabled=true;
     try{const j=await authPost({acao:'log_meios_importar',t:AUTH.s.t,op:op.id,chegada:$('lgImpHora').value,linhas:lin.map(l=>({id:l.id,entidade:l.entidade,meio:l.meio,elementos:l.elementos})),desmob:des});
       if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível importar.',1);$('lgImpOk').disabled=false;return}
-      LG.imp=null;lgMsg(`Quadro de meios atualizado: ${j.novos} novo(s), ${j.alterados} atualizado(s), ${j.desmob} desmobilizado(s).`);LG.v='';await lgCarregar(true);lgDesenha()}
+      LG.imp=null;lgMsg(`Quadro de meios atualizado: ${j.novos} novo(s), ${j.alterados} atualizado(s), ${j.desmob} desmobilizado(s).`,0,1);LG.v='';await lgCarregar(true);lgDesenha()}
     catch(e){lgMsg('Sem ligação ao servidor.',1);$('lgImpOk').disabled=false}}}
 
 /* ---------- Pedidos ---------- */
@@ -5299,7 +5306,7 @@ function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).loc
     if(!LG.ed.ali)calc(false)}});
   $('lgsCorpo').querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{const x=linhas[+b.dataset.per];LG.preAli={hora:x.ts,tipo:x.t,n:Math.max(0,x.pres-x.reg)||x.pres,todos:1};LG.ed.ali=null;lgDesenha()});
   if($('lgVrGrava'))$('lgVrGrava').onclick=async()=>{const v={};document.querySelectorAll('.lgVr').forEach(i=>v[i.dataset.t]=i.value);
-    try{const j=await authPost({acao:'log_valores',t:AUTH.s.t,valores:v});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível guardar.',1);return}lgMsg('Valores de referência guardados.');LG.v='';await lgCarregar(true)}catch(e){lgMsg('Sem ligação ao servidor.',1)}}}
+    try{const j=await authPost({acao:'log_valores',t:AUTH.s.t,valores:v});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível guardar.',1);return}lgMsg('Valores de referência guardados.',0,1);LG.v='';await lgCarregar(true)}catch(e){lgMsg('Sem ligação ao servidor.',1)}}}
 
 /* ---------- Combustível ---------- */
 /* litros por combustível de um registo (os registos antigos só têm "litros" e "combustivel") */
@@ -5372,14 +5379,14 @@ function lgTabForn(op){const F=lgL('fornecedores'),c=lgCfg(),ed=LG.ed.forn,r=ed&
     if(!L.length){lgMsg('Não encontrei fornecedores no ficheiro (falta a coluna Nome?).',1);return}
     if(!await pergunta(`Importar ${L.length} fornecedor(es)? Os que já existem (mesmo nome e categoria) são atualizados.`,{sim:'Importar'}))return;
     const j=await authPost({acao:'log_forn_importar',t:AUTH.s.t,lista:L});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível importar.',1);return}
-    lgMsg(`${j.novos} fornecedor(es) novo(s), ${j.alterados} atualizado(s).`);LG.v='';await lgCarregar(true)}catch(e){lgMsg('Não foi possível ler o ficheiro: '+e.message,1)}finally{$('lgFFich').value=''}}}
+    lgMsg(`${j.novos} fornecedor(es) novo(s), ${j.alterados} atualizado(s).`,0,1);LG.v='';await lgCarregar(true)}catch(e){lgMsg('Não foi possível ler o ficheiro: '+e.message,1)}finally{$('lgFFich').value=''}}}
 
 /* ---------- Diário ---------- */
 function lgTabDia(op){const D=lgDaOp('diario').sort((a,b)=>String(b.data).localeCompare(String(a.data)));
   $('lgsCorpo').innerHTML=`${lgGere()?`<fieldset><legend>Novo registo no diário</legend><textarea id="lgDiTxt" rows="2" placeholder="Ex.: contacto com o restaurante X; previsão de 60 jantares às 20h00"></textarea><div class="rb"><button type="button" id="lgDiGrava">Registar</button></div></fieldset>`:''}
     <fieldset><legend>Diário da operação</legend><p class="rn">Os pedidos, mudanças de estado e registos ficam aqui automaticamente.</p>${D.map(d=>`<div class="lgDi"><small>${esc(lgH(d.data))} · ${esc(d.autor||'')}</small><div>${esc(d.texto)}</div></div>`).join('')||'<p class="rn">Sem registos.</p>'}</fieldset>`;
   if($('lgDiGrava'))$('lgDiGrava').onclick=async()=>{const t=$('lgDiTxt').value.trim();if(!t)return;
-    try{const j=await authPost({acao:'log_diario',t:AUTH.s.t,op:op.id,texto:t});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível registar.',1);return}$('lgDiTxt').value='';lgMsg('Registado.');LG.v='';await lgCarregar(true)}catch(e){lgMsg('Sem ligação ao servidor.',1)}}}
+    try{const j=await authPost({acao:'log_diario',t:AUTH.s.t,op:op.id,texto:t});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível registar.',1);return}$('lgDiTxt').value='';lgMsg('Registado.',0,1);LG.v='';await lgCarregar(true)}catch(e){lgMsg('Sem ligação ao servidor.',1)}}}
 
 /* ---------- Relatório (PDF) ---------- */
 function lgTabRel(op){$('lgsCorpo').innerHTML=`<fieldset><legend>Relatório da logística</legend>
@@ -5634,12 +5641,12 @@ function lgTabBase(op){const Rr=lgL('recursos'),ed=LG.ed.rec,r=ed&&ed!=='novo'?R
     const porG={};L.forEach(x=>porG[x.grupo]=(porG[x.grupo]||0)+1);
     if(!await pergunta(`Importar ${L.length} meio(s)? ${Object.entries(porG).map(([g,n])=>n+' em '+lgGrSig(g)).join(', ')}. Os iguais são atualizados.`,{sim:'Importar'}))return;
     const j=await authPost({acao:'log_rec_importar',t:AUTH.s.t,lista:L});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível importar.',1);return}
-    lgMsg(`${j.novos} meio(s) novo(s), ${j.alterados} atualizado(s).`);LG.v='';await lgCarregar(true)}catch(e){lgMsg('Não foi possível ler o ficheiro: '+e.message,1)}finally{$('lgRcF').value=''}}}
+    lgMsg(`${j.novos} meio(s) novo(s), ${j.alterados} atualizado(s).`,0,1);LG.v='';await lgCarregar(true)}catch(e){lgMsg('Não foi possível ler o ficheiro: '+e.message,1)}finally{$('lgRcF').value=''}}}
 async function lgLocalizarTodos(tabela,L,fn){if(!L.length)return;if(!await pergunta(`Procurar a localização de ${L.length} registo(s) no OpenStreetMap? Demora cerca de ${Math.ceil(L.length*2.5/60)} minuto(s); pode continuar a usar o painel.`,{sim:'Localizar'}))return;
   let ok=0,falha=[];for(let i=0;i<L.length;i++){const x=L[i];lgMsg(`A localizar ${i+1} de ${L.length}…`);const g=await fn(x);
     if(g){try{const j=await authPost({acao:'log_gravar',t:AUTH.s.t,tabela,r:Object.assign({},x,g)});if(j&&j.ok)ok++;else falha.push(x.nome||x.equipamento)}catch(e){falha.push(x.nome||x.equipamento)}}else falha.push(x.nome||x.equipamento);
     await new Promise(o=>setTimeout(o,1100))}
-  lgMsg(`${ok} localizado(s).${falha.length?' Sem resultado: '+falha.slice(0,6).join(', ')+(falha.length>6?'…':'')+' (indique as coordenadas à mão).':''}`,falha.length?1:0);LG.v='';await lgCarregar(true)}
+  lgMsg(`${ok} localizado(s).${falha.length?' Sem resultado: '+falha.slice(0,6).join(', ')+(falha.length>6?'…':'')+' (indique as coordenadas à mão).':''}`,falha.length?2:0,1);LG.v='';await lgCarregar(true)}
 
 /* ---------- ligações ---------- */
 $('btnLog').onclick=()=>lgAbrir();
