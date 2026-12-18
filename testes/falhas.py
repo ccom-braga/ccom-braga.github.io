@@ -20,10 +20,15 @@ def det():
 agora=D.datetime.now();AV=[{'idAreaAviso':'BRG','awarenessTypeName':'Precipitação','awarenessLevelID':'yellow','startTime':iso(agora+D.timedelta(hours=3))+':00','endTime':iso(agora+D.timedelta(hours=12))+':00','text':'Aviso simulado'}]
 html=open(RAIZ+'/index.html',encoding='utf-8').read();M=sorted(set(re.findall(r'data-mod="(\w+)"',html))|{'equipas','ifprotec','mapa'})
 SES={'t':'teste','exp':int(time.time()*1000)+9e7,'id':'CORMPC','utilizador':'TESTE','nome':'Teste','ver':M,'editar':M,'admin':True,'rel':True}
-F={'mod':False,'ipma':False,'ifp':False,'ir':False}
+F={'mod':False,'ipma':False,'ifp':False,'ir':False};PX=[0]
 def rota(r):
     u=r.request.url;ok=lambda j:r.fulfill(json=j,headers=CORS)
     if u.startswith(URL) or 'cdnjs' in u or 'fonts.g' in u:return r.continue_()
+    if 'script.google' in u and 'acao=om' in u:
+        PX[0]+=1;from urllib.parse import urlparse,parse_qs;v=parse_qs(urlparse(u).query)['u'][0]
+        if 'ensemble-api' in v:return ok({'erro':'open_meteo','motivo':'simulado'}) if F['mod'] else ok(ens())
+        if 'api.open-meteo' in v:return ok(det()) if 'relative_humidity' in v and not F['ir'] else ok({'erro':'open_meteo'})
+        return ok({'erro':'open_meteo'})
     if 'ensemble-api' in u:return r.abort() if F['mod'] else ok(ens())
     if 'api.open-meteo' in u:return ok(det()) if 'relative_humidity' in u and not F['ir'] else r.abort()
     if 'warnings_www' in u:return r.abort() if F['ipma'] else ok(AV)
@@ -44,6 +49,7 @@ with sync_playwright() as p:
         g.add_init_script(f"if(!localStorage.getItem('smpc_sessao'))localStorage.setItem('smpc_sessao',JSON.stringify({json.dumps(SES)}))");g.goto(URL,wait_until='domcontentloaded');g.wait_for_timeout(9000);g.evaluate("$('alertaOk').click()");return g
     foto=lambda g,n:SAI and g.screenshot(path=f'{SAI}/{n}.png')
     g=abre();e=g.evaluate(EST);conf('ok' in e['pil'].split(),'normal: DADOS verde ('+e['txt']+')');conf('recomendado pelo painel' in e['mun'],'normal: faixa do Município com nível');conf(e['cheias'] in '123','normal: tema da chuva com nível');conf(e['inc']=='0','normal: incêndios em Monitorização');foto(g,'normal')
+    conf(PX[0]>0,f'previsão pedida através do Apps Script ({PX[0]} pedidos)')
     g.click('#btnGest');conf(g.is_visible('#btnAn') and g.is_visible('#btnBR'),'menu Gestão abre');foto(g,'gestao');g.keyboard.press('Escape');conf(not g.is_visible('#gestMenu'),'menu Gestão fecha com Esc')
     g.click('#temas [data-tema=cheias]');g.wait_for_timeout(600);foto(g,'cheias');g.evaluate('temaFecha()')
     F['mod']=True;g.evaluate('carregarModelos()');g.wait_for_timeout(8000);e=g.evaluate(EST);conf('err' in e['pil'],'modelos falham com dados recentes: DADOS vermelho ('+e['txt']+')');conf('a atualização falhou' in e['mun'],'mantém o nível e diz que a atualização falhou');foto(g,'falha_recente')
