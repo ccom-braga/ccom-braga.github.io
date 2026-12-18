@@ -409,6 +409,11 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #psBox textarea{font-family:ui-monospace,Consolas,monospace;line-height:1.45;min-height:300px}
 #psBox .dt{display:grid;grid-template-columns:1fr 1fr;gap:10px}#psBox .rb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #psBox button{background:#1d4ed8;color:#fff;border:0;border-radius:7px;padding:8px 12px;font-size:12px;cursor:pointer}#psBox button.sec{background:#334155}#psBox button.at{background:#334155;padding:4px 9px;font-size:12px}
+#psAreas{border:1px solid #334155;border-radius:8px;padding:6px 10px 8px;margin:0;display:grid;gap:6px}#psAreas legend{font-size:12px;color:#cbd5e1;padding:0 4px}
+#psAreas .fams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 14px}
+#psAreas .psF{display:grid;gap:2px;align-content:start}#psAreas label{display:flex;gap:6px;align-items:flex-start;font-size:12px;color:#cbd5e1;cursor:pointer;line-height:1.3}
+#psAreas label input{width:auto;margin:1px 0 0;flex:none}#psAreas .psFl{font-weight:700;color:#e2e8f0}#psAreas .psE{display:grid;gap:2px;padding-left:20px}
+#psAreas .n{color:#64748b;font-weight:400}#psAreas .n.c{color:#fbbf24;font-weight:700}#psAreas button.aa{background:#334155;padding:3px 9px;font-size:11px}
 #psBox .rn{font-size:12px;color:#94a3b8;margin:0;line-height:1.4}#psAv{font-size:12px;color:#fbbf24;min-height:14px}#psMsg{font-size:12px;min-height:16px;color:#6ee7b7}
 #psFecha{background:none!important;border:0;color:#e2e8f0;font-size:24px;line-height:1;padding:0 4px!important}
 #brFecha{background:none!important;border:0;color:#e2e8f0;font-size:24px;line-height:1;padding:0 4px!important}
@@ -504,20 +509,20 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
     </div>
     <div class="hbtns">
     <button class="btnRel semAcesso" id="btnRel" title="Gerar relatório de apoio à decisão (PDF e email)">Relatório</button>
-    <button class="btnRel" id="btnMsg" data-mod="mensagens" title="Criar mensagens para a população (SMS/WhatsApp) e para as entidades (WhatsApp)">Mensagens</button>
-    <button class="btnRel" id="btnPos" data-mod="ifprotec" title="Ponto de situação: ocorrências por tipologia e freguesia num período à escolha, e previsão das próximas 12 h">POSIT</button>
+    <button class="btnRel" id="btnPos" data-mod="ifprotec" title="Ponto de situação: ocorrências por área de influência (riscos naturais, tecnológicos, mistos…), tipologia e freguesia num período à escolha, e previsão das próximas 12 h">POSIT</button>
+    <button class="btnRel semAcesso" id="btnBf" title="Briefing semanal SMPC: reunião de segunda-feira com os dirigentes">Briefing Semanal</button>
+    <button class="btnRel semAcesso" id="btnProg" title="Planeamento das atividades do SMPC (CorMPC, SMPC e dirigentes)">Planeamento</button>
+    <button class="btnRel semAcesso" id="btnPer" title="Relatório de período (6, 12 ou 24 h), uma página: previsão, ocorrências significativas, por freguesia e por tipologia">Período</button>
+    <button class="btnRel semAcesso" id="btnVp" title="Relatório semanal de atividade do SMPC para o Vice-Presidente e assessores, com fotos">Relatório VP</button>
     <button class="btnRel semAcesso" id="btnEq" title="Equipas do SMPC no terreno: ocorrências registadas no telemóvel, com localização, hora e km de fecho">Equipas</button>
-    <button class="btnRel semAcesso" id="btnCon" type="button" title="Contactos por grupo: Comissão Municipal, CCOM, ULPC, SMPC, ANEPC, entidades e outros. No telemóvel, toque no número para ligar">Contactos</button>
     <div class="gest"><button class="btnRel" id="btnGest" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gestMenu">Gestão ▾</button>
     <div id="gestMenu" hidden>
       <button class="btnRel" id="btnAn" data-mod="briefing" title="Anexar o briefing do CCOSR/ANEPC (PDF ou texto) e mostrar o estado de prontidão determinado">Briefing ANEPC</button>
-      <button class="btnRel" id="btnCt" data-mod="contratada" title="Anexar previsão meteorológica dedicada contratada pelo Município (texto/PDF) e incluí-la nos cálculos">Previsão contratada</button>
-      <button class="btnRel semAcesso" id="btnPer" title="Relatório de período (6, 12 ou 24 h), uma página: previsão, ocorrências significativas, por freguesia e por tipologia">Período</button>
-      <button class="btnRel semAcesso" id="btnVp" title="Relatório semanal de atividade do SMPC para o Vice-Presidente e assessores, com fotos">Relatório VP</button>
-      <button class="btnRel semAcesso" id="btnBf" title="Briefing semanal SMPC: reunião de segunda-feira com os dirigentes">Briefing semanal</button>
-      <button class="btnRel semAcesso" id="btnProg" title="Planeamento das atividades do SMPC (CorMPC, SMPC e dirigentes)">Planeamento</button>
+      <button class="btnRel" id="btnCt" data-mod="contratada" title="Anexar previsão meteorológica dedicada contratada pelo Município (texto/PDF) e incluí-la nos cálculos">Previsão Contratada</button>
       <button class="btnRel semAcesso" id="btnSi" title="Situações em acompanhamento pelo SMPC (movimentos de massa, estruturas em risco…): ficha, mapa, ações, diário e anexos">Situações</button>
+      <button class="btnRel" id="btnMsg" data-mod="mensagens" title="Criar mensagens para a população (SMS/WhatsApp) e para as entidades (WhatsApp)">Mensagens</button>
       <button class="btnRel semAcesso" id="btnBR" title="Publicar avisos municipais na aplicação Braga Resiliente (só administrador)">Braga Resiliente</button>
+      <button class="btnRel semAcesso" id="btnCon" type="button" title="Contactos por grupo: Comissão Municipal, CCOM, ULPC, SMPC, ANEPC, entidades e outros. No telemóvel, toque no número para ligar">Contactos</button>
     </div></div>
     </div>
   </div>
@@ -780,9 +785,11 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 <div id="psOv" role="dialog" aria-modal="true" aria-labelledby="psTit"><div id="psBox">
   <div class="rh"><h3 id="psTit">POSIT · Ponto de situação</h3><button id="psFecha" title="Fechar (Esc)">×</button></div>
   <div class="bc">
-    <p class="rn">Ocorrências do Ifprotec (SMPC e bombeiros) no período escolhido, por tipologia e freguesia, mais a previsão das próximas 12 h. <b>Reveja antes de enviar:</b> o painel não envia nada.</p>
+    <p class="rn">Ocorrências do Ifprotec (SMPC e bombeiros) no período escolhido, por área de influência, tipologia e freguesia, mais a previsão das próximas 12 h. <b>Reveja antes de enviar:</b> o painel não envia nada.</p>
     <div class="dt"><label>De<input type="datetime-local" id="psDe"></label><label>Até<input type="datetime-local" id="psAte"></label></div>
     <div class="rb"><button class="at" data-h="3">Últimas 3 h</button><button class="at" data-h="6">Últimas 6 h</button><button class="at" data-h="12">Últimas 12 h</button><button class="at" data-h="24">Últimas 24 h</button><button id="psGera">Gerar</button></div>
+    <fieldset id="psAreas"><legend>Área de influência (pode escolher várias)</legend><div class="fams" id="psFams"></div>
+      <div class="rb"><button type="button" class="aa" data-a="riscos">Riscos naturais, tecnológicos e mistos</button><button type="button" class="aa" data-a="todas">Todas</button><button type="button" class="aa" data-a="nenhuma">Nenhuma</button><span class="rn">Entre parênteses: ocorrências no período escolhido</span></div></fieldset>
     <div id="psAv" role="status"></div>
     <canvas id="psMapa" width="1000" height="720" style="width:100%;border-radius:8px;border:1px solid #334155;background:#0b1220"></canvas>
     <div class="rb"><button id="psImgCopia" class="sec">Copiar mapa (imagem)</button><button id="psImgDown" class="sec">Descarregar mapa (PNG)</button><span class="rn">Cores relativas: comparam cada freguesia com a que teve mais ocorrências no período</span></div>
@@ -1798,23 +1805,60 @@ function psOcorr(){ // ativas (S.ifp) + já encerradas (hist), sem duplicados
   const m=new Map();(S.ifpHist||[]).concat(S.ifp||[]).forEach(o=>{if(o&&o.data)m.set(String(o.id??o.data+o.natureza),o)});return [...m.values()];
 }
 function psIntervalo(h){const f=new Date(),i=new Date(f.getTime()-h*3600e3);$('psDe').value=localNaive(i);$('psAte').value=localNaive(f)}
-const PS_EXCL=/busca e resgate terrestre de animais|abertura de elevadores|preven[cç][aã]o a atividades de lazer|intoxica/i;
-/* Naturezas ligadas a cada tipo de aviso IPMA (texto sem acentos). Só estas entram no POSIT. */
-const PS_REL={
-  'Precipitação':/inunda|cheia|galeria|alaga|movimento de massa|deslizamento|aluimento|desabamento|limpeza de via/,
-  'Vento':/arvore|vento|estrutura|desabamento|derrube|limpeza de via|andaime|placard|toldo|ramos/,
-  'Trovoada':/trovoada|raio|descarga|inunda|arvore/,
-  'Tempo Frio':/gelo|neve|geada|arvore/,
-  'Tempo Quente':/incendio|fogo|calor/,
-  'Nevoeiro':/nevoeiro|visibilidade/
-};
-function psRelacao(){ // avisos em vigor (sem agitação marítima) e função que diz se uma ocorrência lhes diz respeito
-  const agora=localNaive(new Date()),tipos=[...new Set(avisosRel().filter(w=>w.inicio.slice(0,16)<=agora&&w.fim.slice(0,16)>agora).map(w=>w.tipo))];
-  if(!tipos.length)return{tipos:[],ok:o=>CFG.RELACIONADAS.test(o.natureza||'')};
-  ['Precipitação','Vento'].forEach(t=>{if(!tipos.includes(t))tipos.push(t)}); // precipitação e vento contam sempre juntos
-  tipos.sort((x,y)=>(x==='Precipitação'?0:x==='Vento'?1:2)-(y==='Precipitação'?0:y==='Vento'?1:2));
-  return{tipos,ok:o=>{const n=norm(o.natureza||'');return tipos.some(t=>PS_REL[t]?PS_REL[t].test(n):CFG.RELACIONADAS.test(o.natureza||''))}};
-}
+/* Áreas de influência: famílias e espécies da classificação de ocorrências da ANEPC (códigos de 4 algarismos:
+   os 2 primeiros indicam a espécie) e códigos próprios do SMPC no Ifprotec (começam por 0).
+   Primeiro classifica pelo código; sem código (encerradas), pelo texto da natureza. */
+const PS_FAM=[
+ {k:'N',nome:'Riscos naturais',esp:[['11','Fenómenos naturais',/cheia|ventos? fortes?|tornado|sismo|neve|nevao|ondas? de (calor|frio)|\bseca|galgamento|erosao costeira|cavidades subterraneas naturais|vulcan|meteorito|enxurrada|aluviao/]]},
+ {k:'T',nome:'Riscos tecnológicos',esp:[
+   ['21','Incêndios urbanos ou em área urbanizável',/incendio (urbano|em edif|habitac|em habitac)|incendio.*(habitacional|estacionamento|servicos administrativos|escolar|hospital|lares?\b|espetaculo|hotelaria|restauracao|comercia|gares?\b|desporto|museu|biblioteca|militar|industria|oficina|armazem|degradad|devolut)/],
+   ['22','Incêndios em equipamentos e produtos',/incendio em (equipamento|produto)/],
+   ['23','Incêndios em transportes',/incendio (em )?(veiculo|viatura|transporte|rodoviario|aereo|ferroviario|aquatico)/],
+   ['24','Acidentes',/atropelamento|colisao|despiste|capotamento|fora de estrada|acidente (aereo|rodoviario|ferroviario)|abalroamento|choque entre|descarrilamento|afundamento|adornamento|encalhe|transporte suspenso/],
+   ['25','Acidentes industriais e tecnológicos',/radiologic|quimicos|biologicos|fuga de gas|satelite|materias perigosas/]]},
+ {k:'M',nome:'Riscos mistos',esp:[
+   ['31','Incêndios rurais',/incendio (rural|florestal|agricola)|povoamento florestal|incendio.*\bmato\b|rescaldo|gestao de combustivel|\bqueimas?\b/],
+   ['32','Incêndios em detritos',/detritos|incendio.*(contentor|lixo|lixeira)/],
+   ['33','Comprometimento de segurança, serviços ou estruturas',/arvore|corte de abastecimento|desabamento|desmoronamento|queda de elementos|movimentos? de massa|deslizamento|inunda|desentupimento|tamponamento|redes? de (fornecimento|abastecimento)|oleoduto|gasoduto|estrut.* temporarias|galerias|cavidades artificiais|barragens?|sabotagem|projec?til/]]},
+ {k:'P',nome:'Proteção e assistência a pessoas e bens',esp:[
+   ['41','Assistência em saúde',/intoxica|doenca subita|trauma|queimadura|trabalho de parto|afogamento|transporte (de doentes|de orgaos|regular|extra)|transporte medico/],
+   ['42','Intervenção em conflitos legais',/ameaca de explosao|explosao|agressao|violacao|suicidio|homicidio|motim|cadaver|apoio as forcas de seguranca/],
+   ['43','Assistência e prevenção a atividades humanas',/patrulhamento|reconhecimento|vigilancia|prevencao a (atividades|queimadas)|limpeza de vias?|sinalizacao de perigo|assistencia a populacao|apoio (social|psicossocial)|abastecimento de agua|abertura de (porta|elevador)|reboque|desempanagem|evacuacao|busca e resgate|acompanhamento de transportes|corte ou remocao|perigo de queda|recolha animal/]]},
+ {k:'O',nome:'Operações e atividades do SMPC',esp:[
+   ['91','Operações (pré-posicionamento, exercícios, deslocações…)',/pre-?posicionamento|exercicio|simulacro|deslocac|operacoes nacionais|missoes internacionais|reconhecimento aereo|rendicao de meios|reposicionamento/],
+   ['99','Estados de alerta e situação crítica',/estado de alerta|situacao critica/],
+   ['SMPC','Atividades próprias do SMPC (verificações, logística, vistorias, reuniões…)',null],
+   ['X','Sem classificação',null]]}
+];
+/* Códigos próprios do SMPC ligados a um risco; os restantes contam como atividades próprias do SMPC */
+const PS_SMPC_COD={'091020':'33','091032':'33','0710':'31','0741':'31','0742':'31','0743':'31','0914':'31','0911':'31','09710':'43'};
+/* Designações próprias do SMPC (Ifprotec), reconhecidas pelo texto quando falta o código */
+const PS_SMPC_TXT=[
+  [/^prevencao.*(queda|arvore)/,'33'],[/^prevencao.*(cheia|inunda)/,'33'],
+  [/^vigilancia\b|infraestruturas de dfci|faixas de gestao de combustivel|gestao florestal|biotritura|eliminacao de sobrantes|silvicultura/,'31'],
+  [/^recolha animal/,'43'],
+  [/^logistica|^vistoria|^inspecao|^verificacao|vespa|agentes bioticos|^trabalhos de limpeza|^acoes\b|^comparencias?|^reuniao|^formacao|^informacao e sensibilizacao/,'SMPC']];
+const PS_ESP={};PS_FAM.forEach(f=>f.esp.forEach(([k,n,re])=>PS_ESP[k]={f:f.k,nome:n,re}));
+const PS_DEF=['11','21','22','23','24','25','31','32','33'];
+function psEspecie(o){
+  const c=String(o.codigo??'').replace(/\D/g,'');
+  if(c){if(c[0]==='0')return PS_SMPC_COD[c]||'SMPC';const k=c.slice(0,2);if(PS_ESP[k])return k}
+  const n=norm(o.natureza||'').trim();
+  for(const[re,k]of PS_SMPC_TXT)if(re.test(n))return k;
+  for(const f of PS_FAM)for(const[k,,re]of f.esp)if(re&&re.test(n))return k;
+  return 'X'}
+function psSel(){return new Set([...document.querySelectorAll('#psFams input[data-e]:checked')].map(i=>i.dataset.e))}
+function psGuardaSel(){try{localStorage.setItem('ps_areas',JSON.stringify([...psSel()]))}catch(e){}}
+function psMarcaFam(){document.querySelectorAll('#psFams .psF').forEach(d=>{const ins=[...d.querySelectorAll('input[data-e]')],n=ins.filter(i=>i.checked).length,f=d.querySelector('input[data-f]');
+  f.checked=n===ins.length;f.indeterminate=n>0&&n<ins.length})}
+function psMontaAreas(){
+  const box=$('psFams');if(box.dataset.ok)return;box.dataset.ok=1;
+  let sel=PS_DEF;try{const g=JSON.parse(localStorage.getItem('ps_areas')||'null');if(Array.isArray(g))sel=g}catch(e){}
+  box.innerHTML=PS_FAM.map(f=>`<div class="psF"><label class="psFl"><input type="checkbox" data-f="${f.k}"> ${esc(f.nome)} <span class="n" data-nf="${f.k}"></span></label><div class="psE">`+
+    f.esp.map(([k,n])=>`<label><input type="checkbox" data-e="${k}"${sel.includes(k)?' checked':''}> <span>${esc(n)} <span class="n" data-ne="${k}"></span></span></label>`).join('')+'</div></div>').join('');
+  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.f)t.closest('.psF').querySelectorAll('input[data-e]').forEach(i=>i.checked=t.checked);psMarcaFam();psGuardaSel();psGerar()});
+  document.querySelectorAll('#psAreas .aa').forEach(b=>b.onclick=()=>{const a=b.dataset.a;box.querySelectorAll('input[data-e]').forEach(i=>i.checked=a==='todas'||(a==='riscos'&&PS_DEF.includes(i.dataset.e)));psMarcaFam();psGuardaSel();psGerar()});
+  psMarcaFam()}
 const PS_COR=[null,'#22c55e','#facc15','#ef4444'],PS_EMO=['','🟢','🟡','🔴'];
 PS.M=1;const psNivel=n=>{if(n<1)return 0;const r=n/PS.M;return r>2/3?3:r>1/3?2:1}; // relativo à freguesia com mais ocorrências no período: vermelho > 2/3, amarelo > 1/3, verde o resto
 function psChave(n){return norm(psNomeF(n)).replace(/victor/g,'vitor').replace(/\buf\b/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
@@ -1855,19 +1899,26 @@ function psGerar(){
   if(de<localNaive(new Date(Date.now()-24*3600e3)))av.push('O painel só recebe as ocorrências das últimas 24 h; o que for mais antigo não entra.');
   if(S.ifpRes&&!S.ifpHist)av.push('Só entram as ocorrências ativas: para incluir as encerradas é preciso atualizar o Code.gs do Ifprotec.');
   $('psAv').textContent=av.join(' ');
-  const REL=psRelacao();
-  const L=psOcorr().filter(o=>String(o.data).slice(0,16)>=de&&String(o.data).slice(0,16)<=ate&&!PS_EXCL.test(o.natureza||'')&&REL.ok(o));
-  const por={},fr={},cont={};let semMapa=0;
-  L.forEach(o=>{const n=(o.natureza||'Outras').trim()||'Outras';por[n]=(por[n]||0)+1;
+  psMontaAreas();
+  const SEL=psSel(),noPer=psOcorr().filter(o=>String(o.data).slice(0,16)>=de&&String(o.data).slice(0,16)<=ate),ce={},cf={};
+  noPer.forEach(o=>{o._esp=psEspecie(o);ce[o._esp]=(ce[o._esp]||0)+1;const f=PS_ESP[o._esp].f;cf[f]=(cf[f]||0)+1});
+  document.querySelectorAll('#psFams [data-ne]').forEach(x=>{const n=ce[x.dataset.ne]||0;x.textContent='('+n+')';x.classList.toggle('c',n>0)});
+  document.querySelectorAll('#psFams [data-nf]').forEach(x=>{const n=cf[x.dataset.nf]||0;x.textContent='('+n+')';x.classList.toggle('c',n>0)});
+  if(!SEL.size){$('psAv').textContent=($('psAv').textContent+' Escolha pelo menos uma área de influência.').trim()}
+  const L=noPer.filter(o=>SEL.has(o._esp));
+  const famSel=PS_FAM.filter(f=>f.esp.some(([k])=>SEL.has(k))),famTxt=f=>{const e=f.esp.filter(([k])=>SEL.has(k));return e.length===f.esp.length?f.nome:f.nome+' ('+e.map(x=>x[1].replace(/ \(.*\)$/,'')).join(', ')+')'};
+  const por={},porF={},fr={},cont={};let semMapa=0;
+  L.forEach(o=>{const n=(o.natureza||'Outras').trim()||'Outras',fk=PS_ESP[o._esp].f;por[n]=(por[n]||0)+1;(porF[fk]=porF[fk]||{})[n]=(porF[fk][n]||0)+1;
     const g=psFreguesia(o);const f=g||psNomeF(freguesiaDe(o))||'Sem freguesia';fr[f]=(fr[f]||0)+1;if(g)cont[g]=(cont[g]||0)+1;else semMapa++});
   PS.M=Math.max(1,...Object.values(fr));
   const ord=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt'));
   const per=`${psDM(de)} ${psHM(de)} às ${psDM(ate)} ${psHM(ate)}`;
   const T=['*POSIT · CCOM Braga*',`${per} · emitido às ${fmtHM(new Date())}`,''];
-  T.push(`*Ocorrências relacionadas com ${REL.tipos.length?'Aviso em vigor ('+REL.tipos.join(' e ')+')':'mau tempo (sem aviso em vigor)'}: ${L.length}*`);
-  if(L.length){ord(por).forEach(([n,v])=>T.push(`• ${n}: ${v}`));
+  T.push(`*Ocorrências · ${famSel.length?famSel.map(famTxt).join('; '):'nenhuma área escolhida'}: ${L.length}*`);
+  if(L.length){famSel.forEach(f=>{const o=porF[f.k];if(!o)return;const t=Object.values(o).reduce((a,b)=>a+b,0);
+      if(famSel.length>1)T.push('',`_${f.nome}: ${t}_`);ord(o).forEach(([n,v])=>T.push(`• ${n}: ${v}`))});
     T.push('','*Freguesias afetadas*');ord(fr).forEach(([n,v])=>T.push(`${PS_EMO[psNivel(v)]} ${n}: ${v}`))}
-  else T.push('Sem ocorrências relacionadas neste período.');
+  else T.push('Sem ocorrências nas áreas escolhidas neste período.');
   if(S.ifpRes&&!S.ifpHist)T.push('','Nota: não inclui ocorrências já encerradas.');
   T.push('');
   const C=S.calc&&S.calc['Braga (centro)'];
@@ -3517,7 +3568,7 @@ function ctAbrir(){const c=S.contr;$('ctOv').classList.add('on');
   else if(!$('ctEmit').value){const a=new Date();$('ctEmit').value=new Intl.DateTimeFormat('pt-PT',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(a).replace(',','')}
   ctQuadro()}
 function ctMarca(){
-  const b=$('btnCt');if(b)b.textContent=S.contr&&S.contr.usar?'Previsão contratada ✓':'Previsão contratada';
+  const b=$('btnCt');if(b)b.textContent=S.contr&&S.contr.usar?'Previsão Contratada ✓':'Previsão Contratada';
   const e=$('notaTab');if(e&&S.contr&&S.contr.usar&&e.textContent&&!e.querySelector('.ctm'))e.insertAdjacentHTML('beforeend',` <span class="ctm" style="color:#c4b5fd">Inclui previsão contratada (${esc(S.contr.nome||'')}, peso ${S.contr.peso} %).</span>`)}
 $('btnCt').onclick=ctAbrir;$('ctFecha').onclick=()=>$('ctOv').classList.remove('on');
 $('ctExtrai').onclick=ctExtrair;let ctT=null;$('ctTxt').oninput=()=>{clearTimeout(ctT);ctT=setTimeout(ctExtrair,500)};
