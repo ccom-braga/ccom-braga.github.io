@@ -458,6 +458,47 @@ body.terreno>*:not(#eqOv):not(#loginOv):not(#usrOv):not(#conOv):not(script){disp
 body.terreno #conBox{width:100vw;height:100dvh;max-height:none;border-radius:0;border:0}
 body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100dvh;max-height:none;border-radius:0;border:0}
 @media(max-width:560px){.eq2{grid-template-columns:1fr}}
+
+/* Logística das operações */
+#lgsOv{position:fixed;inset:0;background:rgba(2,6,23,.8);z-index:9980;display:none;align-items:center;justify-content:center}#lgsOv.on{display:flex}
+#lgsBox{background:#0f172a;border:1px solid #334155;border-radius:12px;width:min(1240px,98vw);height:min(94vh,960px);display:flex;flex-direction:column;overflow:hidden;color:#e2e8f0}
+#lgsBox .rh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #334155;flex-wrap:wrap}
+#lgsBox h3{margin:0;font-size:15px}#lgsBox .hd{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#lgsBox select,#lgsBox input,#lgsBox textarea{background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:5px 7px;font:inherit;font-size:13px;box-sizing:border-box;width:100%}
+#lgsBox .hd select{width:auto;max-width:min(420px,70vw)}
+#lgsBox button{background:#1d4ed8;color:#fff;border:0;border-radius:7px;padding:7px 11px;font-size:12.5px;cursor:pointer}#lgsBox button.sec{background:#334155}#lgsBox button.perigo{background:#b91c1c}
+#lgsBox button:disabled{opacity:.5;cursor:default}#lgsBox button.lk{background:none;color:#60a5fa;padding:0 4px;text-decoration:underline}
+#lgsInstrop{padding:6px 12px;font-size:12.5px;line-height:1.4;background:#1e293b;border-bottom:1px solid #334155}#lgsInstrop:empty{display:none}#lgsInstrop .n{display:inline-block;background:#0b1220;border:1px solid #475569;border-radius:10px;padding:0 7px;margin-right:6px;font-weight:700}
+#lgsTabs{display:flex;gap:4px;padding:6px 12px 0;overflow-x:auto;border-bottom:1px solid #334155;flex:none}
+#lgsTabs button{background:#1e293b;border:1px solid #334155;border-bottom:0;border-radius:7px 7px 0 0;white-space:nowrap;position:relative}#lgsTabs button.on{background:#1d4ed8;border-color:#60a5fa}
+#lgsTabs .bdg,.lgBdg{display:inline-block;min-width:16px;padding:0 4px;margin-left:4px;border-radius:8px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;line-height:16px;text-align:center}
+#lgsMsg{padding:4px 12px;font-size:12.5px;min-height:0}#lgsMsg:empty{display:none}#lgsMsg.ok{color:#6ee7b7}#lgsMsg.er{color:#fbbf24}
+#lgsCorpo{flex:1;min-height:0;overflow:auto;padding:10px 12px;display:grid;gap:10px;align-content:start}
+#lgsBox fieldset{border:1px solid #475569;border-radius:8px;padding:8px 10px;margin:0;display:grid;gap:8px;min-width:0}
+#lgsBox legend{font-size:12.5px;color:#fbbf24;padding:0 4px}
+#lgsBox .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 10px}
+#lgsBox .fg label{display:grid;gap:3px;font-size:12px;color:#94a3b8;min-width:0}#lgsBox .fg .w2{grid-column:span 2}#lgsBox .fg .w3{grid-column:1/-1}
+#lgsBox .rb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#lgsBox .rn{font-size:12px;color:#94a3b8;margin:0;line-height:1.4}
+#lgsBox .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#lgsBox table{width:100%;border-collapse:collapse;font-size:12.5px}#lgsBox th{text-align:left;color:#94a3b8;font-weight:600;border-bottom:1px solid #334155;padding:4px 5px;white-space:nowrap}
+#lgsBox td{border-bottom:1px solid #1e293b;padding:4px 5px;vertical-align:top}#lgsBox tr.ed td{background:#1e3a5f}#lgsBox tbody tr{cursor:pointer}#lgsBox tbody tr:hover td{background:#16233b}
+#lgsBox tr.fora td{opacity:.55}#lgsBox tfoot td{font-weight:700;border-top:1px solid #475569}
+#lgsBox .num{text-align:right;white-space:nowrap}
+#lgsMapa{height:300px;border-radius:8px;border:1px solid #334155}
+.lgPd{border:1px solid #334155;border-left:5px solid #64748b;border-radius:8px;padding:7px 9px;display:grid;gap:4px;background:#0b1220}
+.lgPd.urg{border-left-color:#dc2626}.lgPd.ped{box-shadow:0 0 0 1px #f97316 inset}.lgPd.fim{opacity:.6}
+.lgPd .t{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.lgPd b{font-size:13.5px}.lgPd small{color:#94a3b8;font-size:12px}
+.lgEst{display:inline-block;padding:0 7px;border-radius:9px;font-size:11.5px;font-weight:700;background:#334155}
+.lgEst.Pedido{background:#c2410c}.lgEst.Aceite,.lgEst.Em{background:#1d4ed8}.lgEst.A{background:#7c3aed}.lgEst.Entregue{background:#15803d}.lgEst.Recusado,.lgEst.Cancelado{background:#475569}
+.lgPd .rb button{padding:4px 8px;font-size:12px}
+.lgFo{border:1px solid #334155;border-radius:8px;padding:7px 9px;display:grid;gap:2px;background:#0b1220;font-size:12.5px;cursor:pointer}.lgFo b{font-size:13.5px}.lgFo a{color:#60a5fa}.lgFo.off{opacity:.5}
+.lgFos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.lgDi{border-left:3px solid #334155;padding:2px 0 2px 8px;font-size:12.5px}.lgDi small{color:#94a3b8}
+.lgPlan td.ok{color:#6ee7b7}.lgPlan td.falta{color:#fbbf24}
+#lgsPdf{width:100%;height:65vh;border:1px solid #334155;border-radius:8px;background:#fff}
+body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not(script){display:none!important}
+body.soLog #lgsOv{background:#0f172a}body.soLog #lgsBox{width:100vw;height:100dvh;max-height:none;border-radius:0;border:0}
+@media(max-width:700px){#lgsBox .g2{grid-template-columns:1fr}#lgsBox .fg{grid-template-columns:1fr 1fr}#lgsBox .fg .w2{grid-column:1/-1}#lgsBox table{font-size:12px}#lgsBox .hd select{max-width:100%}}
 </style>
 </head>
 <body>
@@ -516,6 +557,7 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
     <button class="btnRel semAcesso" id="btnPer" title="Relatório de período (6, 12 ou 24 h), uma página: previsão, ocorrências significativas, por freguesia e por tipologia">Período</button>
     <button class="btnRel semAcesso" id="btnVp" title="Relatório semanal de atividade do SMPC para o Vice-Presidente e assessores, com fotos">Relatório VP</button>
     <button class="btnRel semAcesso" id="btnEq" title="Equipas do SMPC no terreno: ocorrências registadas no telemóvel, com localização, hora e km de fecho">Equipas</button>
+    <button class="btnRel semAcesso" id="btnLog" type="button" title="Apoio logístico às operações (INSTROP 001/2026): pedidos do COS e dos bombeiros, quadro de meios, alimentação, combustível, fornecedores e relatório">Logística</button>
     <div class="gest"><button class="btnRel" id="btnGest" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gestMenu">Gestão ▾</button>
     <div id="gestMenu" hidden>
       <button class="btnRel" id="btnAn" data-mod="briefing" title="Anexar o briefing do CCOSR/ANEPC (PDF ou texto) e mostrar o estado de prontidão determinado">Briefing ANEPC</button>
@@ -578,7 +620,7 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
       <div id="mapa"></div>
       <div id="mapaBtns"><button type="button" id="btnCam" title="Mostrar ou esconder a lista de camadas" aria-expanded="false">☰ Camadas</button><button type="button" id="btnFull" title="Mapa em ecrã inteiro (Esc para sair)">⛶ Ecrã inteiro</button></div>
       <div id="camPainel" hidden><div class="camT"><b>Camadas</b><button type="button" id="camFecha" title="Fechar">×</button></div>
-      <div class="camG"><h4>Ocorrências e equipas</h4><div class="ctl"><label data-mod="ifprotec"><input type="checkbox" id="chkOc"> Ocorrências (Ifprotec)</label><label data-mod="equipas"><input type="checkbox" id="chkEq" checked> Equipas SMPC no terreno</label><label id="chkSiL" class="semAcesso"><input type="checkbox" id="chkSi" checked> Situações em acompanhamento</label><label data-mod="prevencao"><input type="checkbox" id="chkPrevMapa"> Prevenção de inundações</label><label data-mod="avisos"><input type="checkbox" id="chkSis"> Sismos (IPMA, 30 dias)</label></div></div>
+      <div class="camG"><h4>Ocorrências e equipas</h4><div class="ctl"><label data-mod="ifprotec"><input type="checkbox" id="chkOc"> Ocorrências (Ifprotec)</label><label data-mod="equipas"><input type="checkbox" id="chkEq" checked> Equipas SMPC no terreno</label><label data-mod="logistica"><input type="checkbox" id="chkLg" checked> Operações com apoio logístico</label><label id="chkSiL" class="semAcesso"><input type="checkbox" id="chkSi" checked> Situações em acompanhamento</label><label data-mod="prevencao"><input type="checkbox" id="chkPrevMapa"> Prevenção de inundações</label><label data-mod="avisos"><input type="checkbox" id="chkSis"> Sismos (IPMA, 30 dias)</label></div></div>
       <div class="camG"><h4>Risco das freguesias</h4><div class="ctl"><label><input type="checkbox" id="chkFreg" checked> Risco por freguesia</label><label title="Locais onde o SMPC já espalhou sal; cor = pior nível de gelo nas próximas três noites"><input type="checkbox" id="chkGelo" checked> Pontos críticos de gelo</label><label>Cenário:
           <select id="selCen"><option value="cons">Consenso dos modelos</option><option value="p90">Cenário elevado (P90)</option></select></label><label title="Risco das freguesias: pior situação prevista dentro do horizonte escolhido">Risco das freguesias:
           <select id="selHor"><option value="24">Próximas 24 h</option><option value="48">Próximas 48 h</option><option value="72">Próximas 72 h</option><option value="b">Só o bloco selecionado</option></select></label></div></div>
@@ -799,6 +841,13 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
     <div class="rb"><button id="psCopia">Copiar texto</button><button id="psWa" class="sec">Abrir no WhatsApp</button></div>
     <div id="psMsg" role="status"></div>
   </div>
+</div></div>
+<div id="lgsOv" role="dialog" aria-modal="true" aria-labelledby="lgsTit"><div id="lgsBox">
+  <div class="rh"><h3 id="lgsTit">Logística das operações</h3><div class="hd"><select id="lgsOp" aria-label="Operação"></select><button type="button" id="lgsNovaOp">+ Nova operação</button><button type="button" class="sec" id="lgsAtual" title="Atualizar">&#8635;</button><button type="button" class="sec" id="lgsSess" style="display:none">&#128100; <span id="lgsSessNome"></span></button><button type="button" id="lgsFecha" title="Fechar (Esc)">×</button></div></div>
+  <div id="lgsInstrop"></div>
+  <div id="lgsTabs" role="tablist"></div>
+  <div id="lgsMsg" role="status"></div>
+  <div id="lgsCorpo"></div>
 </div></div>
 <div id="brOv" role="dialog" aria-modal="true" aria-labelledby="brTit"><div id="brBox">
   <div class="rh"><h3 id="brTit">Braga Resiliente · Avisos municipais</h3><button id="brFecha" title="Fechar (Esc)">×</button></div>
@@ -1144,6 +1193,7 @@ function aplicarPerfil(){
   try{$('btnBR').classList.toggle('semAcesso',!(AUTH.s&&AUTH.s.admin))}catch(e){}
   try{rpMarcaBotoes()}catch(e){}
   try{eqAplicar()}catch(e){}
+  try{lgMarca()}catch(e){}
   setTimeout(()=>{try{temaMarca()}catch(e){}},0);
   setTimeout(()=>{try{pmReservado()}catch(e){}},0);
   setTimeout(()=>{try{anCarrega()}catch(e){}},0);
@@ -4770,6 +4820,378 @@ function rpImprimir(){
 function rpNomePdf(){const p=localNaive(RP.agora||new Date()).replace(/[-:T]/g,'');return`CCOM_Braga_${RP.tipo==='met'?'Atualizacao_Meteorologica_72h':RP.tipo==='sem'?'Relatorio_Semanal':'Relatorio_Periodo_'+(RP.J&&RP.J.h||'')+'h'}_${p.slice(0,8)}_${p.slice(8,12)}.pdf`}
 $('btnPer').onclick=()=>rpAbrir('per');
 $('btnVp').onclick=vpAbrir;
+/* ============ Logística das operações (Logistica.gs) · INSTROP 001/2026 ============
+   O SMPC gere os pedidos do COS e da célula de logística dos bombeiros, o quadro de meios, a alimentação, o combustível,
+   outros meios e os fornecedores (Anexo A); o relatório segue a lista de controlo (Anexo C) e o Anexo F.
+   Perfil LOGISTICA (COS / logística dos bombeiros): só este ecrã; abre operações, mantém o quadro de meios e faz pedidos. */
+const LG={d:null,v:'',op:null,tab:'op',ed:{},vistos:null,est:{},t:0,para:'',mapa:null,mkLay:null,erro:'',pdf:null,url:'',filtro:'abertos'};
+const lgPode=()=>temAcesso('logistica');
+const lgSo=()=>podeEditar('logistica')&&!temAcesso('mapa');
+const LG_SO0=lgSo(); // conta só de logística (COS / bombeiros): entra diretamente neste ecrã
+const lgGere=()=>!!(LG.d&&LG.d.papel==='gerir'),lgPede=()=>!!(LG.d&&LG.d.papel==='pedir'),lgEscreve=()=>lgGere()||lgPede();
+const lgAg=()=>localNaive(new Date()).slice(0,16);
+const lgH=t=>t?String(t).slice(8,10)+'/'+String(t).slice(5,7)+' '+String(t).slice(11,16):'';
+const lgNum=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?0:n};
+const lgEur=v=>v===''||v==null||isNaN(lgNum(v))?'':lgNum(v).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const lgL=k=>(LG.d&&LG.d[k])||[];
+const lgDaOp=(k,op)=>lgL(k).filter(x=>x.op===(op||LG.op));
+const lgOp=id=>lgL('operacoes').find(o=>o.id===(id||LG.op))||null;
+const lgCfg=()=>(LG.d&&LG.d.cfg)||{};
+const LG_FIM=['Entregue','Recusado','Cancelado'];
+function lgPresentes(op,t){t=t||lgAg();return lgDaOp('meios',op).filter(m=>(!m.chegada||m.chegada<=t)&&(!m.desmob||m.desmob>t)).reduce((s,m)=>s+lgNum(m.elementos),0)}
+function lgMsg(t,er){const m=$('lgsMsg');m.textContent=t||'';m.className=er?'er':'ok';if(t&&!er)setTimeout(()=>{if(m.textContent===t)m.textContent=''},4000)}
+
+/* ---------- carregar e avisar ---------- */
+async function lgCarregar(forcar){if(!lgPode()||!AUTH.s)return;
+  try{const j=await authPost({acao:'log_lista',t:AUTH.s.t,v:forcar?'':LG.v});
+    if(!j||!j.ok){LG.erro=j&&j.erro==='sessao'?'Sessão terminada.':j&&j.erro==='sem_acesso'?'Esta conta não tem acesso à logística.':'O Logistica.gs ainda não está instalado no Apps Script.';if(j&&j.erro==='sessao')sessaoExpirada()}
+    else if(!j.igual){LG.d=j;LG.v=j.v;LG.erro='';lgNormaliza();lgAvisa()}}
+  catch(e){LG.erro='Sem ligação ao servidor.'}
+  lgBotao();lgMapaPrincipal();if($('lgsOv').classList.contains('on')&&!lgAEditar())lgDesenha()}
+function lgNormaliza(){const ops=lgL('operacoes');
+  if(!ops.some(o=>o.id===LG.op)){const a=ops.filter(o=>o.estado!=='Encerrada').sort((x,y)=>String(y.inicio).localeCompare(String(x.inicio)));LG.op=(a[0]||ops[0]||{}).id||null}}
+function lgPorTratar(){return lgL('pedidos').filter(p=>p.estado==='Pedido'&&(lgOp(p.op)||{}).estado!=='Encerrada')}
+function lgAvisa(){const P=lgL('pedidos');
+  if(LG.vistos===null){LG.vistos=new Set(P.map(p=>p.id));P.forEach(p=>LG.est[p.id]=p.estado);return}
+  const quem=LG.d.quem;
+  P.forEach(p=>{const op=lgOp(p.op)||{};
+    if(!LG.vistos.has(p.id)){LG.vistos.add(p.id);if(lgGere()&&p.criado_por!==quem)mostrarAlerta('Novo pedido de logística',`<b>${p.prioridade==='Urgente'?'URGENTE · ':''}Pedido de ${esc(String(p.tipo).toLowerCase())}</b>${p.quantidade?' ('+esc(p.quantidade)+')':''}<br>${esc(p.descricao||'')}<br>${esc(op.nome||'')} · ${esc(p.pedido_por||'')} (${esc(p.origem||'')})<br><a href="#" onclick="lgAbrir('ped','${esc(p.op)}');return false">Abrir a logística</a>`)}
+    else if(LG.est[p.id]&&LG.est[p.id]!==p.estado&&lgPede()&&p.criado_por===quem)mostrarAlerta('Pedido atualizado pelo SMPC',`<b>${esc(p.tipo)}${p.quantidade?' ('+esc(p.quantidade)+')':''}: ${esc(p.estado)}</b>${p.resposta?'<br>'+esc(p.resposta):''}<br>${esc(op.nome||'')}`);
+    LG.est[p.id]=p.estado})}
+function lgBotao(){const b=$('btnLog');if(!b)return;b.classList.toggle('semAcesso',!lgPode()||LG_SO0);
+  const n=lgGere()?lgPorTratar().length:lgPede()?lgL('pedidos').filter(p=>p.criado_por===LG.d.quem&&!LG_FIM.includes(p.estado)).length:0;
+  b.innerHTML=`Logística${n?` <span class="lgBdg">${n}</span>`:''}`}
+function lgMarca(){lgBotao();const k=AUTH.s&&AUTH.s.t;
+  document.body.classList.toggle('soLog',!!(AUTH.s&&lgSo()));
+  if(lgPode()&&k&&LG.para!==k){LG.para=k;LG.v='';lgCarregar(true);clearInterval(LG.t);LG.t=setInterval(()=>lgCarregar(false),60000)}
+  if(AUTH.s&&lgSo()&&!$('lgsOv').classList.contains('on'))lgAbrir()}
+let gLg=null;
+function lgMapaPrincipal(){if(typeof mapa==='undefined'||!mapa||LG_SO0)return;try{if(gLg)gLg.clearLayers();else{gLg=L.layerGroup();if(!$('chkLg')||$('chkLg').checked)gLg.addTo(mapa)}
+  lgL('operacoes').filter(o=>o.estado!=='Encerrada'&&o.lat&&o.lon).forEach(o=>{const n=lgPorTratar().filter(p=>p.op===o.id).length;
+    L.marker([+o.lat,+o.lon],{icon:L.divIcon({className:'',html:`<div style="background:#7c3aed;color:#fff;border:2px solid #fff;border-radius:6px;padding:1px 5px;font:700 11px system-ui;white-space:nowrap;box-shadow:0 1px 4px #000a">LOG${n?` · ${n}`:''}</div>`,iconSize:null})})
+      .bindPopup(`<b>${esc(o.nome)}</b><br>${esc(o.fase||'')} · ${lgPresentes(o.id)} operacionais${n?`<br><b style="color:#dc2626">${n} pedido(s) por tratar</b>`:''}<br><a href="#" onclick="lgAbrir('op','${esc(o.id)}');return false">Abrir a logística</a>`).addTo(gLg)})}catch(e){}}
+
+/* ---------- janela ---------- */
+const LG_TABS=[['op','Operação'],['meios','Quadro de meios'],['ped','Pedidos'],['ali','Alimentação'],['comb','Combustível'],['out','Outros meios'],['forn','Fornecedores'],['dia','Diário'],['rel','Relatório']];
+function lgAbrir(tab,op){if(!lgPode())return;$('lgsOv').classList.add('on');if(op)LG.op=op;if(tab)LG.tab=tab;if(!LG.d)lgCarregar(true);lgDesenha()}
+function lgAEditar(){const a=document.activeElement;return !!(a&&$('lgsCorpo').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)}
+function lgDesenha(){LG.rt=(LG.rt||0)+1;
+  $('lgsFecha').style.display=LG_SO0||lgSo()?'none':'';$('lgsSess').style.display=LG_SO0||lgSo()?'':'none';$('lgsSessNome').textContent=AUTH.s?AUTH.s.nome:'';
+  const ops=lgL('operacoes').slice().sort((a,b)=>(a.estado==='Encerrada')-(b.estado==='Encerrada')||String(b.inicio).localeCompare(String(a.inicio)));
+  $('lgsOp').innerHTML=ops.length?ops.map(o=>`<option value="${esc(o.id)}"${o.id===LG.op?' selected':''}>${esc(o.nome)}${o.ocorrencia?' · '+esc(o.ocorrencia):''}${o.estado==='Encerrada'?' (encerrada)':''}</option>`).join(''):'<option value="">Sem operações</option>';
+  $('lgsNovaOp').style.display=lgEscreve()?'':'none';
+  const tabs=lgPede()?LG_TABS.filter(t=>['op','meios','ped'].includes(t[0])):LG_TABS;if(!tabs.some(t=>t[0]===LG.tab))LG.tab='op';
+  const np=lgPorTratar().filter(p=>p.op===LG.op).length;
+  $('lgsTabs').innerHTML=tabs.map(([k,n])=>`<button type="button" data-t="${k}" class="${LG.tab===k?'on':''}">${n}${k==='ped'&&np&&lgGere()?`<span class="bdg">${np}</span>`:''}</button>`).join('');
+  $('lgsTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{LG.tab=b.dataset.t;LG.ed={};lgDesenha()});
+  const op=lgOp();$('lgsInstrop').innerHTML=op?lgInstrop(op):'';
+  if(LG.erro&&!LG.d){$('lgsCorpo').innerHTML=`<p class="rn" style="color:#fbbf24">${esc(LG.erro)}</p>`;return}
+  if(!LG.d){$('lgsCorpo').innerHTML='<p class="rn">A carregar…</p>';return}
+  if(LG.mapa){try{LG.mapa.remove()}catch(e){}LG.mapa=null}
+  if(!op&&LG.tab!=='forn'&&!(LG.tab==='op'&&LG.ed.op==='novo')){$('lgsCorpo').innerHTML=`<p class="rn">Ainda não há operações. ${lgEscreve()?'Carregue em <b>+ Nova operação</b> para abrir a primeira.':''}</p>`;return}
+  ({op:lgTabOp,meios:lgTabMeios,ped:lgTabPed,ali:lgTabAli,comb:lgTabComb,out:lgTabOut,forn:lgTabForn,dia:lgTabDia,rel:lgTabRel}[LG.tab]||lgTabOp)(op)}
+function lgInstrop(op){const n=lgPresentes(op.id),f=(lgCfg().fases||[]).indexOf(op.fase),e=(String(op.enquadramento||'').match(/^(iii|ii|i)\b/)||[])[1];
+  const smpc=f>=2||n>=36;let t;
+  if(smpc)t=`<b>Sustentação logística a cargo do SMPC.</b> ${f>=2?'Fase II do SGO ou superior.':'36 ou mais operacionais no TO.'} O SMPC pode acionar a Cruz Vermelha e o CNE para distribuir as refeições; o Município suporta o combustível das viaturas.`;
+  else if(e==='i')t='<b>Refeições, reforços e água: Companhia de Bombeiros Sapadores.</b> Combustível e máquinas: o COS pede ao SMPC.';
+  else if(e==='ii')t='<b>Refeições, reforços e água: Bombeiros Voluntários de Braga.</b> Combustível e máquinas: o COS pede ao SMPC.';
+  else if(e==='iii')t='<b>O COS informa o CSREPC Cávado</b>, que pede ao SMPC refeições, reforços, água, combustível e máquinas de rasto; o SMPC mobiliza em articulação com o COS.';
+  else t='Indique a fase e o enquadramento na ficha da operação para ver a quem cabe a sustentação logística.';
+  return `<span class="n">${n} operacionais no TO</span>${t}${!smpc&&e?' <span class="rn">A partir de 36 operacionais ou na Fase II do SGO, passa para o SMPC.</span>':''}`}
+
+/* ---------- formulários ---------- */
+function lgCampos(C,r,ro,px){px=px||'lgf_';return C.map(c=>{let v=r&&r[c.k]!=null?r[c.k]:(c.def!=null?(typeof c.def==='function'?c.def():c.def):'');const id=px+c.k,dis=ro?' disabled':'';let inp;
+  if(c.t==='sel')inp=`<select id="${id}"${dis}>${c.vazio!=null?`<option value="">${esc(c.vazio)}</option>`:''}${(c.op||[]).map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return`<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(lab)}</option>`}).join('')}</select>`;
+  else if(c.t==='ta')inp=`<textarea id="${id}" rows="${c.rows||2}"${dis}>${esc(v)}</textarea>`;
+  else inp=`<input id="${id}" type="${c.t==='dh'?'datetime-local':c.t==='n'?'number':'text'}"${c.t==='n'?` step="any"${c.neg?'':' min="0"'} inputmode="decimal"`:''} value="${esc(c.t==='dh'?String(v).slice(0,16):v)}"${c.ph?` placeholder="${esc(c.ph)}"`:''}${c.list?` list="${c.list}"`:''}${dis}>`;
+  return `<label class="w${c.w||1}">${esc(c.l)}${inp}</label>`}).join('')}
+function lgLer(C,px){px=px||'lgf_';const r={};C.forEach(c=>{const e=$(px+c.k);if(e)r[c.k]=e.value.trim()});return r}
+function lgListas(){const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'),ent=[...new Set(lgL('meios').map(m=>m.entidade).concat(lgL('combustivel').map(c=>c.corporacao)).filter(Boolean))].sort(),ar=lgDaOp('areas').map(a=>(a.nome||a.tipo));
+  return `<datalist id="lgdForn">${forn.map(f=>`<option value="${esc(f.nome)}">${esc(f.categoria)}${f.preco?' · '+esc(f.preco):''}</option>`).join('')}</datalist>`+
+    `<datalist id="lgdEnt">${['Companhia de Bombeiros Sapadores de Braga','Bombeiros Voluntários de Braga','SMPC Braga','GNR','PSP','Cruz Vermelha Portuguesa','CNE','Sapadores Florestais','AFOCELCA'].concat(ent).filter((x,i,a)=>a.indexOf(x)===i).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
+    `<datalist id="lgdArea">${ar.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
+async function lgGravar(tabela,r,msg){r.op=r.op||LG.op;
+  try{const j=await authPost({acao:'log_gravar',t:AUTH.s.t,tabela,r});
+    if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível gravar.',1);return null}
+    lgMsg(msg||'Guardado.');LG.v='';await lgCarregar(true);return j.id}
+  catch(e){lgMsg('Sem ligação ao servidor. Tente de novo.',1);return null}}
+async function lgApagar(tabela,id,txt){if(!await pergunta(txt||'Apagar este registo?',{sim:'Apagar',perigo:true}))return false;
+  try{const j=await authPost({acao:'log_apagar',t:AUTH.s.t,tabela,id});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível apagar.',1);return false}
+    lgMsg('Apagado.');LG.ed={};LG.v='';await lgCarregar(true);return true}catch(e){lgMsg('Sem ligação ao servidor.',1);return false}}
+/* tabela genérica: colunas [titulo, função(registo)->html, classe] */
+function lgTabela(L,cols,sel,foot){return `<table><thead><tr>${cols.map(c=>`<th class="${c[2]||''}">${c[0]}</th>`).join('')}</tr></thead><tbody>${L.map(x=>`<tr data-id="${esc(x.id)}" class="${x.id===sel?'ed':''}${x._fora?' fora':''}">${cols.map(c=>`<td class="${c[2]||''}">${c[1](x)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${cols.length}" class="rn">Sem registos.</td></tr>`}</tbody>${foot?`<tfoot><tr>${foot.map(f=>`<td class="${f[1]||''}">${f[0]}</td>`).join('')}</tr></tfoot>`:''}</table>`}
+/* bloco formulário + lista, para as tabelas simples */
+function lgBloco(o){const ed=LG.ed[o.tab],r=ed&&ed!=='novo'?o.L.find(x=>x.id===ed):null,pode=o.pode!==false&&lgEscreve();
+  return `<fieldset><legend>${r?'Alterar':'Registar'} ${esc(o.nome)}</legend>${pode?`<div class="fg">${lgCampos(o.C,r)}</div>
+    <div class="rb"><button type="button" id="lgGrava">${r?'Guardar alterações':'Registar'}</button>${r?`<button type="button" class="sec" id="lgNovo">Novo registo</button><button type="button" class="perigo" id="lgApaga">Apagar</button>`:''}${o.extra||''}</div>`:'<p class="rn">Só consulta.</p>'}</fieldset>
+    <fieldset><legend>${esc(o.lista)}</legend>${o.topo||''}${lgTabela(o.L,o.cols,ed,o.foot)}</fieldset>`}
+function lgLigaBloco(o){const c=$('lgsCorpo');
+  c.querySelectorAll('tbody tr[data-id]').forEach(tr=>tr.onclick=ev=>{if(ev.target.closest('button,a'))return;LG.ed[o.tab]=tr.dataset.id;lgDesenha()});
+  if($('lgGrava'))$('lgGrava').onclick=async()=>{const ed=LG.ed[o.tab];const r=Object.assign(lgLer(o.C),{id:ed&&ed!=='novo'?ed:''});if(o.antes&&o.antes(r)===false)return;
+    const id=await lgGravar(o.tabela,r);if(id){LG.ed[o.tab]=null;lgDesenha()}};
+  if($('lgNovo'))$('lgNovo').onclick=()=>{LG.ed[o.tab]=null;lgDesenha()};
+  if($('lgApaga'))$('lgApaga').onclick=()=>lgApagar(o.tabela,LG.ed[o.tab]);
+  if(o.liga)o.liga()}
+
+/* ---------- Operação ---------- */
+function lgCamposOp(nova){const c=lgCfg(),fr=(S.freg||[]).map(f=>f.nome).sort((a,b)=>a.localeCompare(b,'pt'));
+  const C=[{k:'nome',l:'Nome da operação',w:2,ph:'Ex.: Incêndio rural · Pedralva'},{k:'ocorrencia',l:'N.º de ocorrência (CSREPC)'},{k:'tipologia',l:'Tipologia'},
+    {k:'local',l:'Local / lugar',w:2},{k:'freguesia',l:'Freguesia',t:'sel',op:fr,vazio:'—'},{k:'lat',l:'Latitude',t:'n',neg:1},{k:'lon',l:'Longitude',t:'n',neg:1},
+    {k:'fase',l:'Fase',t:'sel',op:c.fases||[]},{k:'enquadramento',l:'Enquadramento (INSTROP)',t:'sel',op:c.enq||[],w:2},{k:'cos',l:'COS'},{k:'cos_contacto',l:'Contacto do COS'}];
+  if(lgPede())return C;
+  return C.concat([{k:'resp_smpc',l:'Responsável SMPC (logística)',def:()=>AUTH.s?AUTH.s.nome:''},{k:'estado',l:'Estado',t:'sel',op:c.estOp||['Ativa','Encerrada']},
+    {k:'inicio',l:'Início',t:'dh',def:lgAg},{k:'fim',l:'Fim',t:'dh'},{k:'obs',l:'Observações',t:'ta',w:3}])}
+function lgTabOp(op){const nova=LG.ed.op==='novo',r=nova?null:op,C=lgCamposOp(nova),ro=!nova&&!lgGere();
+  const ifp=(S.ifp||[]).concat(S.ifpHist||[]).filter(o=>o.data&&o.data>=localNaive(new Date(Date.now()-48*3600e3)));
+  const ar=nova?[]:lgDaOp('areas'),ed=LG.ed.area,ra=ed&&ed!=='novo'?ar.find(a=>a.id===ed):null;
+  const CA=[{k:'tipo',l:'Tipo de área',t:'sel',op:lgCfg().areas||[]},{k:'nome',l:'Nome / referência'},{k:'lat',l:'Latitude',t:'n',neg:1},{k:'lon',l:'Longitude',t:'n',neg:1},{k:'obs',l:'Observações',w:2}];
+  $('lgsCorpo').innerHTML=lgListas()+`<div class="g2"><fieldset><legend>${nova?'Nova operação':'Ficha da operação'}</legend>
+    ${nova&&ifp.length?`<label class="rn" style="display:grid;gap:3px">Preencher a partir de uma ocorrência do Ifprotec<select id="lgIfp"><option value="">—</option>${ifp.map((o,i)=>`<option value="${i}">${esc(lgH(o.data))} · ${esc(o.natureza||'')} · ${esc(o.freguesia||'')}${o.id?' · '+esc(o.id):''}</option>`).join('')}</select></label>`:''}
+    <div class="fg">${lgCampos(C,r,ro)}</div>
+    ${ro?(nova?'':'<p class="rn">A ficha da operação é mantida pelo SMPC.</p>'):`<div class="rb"><button type="button" id="lgOpGrava">${nova?'Abrir operação':'Guardar ficha'}</button>${nova?'<button type="button" class="sec" id="lgOpCanc">Cancelar</button>':''}${!nova&&LG.d.apagaOp?'<button type="button" class="perigo" id="lgOpApaga">Apagar operação</button>':''}</div>`}
+</fieldset>
+    <fieldset><legend>Mapa</legend>${lgEscreve()&&!nova?`<div class="rb rn">Tocar no mapa marca:<label style="display:flex;gap:4px;align-items:center"><input type="radio" name="lgAlvo" value="op" style="width:auto"${ro?' disabled':''}> o local da operação</label><label style="display:flex;gap:4px;align-items:center"><input type="radio" name="lgAlvo" value="area" style="width:auto"> uma área logística</label></div>`:'<p class="rn">Toque no mapa para marcar o local da operação.</p>'}<div id="lgsMapa"></div>
+    ${nova?'':`<div class="rn"><b>Áreas logísticas</b> (PCO, ZCR, áreas de reabastecimento, PMA, ZCAP…)</div>${lgTabela(ar,[['Tipo',a=>esc(a.tipo)],['Nome',a=>esc(a.nome||'')],['Obs.',a=>esc(a.obs||'')]],ed)}
+    ${lgEscreve()?`<div class="fg">${lgCampos(CA,ra,false,'lga_')}</div><div class="rb"><button type="button" id="lgArGrava">${ra?'Guardar área':'Acrescentar área'}</button>${ra?'<button type="button" class="sec" id="lgArNovo">Nova área</button><button type="button" class="perigo" id="lgArApaga">Apagar área</button>':''}</div>`:''}`}
+    </fieldset></div>`;
+  let alvo=nova||(!ro&&!(op&&op.lat))?'op':'area';if(ra||LG.ed.area)alvo='area';if(LG.alvo&&!nova&&!(ro&&LG.alvo==='op'))alvo=LG.alvo;
+  if($('lgIfp'))$('lgIfp').onchange=()=>{const o=ifp[+$('lgIfp').value];if(!o)return;const s=(k,v)=>{if($('lgf_'+k)&&v!=null)$('lgf_'+k).value=v};
+    s('ocorrencia',o.id);s('tipologia',o.natureza);s('nome',(o.natureza||'Operação')+(o.freguesia?' · '+psNomeF(o.freguesia):''));if(o.lat!=null){s('lat',o.lat);s('lon',o.lon)}
+    const g=typeof psFreguesia==='function'?psFreguesia(o):null;if(g)s('freguesia',g);
+    if(/incendio rural|florestal|mato|agricola/i.test(norm(o.natureza||'')))s('fase',(lgCfg().fases||[])[0]);lgPontos()};
+  if($('lgOpGrava'))$('lgOpGrava').onclick=async()=>{const v=lgLer(C);v.id=nova?'':op.id;
+    if(!nova&&v.estado==='Encerrada'&&op.estado!=='Encerrada'&&!v.fim)v.fim=lgAg();
+    const id=await lgGravar('Operacoes',v,nova?'Operação aberta.':'Ficha guardada.');if(id){LG.op=id;LG.ed={};lgDesenha()}};
+  if($('lgOpCanc'))$('lgOpCanc').onclick=()=>{LG.ed={};lgDesenha()};
+  if($('lgOpApaga'))$('lgOpApaga').onclick=()=>lgApagar('Operacoes',op.id,'Apagar a operação e todos os registos dela (pedidos, meios, refeições, combustível, diário)? Não se pode desfazer. Se a operação terminou, prefira mudar o estado para "Encerrada".');
+  $('lgsCorpo').querySelectorAll('tbody tr[data-id]').forEach(tr=>tr.onclick=()=>{LG.ed.area=tr.dataset.id;lgDesenha()});
+  document.querySelectorAll('input[name="lgAlvo"]').forEach(i=>{i.checked=i.value===alvo;i.onchange=()=>{alvo=LG.alvo=i.value}});
+  if($('lgArGrava'))$('lgArGrava').onclick=async()=>{const v=lgLer(CA,'lga_');v.id=ra?ra.id:'';const id=await lgGravar('Areas',v,'Área guardada.');if(id){LG.ed.area=null;lgDesenha()}};
+  if($('lgArNovo'))$('lgArNovo').onclick=()=>{LG.ed.area=null;lgDesenha()};
+  if($('lgArApaga'))$('lgArApaga').onclick=()=>lgApagar('Areas',ra.id);
+  function campo(k){return $((alvo==='area'&&$('lga_'+k)?'lga_':'lgf_')+k)}
+  function lgPontos(){if(!LG.mapa)return;if(LG.mkLay)LG.mkLay.clearLayers();else LG.mkLay=L.layerGroup().addTo(LG.mapa);const b=[];
+    const o=$('lgf_lat'),a=$('lgf_lon');
+    if(o&&a&&o.value&&a.value){const ll=[+o.value,+a.value];b.push(ll);L.circleMarker(ll,{radius:9,color:'#fff',weight:2,fillColor:'#dc2626',fillOpacity:1}).bindTooltip('Operação').addTo(LG.mkLay)}
+    if($('lga_lat')&&$('lga_lat').value&&$('lga_lon').value&&!ra)L.circleMarker([+$('lga_lat').value,+$('lga_lon').value],{radius:7,color:'#fff',weight:2,fillColor:'#a855f7',fillOpacity:1}).bindTooltip('Nova área').addTo(LG.mkLay);
+    ar.filter(x=>x.lat&&x.lon).forEach(x=>{const ll=[+x.lat,+x.lon];b.push(ll);L.marker(ll,{icon:L.divIcon({className:'',html:`<div style="background:#7c3aed;color:#fff;border:2px solid #fff;border-radius:5px;padding:0 4px;font:700 11px system-ui;white-space:nowrap">${esc(String(x.tipo).split(' ')[0])}</div>`,iconSize:null})}).bindTooltip(esc(x.tipo+(x.nome?' · '+x.nome:''))).addTo(LG.mkLay)});
+    if(b.length===1)LG.mapa.setView(b[0],14);else if(b.length>1)LG.mapa.fitBounds(b,{padding:[30,30],maxZoom:15})}
+  const tok=LG.rt=(LG.rt||0)+1;
+  setTimeout(()=>{if(tok!==LG.rt||!$('lgsMapa'))return;if(LG.mapa){try{LG.mapa.remove()}catch(e){}}try{LG.mapa=L.map('lgsMapa',{attributionControl:false}).setView([41.55,-8.42],11);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(LG.mapa);LG.mkLay=null;
+    LG.mapa.on('click',ev=>{if(!lgEscreve())return;const la=campo('lat'),lo=campo('lon');if(!la||la.disabled)return;la.value=ev.latlng.lat.toFixed(5);lo.value=ev.latlng.lng.toFixed(5);
+      if(alvo==='op'){try{const f=typeof psFreguesia==='function'?psFreguesia({lat:ev.latlng.lat,lon:ev.latlng.lng}):null;if(f&&$('lgf_freguesia'))$('lgf_freguesia').value=f}catch(e){}}lgPontos()});lgPontos()}catch(e){}},50)}
+
+/* ---------- Quadro de meios ---------- */
+function lgTabMeios(op){const ag=lgAg(),L=lgDaOp('meios').map(m=>Object.assign(m,{_fora:!!(m.desmob&&m.desmob<=ag)})).sort((a,b)=>a._fora-b._fora||String(a.chegada).localeCompare(String(b.chegada)));
+  const C=[{k:'entidade',l:'Meio / entidade',list:'lgdEnt'},{k:'meio',l:'Veículo / equipa',ph:'Ex.: VFCI 04'},{k:'matricula',l:'Matrícula'},{k:'elementos',l:'N.º de elementos',t:'n'},
+    {k:'chegada',l:'Chegada',t:'dh',def:lgAg},{k:'destino',l:'Destino / setor'},{k:'desmob',l:'Desmobilização',t:'dh'},{k:'obs',l:'Observações',w:2}];
+  const pres=lgPresentes(op.id),tot=L.reduce((s,m)=>s+lgNum(m.elementos),0);
+  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'meios',nome:'meio',lista:'Quadro de meios (como no QGO)',L,C,
+    cols:[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Destino',m=>esc(m.destino||'')],['Desmob.',m=>m.desmob?esc(lgH(m.desmob)):(lgEscreve()?`<button type="button" class="lk" data-dm="${esc(m.id)}">desmobilizar</button>`:'')]],
+    foot:[['No TO agora'],[''],[String(pres),'num'],['de '+tot+' registados'],[''],['']],
+    topo:`<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`});
+  lgLigaBloco({tab:'meios',tabela:'Meios',C,liga:()=>$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=async()=>{const m=L.find(x=>x.id===b.dataset.dm);if(m)await lgGravar('Meios',Object.assign({},m,{desmob:lgAg()}),'Meio desmobilizado.')})})}
+
+/* ---------- Pedidos ---------- */
+function lgCamposPed(r){const c=lgCfg(),ped=lgPede();
+  const C=[{k:'tipo',l:'O que é preciso',t:'sel',op:c.tipos||[]},{k:'quantidade',l:'Quantidade',ph:'Ex.: 40 refeições, 200 L'},{k:'descricao',l:'Descrição',t:'ta',w:2},
+    {k:'local_entrega',l:'Entregar em',list:'lgdArea',ph:'Ex.: ZCR, PCO, setor Norte'},{k:'para_hora',l:'Até à hora',t:'dh'},{k:'prioridade',l:'Prioridade',t:'sel',op:c.prior||['Normal','Urgente']},
+    {k:'origem',l:'Pedido por (função)',t:'sel',op:c.origens||[],def:ped?'COS':'COS'},{k:'pedido_por',l:'Nome de quem pede',def:()=>ped&&AUTH.s?AUTH.s.nome:''},{k:'contacto',l:'Contacto'},{k:'hora',l:'Hora do pedido',t:'dh',def:lgAg}];
+  if(ped)return C;
+  return C.concat([{k:'estado',l:'Estado',t:'sel',op:c.estPed||[]},{k:'responsavel',l:'Responsável SMPC',def:()=>AUTH.s?AUTH.s.nome:''},{k:'fornecedor',l:'Fornecedor',list:'lgdForn'},{k:'valor',l:'Valor (€)',t:'n'},{k:'resposta',l:'Resposta / nota para quem pediu',t:'ta',w:2}])}
+function lgTabPed(op){const ed=LG.ed.ped,P=lgDaOp('pedidos'),r=ed&&ed!=='novo'?P.find(x=>x.id===ed):null,quem=LG.d.quem;
+  const pode=lgGere()||(lgPede()&&(!r||(r.criado_por===quem&&r.estado==='Pedido')));
+  const L=P.filter(p=>LG.filtro==='todos'||!LG_FIM.includes(p.estado)).sort((a,b)=>LG_FIM.includes(a.estado)-LG_FIM.includes(b.estado)||(b.prioridade==='Urgente')-(a.prioridade==='Urgente')||String(a.hora).localeCompare(String(b.hora)));
+  const C=lgCamposPed(r),est=lgCfg().estPed||[];
+  $('lgsCorpo').innerHTML=lgListas()+`<fieldset><legend>${r?'Pedido':'Novo pedido ao SMPC'}</legend>${pode?`<div class="fg">${lgCampos(C,r)}</div>
+    <div class="rb"><button type="button" id="lgPdGrava">${r?'Guardar':'Enviar pedido ao SMPC'}</button>${r?'<button type="button" class="sec" id="lgPdNovo">Novo pedido</button>':''}${r&&lgPede()&&r.estado==='Pedido'?'<button type="button" class="perigo" id="lgPdCanc">Cancelar o pedido</button>':''}${r&&lgGere()?'<button type="button" class="perigo" id="lgPdApaga">Apagar</button>':''}</div>`:
+    r?`<p class="rn">${esc(r.tipo)} · ${esc(r.estado)}${r.resposta?' · '+esc(r.resposta):''}</p><div class="rb"><button type="button" class="sec" id="lgPdNovo">Novo pedido</button></div>`:'<p class="rn">Só consulta.</p>'}</fieldset>
+    <fieldset><legend>Pedidos da operação</legend><div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="abertos" style="width:auto"${LG.filtro!=='todos'?' checked':''}> Por concluir</label><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgPf" value="todos" style="width:auto"${LG.filtro==='todos'?' checked':''}> Todos (${P.length})</label></div>
+    ${L.map(p=>`<div class="lgPd${p.prioridade==='Urgente'?' urg':''}${p.estado==='Pedido'?' ped':''}${LG_FIM.includes(p.estado)?' fim':''}" data-id="${esc(p.id)}">
+      <div class="t"><b>${esc(p.tipo)}${p.quantidade?' · '+esc(p.quantidade):''}${p.prioridade==='Urgente'?' <span style="color:#f87171">URGENTE</span>':''}</b><span class="lgEst ${esc(String(p.estado).split(' ')[0])}">${esc(p.estado)}</span></div>
+      ${p.descricao?`<div>${esc(p.descricao)}</div>`:''}
+      <small>${esc(lgH(p.hora))} · ${esc(p.pedido_por||'')} (${esc(p.origem||'')})${p.contacto?' · <a href="tel:'+esc(p.contacto.replace(/\s/g,''))+'">'+esc(p.contacto)+'</a>':''}${p.local_entrega?' · entregar em '+esc(p.local_entrega):''}${p.para_hora?' · até '+esc(lgH(p.para_hora)):''}</small>
+      ${p.responsavel||p.fornecedor||p.valor||p.resposta?`<small>${p.responsavel?'SMPC: '+esc(p.responsavel):''}${p.fornecedor?' · '+esc(p.fornecedor):''}${p.valor?' · '+lgEur(p.valor):''}${p.resposta?' · '+esc(p.resposta):''}</small>`:''}
+      ${lgGere()&&!LG_FIM.includes(p.estado)?`<div class="rb">${est.slice(est.indexOf(p.estado)+1).filter(e=>e!=='Cancelado').map(e=>`<button type="button" class="${e==='Recusado'?'sec':''}" data-p="${esc(p.id)}" data-e="${esc(e)}">${esc(e)}</button>`).join('')}${lgAtalho(p)}</div>`:''}
+      ${lgGere()&&p.estado==='Entregue'?`<div class="rb">${lgAtalho(p)}</div>`:''}</div>`).join('')||'<p class="rn">Sem pedidos.</p>'}</fieldset>`;
+  $('lgsCorpo').querySelectorAll('input[name="lgPf"]').forEach(i=>i.onchange=()=>{LG.filtro=i.value;lgDesenha()});
+  $('lgsCorpo').querySelectorAll('.lgPd').forEach(d=>d.onclick=ev=>{if(ev.target.closest('button,a'))return;LG.ed.ped=d.dataset.id;lgDesenha();$('lgsCorpo').scrollTop=0});
+  $('lgsCorpo').querySelectorAll('[data-e]').forEach(b=>b.onclick=async()=>{const p=P.find(x=>x.id===b.dataset.p);if(!p)return;
+    let resp=p.resposta||'';if(b.dataset.e==='Recusado'){const q=await pergunta('Recusar este pedido? Indique o motivo, que fica visível para quem pediu.',{sim:'Recusar',motivo:1,perigo:true});if(!q)return;if(q.motivo)resp=q.motivo}
+    const v=Object.assign({},p,{estado:b.dataset.e,resposta:resp,responsavel:p.responsavel||(AUTH.s?AUTH.s.nome:'')});await lgGravar('Pedidos',v,'Pedido: '+b.dataset.e+'.')});
+  $('lgsCorpo').querySelectorAll('[data-reg]').forEach(b=>b.onclick=()=>{const p=P.find(x=>x.id===b.dataset.p);LG.pre={pedido:p.id,tab:b.dataset.reg,p};LG.tab=b.dataset.reg;LG.ed={};lgDesenha()});
+  if($('lgPdGrava'))$('lgPdGrava').onclick=async()=>{const v=Object.assign(lgLer(C),{id:r?r.id:''});if(r&&lgPede()){v.estado='Pedido'}
+    const id=await lgGravar('Pedidos',v,r?'Pedido guardado.':'Pedido enviado ao SMPC.');if(id){LG.ed.ped=null;lgDesenha()}};
+  if($('lgPdNovo'))$('lgPdNovo').onclick=()=>{LG.ed.ped=null;lgDesenha()};
+  if($('lgPdCanc'))$('lgPdCanc').onclick=async()=>{if(await pergunta('Cancelar este pedido?',{sim:'Cancelar o pedido',perigo:true})){const id=await lgGravar('Pedidos',Object.assign({},r,{estado:'Cancelado'}),'Pedido cancelado.');if(id){LG.ed.ped=null;lgDesenha()}}};
+  if($('lgPdApaga'))$('lgPdApaga').onclick=()=>lgApagar('Pedidos',r.id)}
+function lgAtalho(p){const t={'Alimentação':'ali','Água':'out','Combustível':'comb'}[p.tipo]||'out',n={ali:'Registar refeições',comb:'Registar abastecimento',out:'Registar em Outros meios'}[t];
+  return `<button type="button" class="sec" data-reg="${t}" data-p="${esc(p.id)}">${n}</button>`}
+function lgPedOpcoes(tipos){return [['','—']].concat(lgDaOp('pedidos').filter(p=>!tipos||tipos.includes(p.tipo)).map(p=>[p.id,`${lgH(p.hora)} · ${p.tipo}${p.quantidade?' · '+p.quantidade:''}`]))}
+function lgPre(tab){const x=LG.pre&&LG.pre.tab===tab?LG.pre:null;LG.pre=null;return x}
+
+/* ---------- Alimentação ---------- */
+function lgPreco(f,tipo){if(!f||!f.preco)return 0;const s=String(f.preco),m=/refor[cç]o/i.test(tipo)?s.match(/refor[cç]os?\s*([\d.,]+)/i):null;
+  if(m)return lgNum(m[1]);const a=s.match(/[\d]+(?:[.,]\d+)?/g)||[];return /refor[cç]o/i.test(tipo)&&a.length>1?lgNum(a[a.length-1]):lgNum(a[0])}
+function lgTipoHora(h){const H=lgCfg().horasRef||{},m=+String(h).slice(11,13)*60+ +String(h).slice(14,16);let best=null,bd=1e9;
+  Object.entries(H).forEach(([t,hh])=>{const x=+hh.slice(0,2)*60+ +hh.slice(3,5);let d=Math.abs(m-x);d=Math.min(d,1440-d);if(d<bd){bd=d;best=t}});return best||'Almoço'}
+function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),pre=lgPre('ali');
+  const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'&&/restaur|refor/i.test(f.categoria)),c=lgCfg(),agora=lgAg(),pres=lgPresentes(op.id);
+  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'tipo',l:'Tipo de refeição',t:'sel',op:c.refeicoes||[],def:()=>lgTipoHora(lgAg())},{k:'n',l:'N.º de refeições',t:'n',def:pres||''},
+    {k:'fornecedor',l:'Fornecedor',t:'sel',op:forn.map(f=>[f.nome,f.nome+(f.preco?' · '+f.preco:'')]).concat([['Outro','Outro (indicar nas observações)']]),vazio:'—'},{k:'local',l:'Onde',t:'sel',op:c.localRef||['No TO','No restaurante']},
+    {k:'valor',l:'Valor (€)',t:'n'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Alimentação','Água'])},{k:'obs',l:'Observações',w:2}];
+  // plano: períodos elegíveis desde o início da operação (máx. 3 dias) até às próximas 12 h
+  const H=c.horasRef||{},ini=String(op.inicio||agora).slice(0,10),fim=(op.estado==='Encerrada'&&op.fim)?op.fim:localNaive(new Date(Date.now()+12*3600e3)).slice(0,16),linhas=[];
+  for(let d=new Date(ini+'T12:00:00'),k=0;k<4;k++,d.setDate(d.getDate()+1)){const dia=localNaive(d).slice(0,10);
+    Object.entries(H).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([t,hh])=>{const ts=dia+'T'+hh;if(ts<String(op.inicio||'').slice(0,16)||ts>fim)return;
+      const reg=L.filter(x=>x.tipo===t&&String(x.hora).slice(0,10)===(t.startsWith('Reforço')&&hh<'08:00'?dia:dia)).reduce((s,x)=>s+lgNum(x.n),0);
+      linhas.push({ts,t,reg,pres:lgPresentes(op.id,ts)})})}
+  const tot=L.reduce((s,x)=>s+lgNum(x.n),0),tv=L.reduce((s,x)=>s+lgNum(x.valor),0);
+  const r0=pre?{pedido:pre.pedido,n:(String(pre.p.quantidade||'').match(/\d+/)||[''])[0]||pres,tipo:lgTipoHora(lgAg())}:null;
+  $('lgsCorpo').innerHTML=lgBloco({tab:'ali',nome:'refeições',lista:'Alimentação fornecida (Anexo C)',L,C,
+    cols:[['Hora',x=>esc(lgH(x.hora))],['Tipo',x=>esc(x.tipo)],['N.º',x=>esc(x.n||''),'num'],['Fornecedor',x=>esc(x.fornecedor||'')],['TO / Rest.',x=>esc(x.local||'')],['Valor',x=>lgEur(x.valor),'num']],
+    foot:[['Total'],[''],[String(tot),'num'],[''],[''],[lgEur(tv),'num']],
+    topo:`<details${linhas.length?' open':''}><summary class="rn" style="cursor:pointer">Períodos elegíveis (INSTROP): refeições registadas e operacionais no TO à hora padrão</summary>
+      <table class="lgPlan"><thead><tr><th>Período</th><th>Hora padrão</th><th class="num">No TO</th><th class="num">Registadas</th></tr></thead><tbody>${linhas.map(x=>`<tr><td>${esc(x.t)}</td><td>${esc(lgH(x.ts))}</td><td class="num">${x.pres}</td><td class="num ${x.reg>=x.pres&&x.pres?'ok':x.pres&&x.ts<=agora?'falta':''}">${x.reg}</td></tr>`).join('')||'<tr><td colspan="4" class="rn">Sem períodos na duração da operação.</td></tr>'}</tbody></table></details>`});
+  if(r0&&!LG.ed.ali)Object.entries(r0).forEach(([k,v])=>{const e=$('lgf_'+k);if(e&&v!=null&&v!=='')e.value=v});
+  const calc=()=>{const f=lgL('fornecedores').find(x=>x.nome===$('lgf_fornecedor').value),p=lgPreco(f,$('lgf_tipo').value),n=lgNum($('lgf_n').value);if(p&&n)$('lgf_valor').value=(p*n).toFixed(2)};
+  lgLigaBloco({tab:'ali',tabela:'Refeicoes',C,liga:()=>{['lgf_fornecedor','lgf_n','lgf_tipo'].forEach(i=>{const e=$(i);if(e)e.addEventListener('change',calc)});if($('lgf_hora'))$('lgf_hora').addEventListener('change',()=>{$('lgf_tipo').value=lgTipoHora($('lgf_hora').value);calc()})}})}
+
+/* ---------- Combustível ---------- */
+function lgTabComb(op){const L=lgDaOp('combustivel').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),c=lgCfg(),pre=lgPre('comb');
+  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'corporacao',l:'Corporação / entidade',list:'lgdEnt'},{k:'veiculo',l:'Veículo',ph:'Ex.: VFCI 04'},{k:'matricula',l:'Matrícula'},
+    {k:'combustivel',l:'Combustível',t:'sel',op:c.combust||['Gasóleo','Gasolina']},{k:'litros',l:'Litros',t:'n'},{k:'adblue',l:'AdBlue (L)',t:'n'},{k:'motorista',l:'Motorista / chefe de equipa'},
+    {k:'local',l:'Onde',t:'sel',op:c.localAbast||['No TO','Bomba']},{k:'entregue_por',l:'Entregue por (SMPC)',def:()=>AUTH.s?AUTH.s.nome:''},{k:'valor',l:'Valor (€)',t:'n'},
+    {k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Combustível'])},{k:'obs',l:'Observações',w:2}];
+  const tl=t=>L.filter(x=>x.combustivel===t).reduce((s,x)=>s+lgNum(x.litros),0),ad=L.reduce((s,x)=>s+lgNum(x.adblue),0),tv=L.reduce((s,x)=>s+lgNum(x.valor),0);
+  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'comb',nome:'abastecimento',lista:'Combustível (Anexos C e F)',L,C,
+    cols:[['Hora',x=>esc(lgH(x.hora))],['Corporação',x=>esc(x.corporacao||'')],['Veículo',x=>esc(x.veiculo||'')+(x.matricula?` <small>${esc(x.matricula)}</small>`:'')],['Litros',x=>esc(x.litros||'')+' <small>'+esc(x.combustivel||'')+'</small>','num'],['AdBlue',x=>esc(x.adblue||''),'num'],['Motorista',x=>esc(x.motorista||'')],['Onde',x=>esc(x.local||'')],['Valor',x=>lgEur(x.valor),'num']],
+    foot:[['Total'],[''],[''],[`${tl('Gasóleo')} L gasóleo${tl('Gasolina')?' · '+tl('Gasolina')+' L gasolina':''}`,'num'],[ad?ad+' L':'','num'],[''],[''],[lgEur(tv),'num']],
+    topo:'<p class="rn">Abastecimento em bomba: preencher a ficha de pedido de estorno do corpo de bombeiros, assinada pelo motorista ou chefe de equipa (Anexos D e E).</p>'});
+  if(pre&&!LG.ed.comb){$('lgf_pedido').value=pre.pedido;const l=(String(pre.p.quantidade||'').match(/\d+/)||[''])[0];if(l)$('lgf_litros').value=l}
+  lgLigaBloco({tab:'comb',tabela:'Combustivel',C})}
+
+/* ---------- Outros meios ---------- */
+function lgTabOut(op){const L=lgDaOp('outros').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),pre=lgPre('out');
+  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'entidade',l:'Entidade',list:'lgdEnt'},{k:'material',l:'Material / meio',w:2,ph:'Ex.: máquina de rasto com manobrador, gerador, água'},
+    {k:'fornecedor',l:'Fornecedor',list:'lgdForn'},{k:'valor',l:'Valor (€)',t:'n'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes()},{k:'obs',l:'Observações',w:2}];
+  const tv=L.reduce((s,x)=>s+lgNum(x.valor),0);
+  $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'out',nome:'outros meios',lista:'Outros meios (Anexo C)',L,C,
+    cols:[['Hora',x=>esc(lgH(x.hora))],['Entidade',x=>esc(x.entidade||'')],['Material',x=>esc(x.material||'')],['Fornecedor',x=>esc(x.fornecedor||'')],['Valor',x=>lgEur(x.valor),'num']],foot:[['Total'],[''],[''],[''],[lgEur(tv),'num']]});
+  if(pre&&!LG.ed.out){$('lgf_pedido').value=pre.pedido;$('lgf_material').value=[pre.p.tipo,pre.p.quantidade,pre.p.descricao].filter(Boolean).join(' · ')}
+  lgLigaBloco({tab:'out',tabela:'OutrosMeios',C})}
+
+/* ---------- Fornecedores (Anexo A) ---------- */
+function lgTabForn(){const F=lgL('fornecedores'),c=lgCfg(),ed=LG.ed.forn,r=ed&&ed!=='novo'?F.find(x=>x.id===ed):null,gere=lgGere();
+  const C=[{k:'categoria',l:'Categoria',t:'sel',op:c.catForn||[]},{k:'nome',l:'Nome',w:2},{k:'preco',l:'Preço',ph:'Ex.: 10,00 € · Reforços 3 €'},{k:'contacto_nome',l:'Pessoa de contacto'},
+    {k:'telefone',l:'Contacto principal'},{k:'telefone2',l:'Contacto alternativo'},{k:'horario',l:'Horário de contacto'},{k:'email',l:'Email'},{k:'morada',l:'Morada',w:2},{k:'ferias',l:'Férias / folgas'},
+    {k:'ativo',l:'Ativo',t:'sel',op:[['sim','Sim'],['nao','Não']]},{k:'obs',l:'Observações',t:'ta',w:3}];
+  const tel=t=>String(t||'').split(/\s*(?:[,;]|\be\b|\bou\b|–|-(?=\s))\s*/).map(x=>x.trim()).filter(Boolean).map(x=>{const d=x.replace(/[^\d+]/g,'');return d.length>=9?`<a href="tel:${esc(d)}">${esc(x)}</a>`:esc(x)}).join(' · ');
+  const cats=(c.catForn||[]).filter(k=>F.some(f=>f.categoria===k));
+  $('lgsCorpo').innerHTML=`${gere?`<fieldset><legend>${r?'Alterar fornecedor':'Novo fornecedor'}</legend><div class="fg">${lgCampos(C,r)}</div><div class="rb"><button type="button" id="lgGrava">${r?'Guardar':'Acrescentar'}</button>${r?'<button type="button" class="sec" id="lgNovo">Novo</button><button type="button" class="perigo" id="lgApaga">Apagar</button>':''}
+    <span style="flex:1"></span><button type="button" class="sec" id="lgFImp">📥 Importar de Excel</button><input type="file" id="lgFFich" accept=".xlsx,.xls,.csv" hidden></div>
+    <p class="rn">O Excel deve ter uma linha por fornecedor com as colunas Categoria, Nome, Preço, Pessoa de contacto, Contacto principal, Contacto alternativo, Horário, Email, Morada, Férias e Observações. Fornecedores com o mesmo nome e categoria são atualizados.</p></fieldset>`:''}
+    ${cats.map(k=>`<fieldset><legend>${esc(k)}</legend><div class="lgFos">${F.filter(f=>f.categoria===k).sort((a,b)=>(a.ativo==='nao')-(b.ativo==='nao')||String(a.nome).localeCompare(String(b.nome),'pt')).map(f=>`<div class="lgFo${f.ativo==='nao'?' off':''}" data-id="${esc(f.id)}"><b>${esc(f.nome)}</b>
+      ${f.preco?`<span>${esc(f.preco)}</span>`:''}${f.contacto_nome?`<span>${esc(f.contacto_nome)}</span>`:''}${f.telefone?`<span>${tel(f.telefone)}</span>`:''}${f.telefone2?`<span>${tel(f.telefone2)}</span>`:''}
+      ${f.horario?`<small>Horário: ${esc(f.horario)}</small>`:''}${f.ferias?`<small>Férias / folgas: ${esc(f.ferias)}</small>`:''}${f.morada?`<small>${esc(f.morada)}</small>`:''}${f.obs?`<small>${esc(f.obs)}</small>`:''}</div>`).join('')}</div></fieldset>`).join('')||'<p class="rn">Ainda não há fornecedores. Importe a lista do Anexo A da INSTROP.</p>'}`;
+  $('lgsCorpo').querySelectorAll('.lgFo').forEach(d=>d.onclick=ev=>{if(ev.target.closest('a')||!gere)return;LG.ed.forn=d.dataset.id;lgDesenha();$('lgsCorpo').scrollTop=0});
+  if(!gere)return;
+  $('lgGrava').onclick=async()=>{const v=Object.assign(lgLer(C),{id:r?r.id:''});const id=await lgGravar('Fornecedores',v,'Fornecedor guardado.');if(id){LG.ed.forn=null;lgDesenha()}};
+  if($('lgNovo'))$('lgNovo').onclick=()=>{LG.ed.forn=null;lgDesenha()};
+  if($('lgApaga'))$('lgApaga').onclick=()=>lgApagar('Fornecedores',r.id);
+  $('lgFImp').onclick=()=>$('lgFFich').click();
+  $('lgFFich').onchange=async()=>{const f=$('lgFFich').files[0];if(!f)return;try{const X=await accXlsx(),wb=X.read(await f.arrayBuffer());
+    const rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''}),k=(o,...n)=>{const e=Object.keys(o).find(x=>n.some(y=>norm(x).replace(/[^a-z]/g,'').startsWith(y)));return e?String(o[e]).trim():''};
+    const L=rows.map(o=>({categoria:(()=>{const v=norm(k(o,'categ'));return (c.catForn||[]).find(x=>norm(x).startsWith(v.slice(0,6)))||(/refor/.test(v)?'Reforços':/restaur|almoc|jantar/.test(v)?'Restaurante (almoço e jantar)':/combust|gasol|gasoleo/.test(v)?'Combustível':/maquin/.test(v)?'Máquinas':'Outro')})(),
+      nome:k(o,'nome','fornecedor'),preco:k(o,'preco'),contacto_nome:k(o,'pessoa','nomecontacto','contactonome'),telefone:k(o,'contactoprincipal','telefone','telemovel'),telefone2:k(o,'contactoalternativo','contalternativo','alternativo'),
+      horario:k(o,'horario'),email:k(o,'email'),morada:k(o,'morada'),ferias:k(o,'ferias'),obs:k(o,'obs','observ')})).filter(x=>x.nome);
+    if(!L.length){lgMsg('Não encontrei fornecedores no ficheiro (falta a coluna Nome?).',1);return}
+    if(!await pergunta(`Importar ${L.length} fornecedor(es)? Os que já existem (mesmo nome e categoria) são atualizados.`,{sim:'Importar'}))return;
+    const j=await authPost({acao:'log_forn_importar',t:AUTH.s.t,lista:L});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível importar.',1);return}
+    lgMsg(`${j.novos} fornecedor(es) novo(s), ${j.alterados} atualizado(s).`);LG.v='';await lgCarregar(true)}catch(e){lgMsg('Não foi possível ler o ficheiro: '+e.message,1)}finally{$('lgFFich').value=''}}}
+
+/* ---------- Diário ---------- */
+function lgTabDia(op){const D=lgDaOp('diario').sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+  $('lgsCorpo').innerHTML=`${lgGere()?`<fieldset><legend>Novo registo no diário</legend><textarea id="lgDiTxt" rows="2" placeholder="Ex.: contacto com o restaurante X; previsão de 60 jantares às 20h00"></textarea><div class="rb"><button type="button" id="lgDiGrava">Registar</button></div></fieldset>`:''}
+    <fieldset><legend>Diário da operação</legend><p class="rn">Os pedidos, mudanças de estado e registos ficam aqui automaticamente.</p>${D.map(d=>`<div class="lgDi"><small>${esc(lgH(d.data))} · ${esc(d.autor||'')}</small><div>${esc(d.texto)}</div></div>`).join('')||'<p class="rn">Sem registos.</p>'}</fieldset>`;
+  if($('lgDiGrava'))$('lgDiGrava').onclick=async()=>{const t=$('lgDiTxt').value.trim();if(!t)return;
+    try{const j=await authPost({acao:'log_diario',t:AUTH.s.t,op:op.id,texto:t});if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível registar.',1);return}$('lgDiTxt').value='';lgMsg('Registado.');LG.v='';await lgCarregar(true)}catch(e){lgMsg('Sem ligação ao servidor.',1)}}}
+
+/* ---------- Relatório (PDF) ---------- */
+function lgTabRel(op){$('lgsCorpo').innerHTML=`<fieldset><legend>Relatório da logística</legend>
+  <div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgRt" value="completo" checked style="width:auto"> Relatório logístico completo (resumo, pedidos, meios, Anexo C, custos)</label>
+  <label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgRt" value="c" style="width:auto"> Só a lista de controlo (Anexo C)</label>
+  <label class="rn" style="display:flex;gap:5px;align-items:center"><input type="radio" name="lgRt" value="f" style="width:auto"> Só o combustível entregue pelo SMPC (Anexo F)</label></div>
+  <div class="rb"><label class="rn" style="display:flex;gap:5px;align-items:center"><input type="checkbox" id="lgRDi" style="width:auto"> Incluir o diário</label>
+  <button type="button" id="lgRGera">Gerar PDF</button><button type="button" class="sec" id="lgRDesc" disabled>Descarregar</button></div>
+  <p class="rn">Documento RESERVADO: tem valores e fornecedores. Serve para o registo da despesa, para o relatório de ocorrência e para informar o CSREPC Cávado antes do fecho da ocorrência.</p></fieldset>
+  <iframe id="lgsPdf" title="Pré-visualização do relatório"></iframe>`;
+  const gera=()=>{try{const t=document.querySelector('input[name="lgRt"]:checked').value;LG.pdf=lgPdf(op,t,$('lgRDi').checked);if(LG.url)URL.revokeObjectURL(LG.url);LG.url=URL.createObjectURL(LG.pdf.output('blob'));$('lgsPdf').src=LG.url;$('lgRDesc').disabled=false}catch(e){lgMsg('Não foi possível gerar o PDF: '+e.message,1)}};
+  $('lgRGera').onclick=gera;document.querySelectorAll('input[name="lgRt"],#lgRDi').forEach(i=>i.onchange=gera);
+  $('lgRDesc').onclick=()=>{if(!LG.pdf)return;const t=document.querySelector('input[name="lgRt"]:checked').value;LG.pdf.save(`Logistica_${(op.ocorrencia||op.nome).replace(/[^\w-]+/g,'_')}_${t==='f'?'AnexoF':t==='c'?'AnexoC':'relatorio'}.pdf`)};
+  setTimeout(gera,30)}
+function lgPdf(op,tipo,comDiario){const Jp=window.jspdf,doc=new Jp.jsPDF({unit:'mm',format:'a4'}),W=210,M=14,CW=W-2*M,AZ=[18,53,91],INK=[30,41,59],LIM=280;let y;
+  const T=(t,x,yy,o)=>doc.text(Array.isArray(t)?t:san(t),x,yy,o),E=v=>lgEur(v).replace('€','EUR'),ag=lgAg(),emit=`${ag.slice(8,10)}/${ag.slice(5,7)}/${ag.slice(0,4)} ${ag.slice(11,16)}`;
+  const cab=()=>{try{doc.addImage(LOGOS_B64,'JPEG',M,7,48,48*138/468)}catch(e){}
+    doc.setTextColor(...AZ).setFont('helvetica','bold').setFontSize(13);T(tipo==='f'?'Logística · Combustível - SMPC (Anexo F)':tipo==='c'?'Lista de controlo - Logística (Anexo C)':'Relatório logístico da operação',W-M,12,{align:'right'});
+    doc.setFontSize(8.5);T('Serviço Municipal de Proteção Civil · Município de Braga · INSTROP 001/2026',W-M,17.5,{align:'right'});
+    doc.setFont('helvetica','normal').setFontSize(7.5).setTextColor(185,28,28);T('Documento RESERVADO · emitido em '+emit,W-M,21.5,{align:'right'});doc.setDrawColor(...AZ).setLineWidth(.5).line(M,25,W-M,25);y=30};
+  const novaPag=h=>{if(y+h>LIM){doc.addPage();cab()}};
+  const tit=t=>{novaPag(12);doc.setFont('helvetica','bold').setFontSize(10).setTextColor(...AZ);T(t,M,y);y+=2};
+  const tab=(head,body,cols,foot)=>{doc.autoTable({startY:y,head:[head.map(san)],body:body.map(r=>r.map(san)),foot:foot?[foot.map(san)]:undefined,margin:{left:M,right:M,top:30},theme:'grid',
+    styles:{fontSize:7.6,cellPadding:1.3,textColor:INK,lineColor:[203,213,225],lineWidth:.15},headStyles:{fillColor:AZ,textColor:255,fontStyle:'bold'},footStyles:{fillColor:[226,232,240],textColor:INK,fontStyle:'bold'},columnStyles:cols||{},
+    didDrawPage:d=>{if(d.pageNumber>1&&d.cursor&&d.cursor.y<35){}}});y=doc.lastAutoTable.finalY+6};
+  const dados=(L)=>{doc.autoTable({startY:y,body:L.map(r=>r.map(san)),margin:{left:M,right:M},theme:'grid',styles:{fontSize:8.2,cellPadding:1.4,textColor:INK,lineColor:[203,213,225],lineWidth:.15},
+    columnStyles:{0:{fontStyle:'bold',fillColor:[241,245,249],cellWidth:34},2:{fontStyle:'bold',fillColor:[241,245,249],cellWidth:34}}});y=doc.lastAutoTable.finalY+6};
+  const P=lgDaOp('pedidos',op.id),R=lgDaOp('refeicoes',op.id).sort((a,b)=>String(a.hora).localeCompare(String(b.hora))),O=lgDaOp('outros',op.id).sort((a,b)=>String(a.hora).localeCompare(String(b.hora))),
+    CB=lgDaOp('combustivel',op.id).sort((a,b)=>String(a.hora).localeCompare(String(b.hora))),ME=lgDaOp('meios',op.id).sort((a,b)=>String(a.chegada).localeCompare(String(b.chegada)));
+  const origem=[...new Set(P.map(p=>p.pedido_por?`${p.pedido_por} (${p.origem})`:p.origem).filter(Boolean))].join('; ');
+  const data=String(op.inicio||lgAg()).slice(0,10).split('-').reverse().join('/');
+  cab();
+  if(tipo==='f'){const F=CB.filter(c=>c.entregue_por);
+    dados([['Data',data,'N.º ocorrência',op.ocorrencia||''],['Freguesia',op.freguesia||'','Lugar',op.local||''],['COS',op.cos||'','Combustível entregue por',[...new Set(F.map(c=>c.entregue_por))].join('; ')]]);
+    tit('Combustível');tab(['Hora','Corporação','Veículo','Matrícula','Gasóleo/Gasolina (L)','AdBlue (L)','Motorista','No TO / Bomba','Observações'],
+      F.map(c=>[lgH(c.hora),c.corporacao||'',c.veiculo||'',c.matricula||'',(c.litros||'')+(c.combustivel&&c.combustivel!=='Gasóleo'?' '+c.combustivel:''),c.adblue||'',c.motorista||'',c.local||'',c.obs||'']),{},
+      ['Total','','','',String(F.reduce((s,c)=>s+lgNum(c.litros),0)),String(F.reduce((s,c)=>s+lgNum(c.adblue),0)||''),'','','']);
+  }else{
+    dados([['Data',data,'N.º ocorrência',op.ocorrencia||''],['Freguesia',op.freguesia||'','Lugar',op.local||''],['COS',(op.cos||'')+(op.cos_contacto?' · '+op.cos_contacto:''),'Logística requisitada por',origem]].concat(tipo==='completo'?[['Operação',op.nome||'','Tipologia',op.tipologia||''],['Fase',op.fase||'','Enquadramento',op.enquadramento||''],['Período',lgH(op.inicio)+(op.fim?' a '+lgH(op.fim):' (em curso)'),'Responsável SMPC',op.resp_smpc||'']]:[]));
+    if(tipo==='completo'){
+      const g=k=>k.reduce((s,x)=>s+lgNum(x.valor),0),tP=P.filter(p=>!R.some(r=>r.pedido===p.id)&&!O.some(r=>r.pedido===p.id)&&!CB.some(r=>r.pedido===p.id)).reduce((s,p)=>s+lgNum(p.valor),0);
+      const porT={};R.forEach(r=>porT[r.tipo]=(porT[r.tipo]||0)+lgNum(r.n));
+      tit('Resumo');tab(['Indicador','Valor'],[
+        ['Pedidos recebidos',`${P.length} (${P.filter(p=>p.estado==='Entregue').length} entregues, ${P.filter(p=>!LG_FIM.includes(p.estado)).length} por concluir, ${P.filter(p=>['Recusado','Cancelado'].includes(p.estado)).length} recusados/cancelados)`],
+        ['Operacionais no TO (máximo registado)',String(Math.max(0,...ME.map(m=>m.chegada).filter(Boolean).map(t=>lgPresentes(op.id,t))))],
+        ['Refeições fornecidas',Object.entries(porT).map(([t,n])=>`${n} ${t.toLowerCase()}`).join(', ')||'0'],
+        ['Combustível',`${CB.filter(c=>c.combustivel==='Gasóleo').reduce((s,c)=>s+lgNum(c.litros),0)} L gasóleo; ${CB.filter(c=>c.combustivel==='Gasolina').reduce((s,c)=>s+lgNum(c.litros),0)} L gasolina; ${CB.reduce((s,c)=>s+lgNum(c.adblue),0)} L AdBlue`],
+        ['Custos: alimentação',E(g(R))||'0,00 EUR'],['Custos: combustível',E(g(CB))||'0,00 EUR'],['Custos: outros meios',E(g(O))||'0,00 EUR'],['Custos: outros pedidos',E(tP)||'0,00 EUR'],['Total',E(g(R)+g(CB)+g(O)+tP)||'0,00 EUR']],{0:{cellWidth:70}});
+      tit('Pedidos');tab(['Hora','Pedido por','Tipo','Quantidade / descrição','Entregar em','Estado','Resp. SMPC'],P.sort((a,b)=>String(a.hora).localeCompare(String(b.hora))).map(p=>[lgH(p.hora),`${p.pedido_por||''} (${p.origem||''})`,p.tipo+(p.prioridade==='Urgente'?' · URGENTE':''),[p.quantidade,p.descricao].filter(Boolean).join(' · '),p.local_entrega||'',p.estado,p.responsavel||'']),{3:{cellWidth:52}});
+      tit('Quadro de meios');tab(['Meio / entidade','Veículo','Matrícula','N.º elem.','Chegada','Destino','Desmob.'],ME.map(m=>[m.entidade||'',m.meio||'',m.matricula||'',m.elementos||'',lgH(m.chegada),m.destino||'',lgH(m.desmob)]));
+      const A=lgDaOp('areas',op.id);if(A.length){tit('Áreas logísticas');tab(['Tipo','Nome','Coordenadas','Observações'],A.map(a=>[a.tipo,a.nome||'',a.lat&&a.lon?(+a.lat).toFixed(5)+', '+(+a.lon).toFixed(5):'',a.obs||'']))}
+    }
+    tit('Alimentação fornecida');tab(['Hora','Tipo de refeição','N.º refeições','Fornecedor','TO / Rest.','Valor (EUR)'],R.map(r=>[lgH(r.hora),r.tipo,r.n||'',r.fornecedor||'',r.local||'',E(r.valor)]),{2:{halign:'right'},5:{halign:'right'}},
+      ['Total','',String(R.reduce((s,r)=>s+lgNum(r.n),0)),'','',E(R.reduce((s,r)=>s+lgNum(r.valor),0))]);
+    tit('Outros meios');tab(['Hora','Entidade','Material','Fornecedor','Valor (EUR)'],O.map(o=>[lgH(o.hora),o.entidade||'',o.material||'',o.fornecedor||'',E(o.valor)]),{4:{halign:'right'}},['Total','','','',E(O.reduce((s,o)=>s+lgNum(o.valor),0))]);
+    tit('Combustível');tab(['Hora','Corporação','Veículo','Matrícula','Litros','AdBlue','Motorista','No TO / Bomba','Valor (EUR)'],CB.map(c=>[lgH(c.hora),c.corporacao||'',c.veiculo||'',c.matricula||'',(c.litros||'')+(c.combustivel&&c.combustivel!=='Gasóleo'?' '+c.combustivel:''),c.adblue||'',c.motorista||'',c.local||'',E(c.valor)]),{8:{halign:'right'}},
+      ['Total','','','',String(CB.reduce((s,c)=>s+lgNum(c.litros),0)),String(CB.reduce((s,c)=>s+lgNum(c.adblue),0)||''),'','',E(CB.reduce((s,c)=>s+lgNum(c.valor),0))]);
+    tit('Observações');novaPag(14);doc.setFont('helvetica','normal').setFontSize(8.5).setTextColor(...INK);const ob=doc.splitTextToSize(san(op.obs||'-'),CW);novaPag(ob.length*4);T(ob,M,y+3);y+=ob.length*4+6;
+  }
+  if(comDiario){const D=lgDaOp('diario',op.id).sort((a,b)=>String(a.data).localeCompare(String(b.data)));tit('Diário');tab(['Hora','Registo','Autor'],D.map(d=>[lgH(d.data),d.texto,d.autor||'']),{1:{cellWidth:120}})}
+  novaPag(24);doc.setFont('helvetica','normal').setFontSize(8.5).setTextColor(...INK);T('O responsável SMPC: ______________________________',M,y+10);T('Data: ____ / ____ / ______',W-M,y+10,{align:'right'});
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal').setFontSize(7).setTextColor(100,116,139);T(`${op.nome||''} · página ${i} de ${n}`,W/2,292,{align:'center'})}
+  return doc}
+
+/* ---------- ligações ---------- */
+$('btnLog').onclick=()=>lgAbrir();
+$('lgsFecha').onclick=()=>{$('lgsOv').classList.remove('on');if(LG.mapa){try{LG.mapa.remove()}catch(e){}LG.mapa=null}};
+$('lgsSess').onclick=usrAbre;
+$('lgsOp').onchange=()=>{LG.op=$('lgsOp').value;LG.ed={};lgDesenha()};
+$('lgsNovaOp').onclick=()=>{LG.tab='op';LG.ed={op:'novo'};lgDesenha()};
+$('lgsAtual').onclick=()=>{LG.v='';lgCarregar(true)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lgsOv').classList.contains('on')&&!lgSo()&&!$('pqOv').classList.contains('on'))$('lgsFecha').click()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lgPode())lgCarregar(false)});
+
+$('chkLg').onchange=()=>{if(!gLg)return;if($('chkLg').checked)gLg.addTo(mapa);else mapa.removeLayer(gLg)};
 $('btnProg').onclick=pgAbrir;$('btnSi').onclick=()=>siAbrir();$('siFecha').onclick=()=>$('siOv').classList.remove('on');$('siNova').onclick=()=>{SI.sel=null;siDesenha();$('siTitulo').focus()};$('siVerEnc').onchange=siDesenha;
 $('siGrava').onclick=siGrava;$('siPaGera').onclick=siParecer;siParAcoes();$('siCrGrava').onclick=()=>siCritGrava(false);$('siCrAvalia').onclick=()=>siCritGrava(true);$('siCrDef').onclick=()=>{const s0=SI.L.find(x=>x.id===SI.sel);if(!s0)return;siCritDesenha(Object.assign({},s0,{criterios:JSON.stringify(SI_CRIT_DEF)}))};$('siApaga').onclick=siApaga;$('siRaio').oninput=()=>siPontoMapa(false);$('siRisco').onchange=()=>siPontoMapa(false);$('siAcGrava').onclick=siAcGrava;$('siDiGrava').onclick=siDiGrava;
 $('siEsc').onclick=()=>$('siFich').click();$('siFich').onchange=()=>siAnCarrega($('siFich').files);
