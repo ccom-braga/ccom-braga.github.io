@@ -13,3 +13,4 @@ jobs:
       - run: pip install playwright
       - run: python3 testes/falhas.py
       - run: python3 testes/logistica.py
+      - run: python3 testes/primeira_entrada.py
