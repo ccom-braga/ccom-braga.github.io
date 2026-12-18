@@ -787,9 +787,10 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
   <div class="bc">
     <p class="rn">Ocorrências do Ifprotec (SMPC e bombeiros) no período escolhido, por área de influência, tipologia e freguesia, mais a previsão das próximas 12 h. <b>Reveja antes de enviar:</b> o painel não envia nada.</p>
     <div class="dt"><label>De<input type="datetime-local" id="psDe"></label><label>Até<input type="datetime-local" id="psAte"></label></div>
-    <div class="rb"><button class="at" data-h="3">Últimas 3 h</button><button class="at" data-h="6">Últimas 6 h</button><button class="at" data-h="12">Últimas 12 h</button><button class="at" data-h="24">Últimas 24 h</button><button id="psGera">Gerar</button></div>
+    <div class="rb"><button class="at" id="psNoite" title="Das 20h00 de ontem às 08h00 de hoje (ou até agora, se ainda não forem 8h)">Esta noite</button><button class="at" data-h="3">Últimas 3 h</button><button class="at" data-h="6">Últimas 6 h</button><button class="at" data-h="12">Últimas 12 h</button><button class="at" data-h="24">Últimas 24 h</button><button id="psGera">Gerar</button></div>
     <fieldset id="psAreas"><legend>Área de influência (pode escolher várias)</legend><div class="fams" id="psFams"></div>
       <div class="rb"><button type="button" class="aa" data-a="riscos">Riscos naturais, tecnológicos e mistos</button><button type="button" class="aa" data-a="todas">Todas</button><button type="button" class="aa" data-a="nenhuma">Nenhuma</button><span class="rn">Entre parênteses: ocorrências no período escolhido</span></div></fieldset>
+    <div class="rb" id="psFmt"><span class="rn">Texto:</span><label style="display:flex;gap:4px;align-items:center;color:#cbd5e1"><input type="radio" name="psFmt" value="rapida" style="width:auto"> Resposta rápida (ex.: ao Vice-Presidente)</label><label style="display:flex;gap:4px;align-items:center;color:#cbd5e1"><input type="radio" name="psFmt" value="completo" style="width:auto"> POSIT completo (freguesias e previsão)</label></div>
     <div id="psAv" role="status"></div>
     <canvas id="psMapa" width="1000" height="720" style="width:100%;border-radius:8px;border:1px solid #334155;background:#0b1220"></canvas>
     <div class="rb"><button id="psImgCopia" class="sec">Copiar mapa (imagem)</button><button id="psImgDown" class="sec">Descarregar mapa (PNG)</button><span class="rn">Cores relativas: comparam cada freguesia com a que teve mais ocorrências no período</span></div>
@@ -1804,6 +1805,23 @@ const psHM=t=>String(t).slice(11,16),psDM=t=>String(t).slice(8,10)+'/'+String(t)
 function psOcorr(){ // ativas (S.ifp) + já encerradas (hist), sem duplicados
   const m=new Map();(S.ifpHist||[]).concat(S.ifp||[]).forEach(o=>{if(o&&o.data)m.set(String(o.id??o.data+o.natureza),o)});return [...m.values()];
 }
+function psNoite(){const a=new Date(),h=a.getHours(),i=new Date(a),f=new Date(a);
+  if(h<12){i.setDate(i.getDate()-1);i.setHours(20,0,0,0);f.setHours(8,0,0,0);if(f>a)f.setTime(a.getTime())}else{i.setHours(20,0,0,0);f.setDate(f.getDate()+1);f.setHours(8,0,0,0);if(i>a)i.setDate(i.getDate()-1),f.setDate(f.getDate()-1);if(f>a)f.setTime(a.getTime())}
+  $('psDe').value=localNaive(i);$('psAte').value=localNaive(f)}
+function psListaFam(v){const r=v.every(x=>x.startsWith('riscos '))?['riscos '+v[0].slice(7),...v.slice(1).map(x=>x.slice(7))]:v;return r.length>1?r.slice(0,-1).join(', ')+' e '+r[r.length-1]:r[0]||''}
+function psFormato(){const r=document.querySelector('input[name="psFmt"]:checked');return r?r.value:'rapida'}
+/* Texto curto para responder a perguntas como "houve incidentes durante a noite?" */
+function psRapida(L,de,ate,famTxt){
+  const h=new Date().getHours(),ola=h<12?'Bom dia':h<20?'Boa tarde':'Boa noite';
+  const noite=de.slice(11,13)==='20'&&(ate.slice(11,16)<='08:00');
+  const per=noite?`Durante a noite (${psHM(de).replace(':','h')} de ${psDM(de)} às ${psHM(ate).replace(':','h')} de ${psDM(ate)})`:`Entre as ${psHM(de).replace(':','h')} de ${psDM(de)} e as ${psHM(ate).replace(':','h')} de ${psDM(ate)}`;
+  if(!L.length)return `${ola}. ${per} não houve ocorrências${famTxt?' ('+famTxt+')':''}.`;
+  const g={};L.forEach(o=>{const n=(o.natureza||'Outras').trim()||'Outras',f=psNomeF(psFreguesia(o)||freguesiaDe(o))||'';(g[n]=g[n]||{n:0,f:new Set()}).n++;if(f)g[n].f.add(f.replace(/^UF /,''))});
+  const T=[`${ola}. ${per} ${L.length===1?'registou-se 1 ocorrência':'registaram-se '+L.length+' ocorrências'}${famTxt?' ('+famTxt+')':''}:`];
+  Object.entries(g).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0],'pt')).forEach(([n,x])=>T.push(`• ${n}: ${x.n}${x.f.size?' ('+[...x.f].join(', ')+')':''}`));
+  const ids=new Set((S.ifp||[]).map(o=>String(o.id))),act=L.filter(o=>ids.has(String(o.id))).length;
+  T.push(act?`${act===1?'1 ainda está':act+' ainda estão'} em curso; as restantes estão encerradas.`:'Estão todas encerradas.');
+  return T.join('\n')}
 function psIntervalo(h){const f=new Date(),i=new Date(f.getTime()-h*3600e3);$('psDe').value=localNaive(i);$('psAte').value=localNaive(f)}
 /* Áreas de influência: famílias e espécies da classificação de ocorrências da ANEPC (códigos de 4 algarismos:
    os 2 primeiros indicam a espécie) e códigos próprios do SMPC no Ifprotec (começam por 0).
@@ -1931,16 +1949,19 @@ function psGerar(){
     const A=avisosRel().filter(w=>sobrepoe(w,J));
     T.push(A.length?'Avisos IPMA: '+A.map(w=>`${N[w.nivel]||w.nivel} · ${w.tipo} (até ${psDM(w.fim)} ${psHM(w.fim)})`).join('; '):'Avisos IPMA: nenhum nas próximas 12 h.');
   }else T.push('*Previsão próximas 12 h:* indisponível neste momento.');
-  $('psTxt').value=T.join('\n');$('psMsg').textContent='';
+  $('psTxt').value=psFormato()==='rapida'?psRapida(L,de,ate,famSel.length&&famSel.length<PS_FAM.length?psListaFam(famSel.map(f=>f.nome.toLowerCase())):''):T.join('\n');$('psMsg').textContent='';
   if(semMapa)$('psAv').textContent=($('psAv').textContent+' '+semMapa+' ocorrência(s) sem freguesia identificável: constam da lista mas não do mapa.').trim();
   psDesenhaMapa(cont,per);
 }
 $('psImgDown').onclick=()=>{const a=document.createElement('a');a.href=$('psMapa').toDataURL('image/png');a.download='POSIT_freguesias_'+localNaive(new Date()).replace(/[-:T]/g,'').slice(0,12)+'.png';document.body.appendChild(a);a.click();a.remove()};
 $('psImgCopia').onclick=()=>$('psMapa').toBlob(async bl=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);$('psMsg').textContent='Mapa copiado: cole-o no WhatsApp (Ctrl+V).'}catch(e){$('psMsg').textContent='Este navegador não deixa copiar a imagem; use "Descarregar mapa".'}});
-$('btnPos').onclick=()=>{$('psOv').classList.add('on');psIntervalo(12);psGerar()};
+{let f='rapida';try{f=localStorage.getItem('ps_fmt')||'rapida'}catch(e){}const r=document.querySelector(`input[name="psFmt"][value="${f}"]`);if(r)r.checked=true}
+document.querySelectorAll('input[name="psFmt"]').forEach(r=>r.onchange=()=>{try{localStorage.setItem('ps_fmt',r.value)}catch(e){}psGerar()});
+$('psNoite').onclick=()=>{psNoite();psGerar()};
+$('btnPos').onclick=()=>{$('psOv').classList.add('on');const h=new Date().getHours();if(h>=6&&h<12)psNoite();else psIntervalo(12);psGerar()};
 $('psFecha').onclick=()=>$('psOv').classList.remove('on');
 $('psGera').onclick=psGerar;
-document.querySelectorAll('#psBox .at').forEach(b=>b.onclick=()=>{psIntervalo(+b.dataset.h);psGerar()});
+document.querySelectorAll('#psBox .at[data-h]').forEach(b=>b.onclick=()=>{psIntervalo(+b.dataset.h);psGerar()});
 $('psCopia').onclick=async()=>{try{await navigator.clipboard.writeText($('psTxt').value)}catch(e){$('psTxt').select();document.execCommand('copy')}$('psMsg').textContent='Texto copiado.'};
 $('psWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent($('psTxt').value),'_blank','noopener');$('psMsg').textContent='Escolha no WhatsApp o grupo de destino.'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('psOv').classList.remove('on')});
