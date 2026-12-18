@@ -25,12 +25,16 @@ Sem dados, o painel nunca mostra verde.
 
 `python3 testes/falhas.py` (precisa de Playwright e do Chrome) abre o painel com dados simulados e provoca falhas. Corre também no GitHub em cada pedido de alteração.
 
-## Briefing técnico-operacional do CCOS Cávado e aviso Planoclima
+## Documentos da ANEPC (botão Gestão › ANEPC) e aviso Planoclima
 
-Quadro "Briefing técnico-operacional CCOS Cávado" no painel: carrega-se o PDF do boletim (e o aviso da Planoclima em .msg, .eml, .txt ou texto colado). A leitura é feita **no navegador** (pdf.js, carregado do cdnjs) e o resultado fica só no `localStorage` deste navegador (`smpc_bol`, `smpc_aviso`). **O boletim é RESERVADO: nunca é enviado nem incluído neste repositório.**
+O botão **ANEPC** recebe o **briefing técnico-operacional** e os **comunicados técnico-operacionais (CTO)** do CSREPC Cávado, um ou os dois. Anexa-se o PDF e o painel reconhece o tipo. A leitura é feita **no navegador** (pdf.js, carregado do cdnjs). **Os documentos são RESERVADOS: nunca são incluídos neste repositório.**
 
-- Estados de prontidão (DIOPS, DECIR, DIONRBQ, DIRACAERO, DCDFCI-PNPG) e estados de alerta do SFN estão desenhados a cores; são lidos pela cor das caixas. Confirmar sempre no documento original.
-- Entra no relatório PDF e no email (opções "Briefing CCOS Cávado" e "Aviso Planoclima") e na mensagem **Entidades · grupos CCOM e Agentes de PC**. Nunca nas mensagens à população (WhatsApp e SMS).
+- **Briefing:** número, data e estado de cada dispositivo (DIOPS, DECIR, DIONRBQ, DIRACAERO, DCDFCI-PNPG), lidos pela cor das células, e as determinações operacionais.
+- **CTO:** número, data, assunto, Estado de Prontidão Especial (EPE) e período do Anexo I, e as determinações para os SMPC.
+- **Estado em vigor:** o do briefing e, por cima, o do CTO durante o período do EPE. Antes do início, a faixa mostra o EPE que aí vem; depois do fim, volta aos estados do briefing.
+- Confirmar sempre no documento original antes de guardar.
+- O `Estados.gs` partilha com todos os perfis os estados, números, datas, assunto e determinações. O texto completo e o PDF ficam só no navegador de quem os carregou.
+- Entra no relatório PDF, no email, no briefing semanal e na mensagem **Entidades · grupos CCOM e Agentes de PC**. Nunca nas mensagens à população (WhatsApp e SMS).
 
 O aviso da Planoclima nunca altera o nível sozinho. Se tiver menos de 48 h, ultrapassar os limiares do painel e coincidir com um nível já proposto ou com um aviso do IPMA, aparece uma sugestão de subir um nível nos diálogos "Relatório" e "Mensagens", com o botão "Aplicar sugestão".
 
@@ -47,7 +51,7 @@ Botão **Período** no menu Gestão (o relatório semanal autónomo foi retirado
 - **Ocorrência significativa:** mais de 2 meios (veículos, campo `Materials` do Ifprotec; `CFG.SIG`). A API não indica as entidades que intervieram (só a que regista a ocorrência), por isso o critério "mais de 1 entidade" não é aplicado: quem gera o relatório retira à mão as que não se justifiquem.
 - **Numeração:** atribuída só ao imprimir. Por defeito usa a mesma série do relatório de apoio à decisão (`CFG.SERIE`); para uma série própria basta mudar o texto (p. ex. `'CCOM-S'`).
 - **Histórico:** vem do Apps Script (ficheiro `Historico.gs`, ação `hist`), que grava as ocorrências numa folha de cálculo Google da conta da Proteção Civil a cada 5 minutos. Só há histórico completo a partir do dia em que for ligado; antes disso o painel avisa e usa as últimas 24 h que já recebe. A folha não guarda moradas, nomes, contactos, vítimas nem texto livre; as naturezas de saúde ficam sem localização e só contam nos totais.
-- **Briefing CCOS Cávado:** continua só no `localStorage` do navegador onde foi carregado; noutro navegador o campo dos estados de prontidão preenche-se à mão.
+- **Documentos da ANEPC:** os estados em vigor vêm do botão ANEPC (partilhados pelo `Estados.gs`); sem briefing nem CTO, o campo dos estados de prontidão preenche-se à mão.
 
 
 ## Equipas SMPC no terreno (perfil EQUIPAS)
