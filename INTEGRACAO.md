@@ -85,7 +85,7 @@ A app vai buscar estes dados sempre que é aberta ou atualizada e guarda o últi
 ## Regras de manutenção
 
 - Qualquer alteração a ficheiros da app obriga a subir a versão `V` em `sw.js` (atual: `braga-v46`), senão os telemóveis ficam com a versão antiga em cache. Ficheiros novos entram na lista `CASCA`.
-- Os avisos são **públicos**. Nada de dados pessoais, nada marcado RESERVADO (o briefing CCOS Cávado nunca sai do painel).
+- Os avisos são **públicos**. Nada de dados pessoais, nada marcado RESERVADO (o briefing e os CTO da ANEPC nunca saem do painel).
 - A app não recolhe dados pessoais: kits e plano ficam no telemóvel.
 
 ## Pendente
