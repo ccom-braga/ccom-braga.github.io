@@ -5034,7 +5034,8 @@ function lgPre(tab){const x=LG.pre&&LG.pre.tab===tab?LG.pre:null;LG.pre=null;ret
 /* ---------- Alimentação ---------- */
 function lgPreco(f,tipo){if(!f||!f.preco)return 0;const s=String(f.preco),m=/refor[cç]o/i.test(tipo)?s.match(/refor[cç]os?\s*([\d.,]+)/i):null;
   if(m)return lgNum(m[1]);const a=s.match(/[\d]+(?:[.,]\d+)?/g)||[];return /refor[cç]o/i.test(tipo)&&a.length>1?lgNum(a[a.length-1]):lgNum(a[0])}
-function lgTipoHora(h){const H=lgCfg().horasRef||{},m=+String(h).slice(11,13)*60+ +String(h).slice(14,16);let best=null,bd=1e9;
+const LG_HREF={'Pequeno-almoço':'07:00','Almoço':'12:00','Lanche':'17:00','Jantar':'19:00','Reforço 1':'02:00','Reforço 2':'05:00'};
+function lgTipoHora(h){const H=LG_HREF,m=+String(h).slice(11,13)*60+ +String(h).slice(14,16);let best=null,bd=1e9;
   Object.entries(H).forEach(([t,hh])=>{const x=+hh.slice(0,2)*60+ +hh.slice(3,5);let d=Math.abs(m-x);d=Math.min(d,1440-d);if(d<bd){bd=d;best=t}});return best||'Almoço'}
 /* valores de referência por refeição (INSTROP / Diretiva Financeira), editáveis pelo SMPC */
 /* Diretiva Financeira 2026, Tabela n.º 4: máximo por refeição */
@@ -5042,12 +5043,12 @@ const LG_VREF0={'Pequeno-almoço':3.2,'Almoço':11.6,'Lanche':3.2,'Jantar':11.6,
 const lgVref=t=>{const v=(lgCfg().valores||{})[t];return v!=null&&v!==''?lgNum(v):(LG_VREF0[t]??0)};
 function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),pre=lgPre('ali');
   const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'&&/restaur|refor/i.test(f.categoria)),c=lgCfg(),agora=lgAg(),pres=lgPresentes(op.id),tipos=c.refeicoes||Object.keys(LG_VREF0);
-  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'tipo',l:'Tipo de refeição (INSTROP)',t:'sel',op:tipos,def:()=>lgTipoHora(lgAg())},{k:'n',l:'N.º de refeições',t:'n',def:pres||''},
+  const C=[{k:'hora',l:'Hora',t:'dh',def:lgAg},{k:'tipo',l:'Tipo de refeição',t:'sel',op:tipos,def:()=>lgTipoHora(lgAg())},{k:'n',l:'N.º de refeições',t:'n',def:pres||''},
     {k:'fornecedor',l:'Fornecedor',t:'sel',op:forn.map(f=>[f.nome,f.nome+(f.preco?' · '+f.preco:'')]).concat([['Outro','Outro (indicar nas observações)']]),vazio:'—'},
     {k:'preco_ref',l:'Valor de referência / refeição (€)',t:'n'},{k:'preco_unit',l:'Preço contratado / refeição (€)',t:'n'},{k:'valor',l:'Valor total (€)',t:'n'},
     {k:'local',l:'Onde',t:'sel',op:c.localRef||['No TO','No restaurante']},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes(['Alimentação','Água'])},{k:'obs',l:'Observações',w:2}];
   // plano: períodos elegíveis desde o início da operação (máx. 4 dias) até às próximas 12 h
-  const H=c.horasRef||{},ini=String(op.inicio||agora).slice(0,10),fim=(op.estado==='Encerrada'&&op.fim)?op.fim:localNaive(new Date(Date.now()+12*3600e3)).slice(0,16),linhas=[];
+  const H=LG_HREF,ini=String(op.inicio||agora).slice(0,10),fim=(op.estado==='Encerrada'&&op.fim)?op.fim:localNaive(new Date(Date.now()+12*3600e3)).slice(0,16),linhas=[];
   for(let d=new Date(ini+'T12:00:00'),k=0;k<4;k++,d.setDate(d.getDate()+1)){const dia=localNaive(d).slice(0,10);
     Object.entries(H).sort((a,b)=>a[1].localeCompare(b[1])).forEach(([t,hh])=>{const ts=dia+'T'+hh;if(ts<String(op.inicio||'').slice(0,16)||ts>fim)return;
       const reg=L.filter(x=>x.tipo===t&&String(x.hora).slice(0,10)===dia).reduce((s,x)=>s+lgNum(x.n),0);
@@ -5062,7 +5063,7 @@ function lgTabAli(op){const L=lgDaOp('refeicoes').sort((a,b)=>String(b.hora).loc
   $('lgsCorpo').innerHTML=lgBloco({tab:'ali',nome:'refeições',lista:'Alimentação fornecida (Anexo C)',L,C,
     cols:[['Hora',x=>esc(lgH(x.hora))],['Tipo',x=>esc(x.tipo)],['N.º',x=>esc(x.n||''),'num'],['Fornecedor',x=>esc(x.fornecedor||'')],['Ref./ref.',x=>lgEur(ref(x)),'num'],['Contratado/ref.',x=>lgEur(x.preco_unit||(lgNum(x.n)?lgNum(x.valor)/lgNum(x.n):'')),'num'],['Valor',x=>lgEur(x.valor),'num'],['Diferença',x=>difTxt(dif(x)),'num'],['TO / Rest.',x=>esc(x.local||'')]],
     foot:[['Total'],[''],[String(tot),'num'],[''],[lgEur(tr)+' ref.','num'],[''],[lgEur(tv),'num'],[difTxt(td),'num'],['']],
-    topo:vrefs+`<details${linhas.length?' open':''}><summary class="rn" style="cursor:pointer">Períodos elegíveis (INSTROP): refeições previstas e registadas</summary>
+    topo:vrefs+`<details${linhas.length?' open':''}><summary class="rn" style="cursor:pointer">Períodos elegíveis (horas padrão da Diretiva Financeira): refeições previstas e registadas</summary>
       <table class="lgPlan"><thead><tr><th>Período</th><th>Hora padrão</th><th class="num">No TO</th><th class="num">Valor previsto</th><th class="num">Registadas</th><th></th></tr></thead><tbody>${linhas.map((x,i)=>{const exc=x.reg>x.pres,ex10=x.reg>x.pres*1.1;return`<tr><td>${esc(x.t)}</td><td>${esc(lgH(x.ts))}</td><td class="num">${x.pres}</td><td class="num">${lgEur(x.pres*lgVref(x.t))}</td><td class="num ${exc?'falta':x.reg>=x.pres&&x.pres?'ok':x.pres&&x.ts<=agora?'falta':''}">${x.reg}${exc?` <small title="Diretiva Financeira, art. 62.º">${ex10?'mais de 10% acima dos operacionais: justificação do COS, validação COSREPC/COREPC e análise da ISEPC':'acima dos operacionais: justificação do COS e validação COSREPC/COREPC'}</small>`:''}</td><td>${lgEscreve()&&x.reg<x.pres?`<button type="button" class="lk" data-per="${i}">registar</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" class="rn">Sem períodos na duração da operação.</td></tr>'}</tbody></table></details>
       <p class="rn">Valor de referência = máximo comparticipado pela Diretiva Financeira (Tabela n.º 4). Diferença = valor pago − referência (a vermelho quando o contratado fica acima). Pequeno-almoço, almoço e jantar: até duas horas após a hora padrão. Refeições acima dos operacionais registados no momento da requisição têm de ser justificadas pelo COS (art. 62.º).</p>`});
   const calc=(mudouForn)=>{const f=lgL('fornecedores').find(x=>x.nome===$('lgf_fornecedor').value),t=$('lgf_tipo').value,n=lgNum($('lgf_n').value);
