@@ -25,9 +25,11 @@ Sem dados, o painel nunca mostra verde.
 
 `python3 testes/falhas.py` (precisa de Playwright e do Chrome) abre o painel com dados simulados e provoca falhas. Corre também no GitHub em cada pedido de alteração.
 
-## Previsão pela Open-Meteo através do Apps Script
+## Previsão da Open-Meteo com cache partilhada
 
-O painel pede a previsão ao Apps Script (`OpenMeteo.gs`, ação `om`), que faz o pedido à Open-Meteo e guarda a resposta em cache (30 min para os ensembles) para todos os painéis. A versão gratuita da Open-Meteo limita os pedidos por endereço de internet e a rede da Câmara sai toda pelo mesmo endereço: em 18/12/2026 a quota diária esgotou-se a meio da tarde. Se o servidor não tiver o `OpenMeteo.gs` ou falhar, o painel pede diretamente à Open-Meteo.
+A versão gratuita da Open-Meteo limita os pedidos por endereço de internet e a rede da Câmara sai toda pelo mesmo endereço: em 18/12/2026 a quota diária esgotou-se a meio da tarde. Os endereços da Google (Apps Script) também não servem como alternativa: são partilhados por milhares de scripts e estavam igualmente bloqueados.
+
+Por isso o painel procura primeiro a resposta na cache do Apps Script (`OpenMeteo.gs`, ação `om` com `so=cache`). Se não houver, pede diretamente à Open-Meteo e deixa a resposta na cache (ação `om_put`) para os outros painéis, durante 30 minutos para os ensembles e 10 para a previsão normal. Só se o pedido direto falhar é que o Apps Script tenta pedir ele próprio. Sem o `OpenMeteo.gs` no servidor, o painel pede diretamente, como antes.
 
 ## Documentos da ANEPC (botão Gestão › ANEPC) e aviso Planoclima
 
