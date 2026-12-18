@@ -4893,7 +4893,7 @@ function lgDesenha(){LG.rt=(LG.rt||0)+1;
 function lgInstrop(op){const n=lgPresentes(op.id),f=(lgCfg().fases||[]).indexOf(op.fase),e=(String(op.enquadramento||'').match(/^(iii|ii|i)\b/)||[])[1];
   const smpc=f>=2||n>=36;let t;
   if(smpc)t=`<b>Sustentação logística a cargo do SMPC.</b> ${f>=2?'Fase II do SGO ou superior.':'36 ou mais operacionais no TO.'} O SMPC pode acionar a Cruz Vermelha e o CNE para distribuir as refeições; o Município suporta o combustível das viaturas.`;
-  else if(e==='i')t='<b>Refeições, reforços e água: Companhia de Bombeiros Sapadores.</b> Combustível e máquinas: o COS pede ao SMPC.';
+  else if(e==='i')t='<b>Refeições, reforços e água: Batalhão de Bombeiros Sapadores.</b> Combustível e máquinas: o COS pede ao SMPC.';
   else if(e==='ii')t='<b>Refeições, reforços e água: Bombeiros Voluntários de Braga.</b> Combustível e máquinas: o COS pede ao SMPC.';
   else if(e==='iii')t='<b>O COS informa o CSREPC Cávado</b>, que pede ao SMPC refeições, reforços, água, combustível e máquinas de rasto; o SMPC mobiliza em articulação com o COS.';
   else t='Indique a fase e o enquadramento na ficha da operação para ver a quem cabe a sustentação logística.';
@@ -4908,7 +4908,7 @@ function lgCampos(C,r,ro,px){px=px||'lgf_';return C.map(c=>{let v=r&&r[c.k]!=nul
 function lgLer(C,px){px=px||'lgf_';const r={};C.forEach(c=>{const e=$(px+c.k);if(e)r[c.k]=e.value.trim()});return r}
 function lgListas(){const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'),ent=[...new Set(lgL('meios').map(m=>m.entidade).concat(lgL('combustivel').map(c=>c.corporacao)).filter(Boolean))].sort(),ar=lgDaOp('areas').map(a=>(a.nome||a.tipo));
   return `<datalist id="lgdForn">${forn.map(f=>`<option value="${esc(f.nome)}">${esc(f.categoria)}${f.preco?' · '+esc(f.preco):''}</option>`).join('')}</datalist>`+
-    `<datalist id="lgdEnt">${['Companhia de Bombeiros Sapadores de Braga','Bombeiros Voluntários de Braga','SMPC Braga','GNR','PSP','Cruz Vermelha Portuguesa','CNE','Sapadores Florestais','AFOCELCA'].concat(ent).filter((x,i,a)=>a.indexOf(x)===i).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
+    `<datalist id="lgdEnt">${['Batalhão de Bombeiros Sapadores de Braga','Bombeiros Voluntários de Braga','SMPC Braga','GNR','PSP','Cruz Vermelha Portuguesa','CNE','Sapadores Florestais','AFOCELCA'].concat(ent).filter((x,i,a)=>a.indexOf(x)===i).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
     `<datalist id="lgdArea">${ar.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
 async function lgGravar(tabela,r,msg){r.op=r.op||LG.op;
   try{const j=await authPost({acao:'log_gravar',t:AUTH.s.t,tabela,r});
