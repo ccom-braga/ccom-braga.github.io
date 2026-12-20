@@ -14,3 +14,4 @@ jobs:
       - run: python3 testes/falhas.py
       - run: python3 testes/logistica.py
       - run: python3 testes/primeira_entrada.py
+      - run: python3 testes/posit.py
