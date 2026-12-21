@@ -435,7 +435,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #caTab td{padding:2px 3px;vertical-align:top}#caTab input[type=text],#caTab select{width:100%;min-width:80px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px;font-size:12px}
 #caTab input.e,#caTab input.f{min-width:160px}#caTab select.g{min-width:150px}#caTab tr.falta select.g{border-color:#f59e0b}#caTab tr.ja{opacity:.55}
 #caTab .est{font-size:11px;white-space:nowrap}#caTab .est.n{color:#4ade80}#caTab .est.s{color:#fbbf24}#caTab .est.j{color:#94a3b8}
-#caMsg{font-size:12px;min-height:16px}#caMsg.er{color:#f87171}#caMsg.ok{color:#4ade80}
+#caRem{margin-top:8px;padding:6px 8px;border:1px solid #7f1d1d;border-radius:6px;font-size:12px;background:rgba(127,29,29,.15)}#caRem label{display:block;padding:1px 0}#caRem b{display:block;margin-bottom:2px}#caMsg{font-size:12px;min-height:16px}#caMsg.er{color:#f87171}#caMsg.ok{color:#4ade80}
 #conBusca{flex:1 1 220px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;min-width:0}
 #conCorpo{overflow:auto;padding:8px 12px 16px;flex:1}#conEstado{font-size:12px;color:#94a3b8;padding:4px 12px;border-bottom:1px solid #1e293b}
 .conG{margin:8px 0}.conG>summary{cursor:pointer;font-weight:700;font-size:13px;padding:8px 6px;background:#111c33;border-radius:8px;list-style:none;display:flex;justify-content:space-between}
@@ -831,6 +831,7 @@ body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not
     <div class="caBar"><input type="file" id="caFic" accept=".eml,.txt,message/rfc822,text/plain"><button id="caIdent" type="button">Identificar contactos</button><span id="caMsg" role="status"></span></div>
     <div id="caRes" style="display:none">
       <table id="caTab"><thead><tr><th></th><th>Grupo</th><th>Entidade</th><th>Função</th><th>Tipo</th><th>Nome</th><th>Telefone</th><th>Email</th><th>Estado</th></tr></thead><tbody></tbody></table>
+      <div id="caRem" style="display:none"></div>
       <div class="caBar" style="margin-top:8px"><button id="caAdd" type="button">Adicionar à lista</button><button id="caCopia" class="sec" type="button" title="Copia as linhas escolhidas, na ordem das colunas da folha, para colar no Excel">Copiar para colar no Excel</button><span id="caMsg2" role="status"></span></div>
     </div>
   </div>
@@ -1501,6 +1502,7 @@ function caNomeFun(seg){
   if(CA_ROLE.test(seg))return{fun:seg};
   return{};
 }
+CA.remOff=new Set();CA.rem=[];
 function caParse(texto){
   const rows=[],todosEm=(String(texto).match(CA_EM)||[]).map(e=>e.toLowerCase());
   caChunks(texto).forEach((ch,ci)=>{
@@ -1577,31 +1579,50 @@ function caDesenha(){
     const gv=r.grupo&&CA.G[r.grupo]?CA.G[r.grupo]:r.grupo;tr.querySelector('.g').value=gv||'';tr.querySelector('.t').value=r.tipo;});
   const dl=$('caEnts')||Object.assign(document.body.appendChild(document.createElement('datalist')),{id:'caEnts'});
   dl.innerHTML=[...new Set((CON.g||[]).flatMap(g=>g.contactos.map(c=>c.ent)).filter(Boolean))].map(e=>`<option value="${esc(e)}">`).join('');
+  caRemDesenha();
 }
 function caLe(){ // devolve o que está no ecrã (já com as correções do utilizador)
   return[...$('caTab').querySelectorAll('tbody tr')].map(tr=>{const r=CA.rows[tr.dataset.i];
     r.sel=tr.querySelector('.cs').checked;let g=tr.querySelector('.g').value;r.grupo=g;r.ent=tr.querySelector('.e').value.trim();r.fun=tr.querySelector('.f').value.trim();r.tipo=tr.querySelector('.t').value;
     r.nome=tr.querySelector('.n').value.trim();r.tel=tr.querySelector('.p').value.trim();r.email=tr.querySelector('.m').value.trim();return r})}
 function caAtualiza(){caLe();CA.rows.forEach(caCasa);const sel=document.activeElement;caDesenha();}
+const caRK=x=>[x.grupo,x.ent,x.nome,x.tel].join('|');
+/* contactos antigos das entidades que recebem pessoas novas: saem da lista (os que o email também indica ficam) */
+function caRemover(){
+  const T=caLinhas(true).filter(r=>r.grupo&&r.ent&&(r.tel||r.nome)),S=T.filter(r=>r.sel),out=[],vis=new Set();
+  S.forEach(r=>{const ek=r.grupo+'|'+caN(r.ent);if(vis.has(ek))return;vis.add(ek);
+    const g=(CON.g||[]).find(x=>x.nome===r.grupo);if(!g)return;
+    const novos=T.filter(x=>x.grupo===r.grupo&&caN(x.ent)===caN(r.ent));
+    g.contactos.forEach(c=>{if(caN(c.ent)!==caN(r.ent))return;
+      if(r.grupo===CA.G.ulpc&&!/coordenador/i.test(c.fun||''))return;
+      const d=caDig(c.tel);
+      if(novos.some(x=>(d&&(caDig(x.tel)===d||caDig(x.tel2)===d))||(c.nome&&caN(x.nome)===caN(c.nome))))return;
+      if(novos.some(x=>x.subst&&x.subst.nome===(c.nome||'')&&x.subst.tel===(c.tel||'')))return;
+      out.push({grupo:r.grupo,ent:c.ent,fun:c.fun||'',tipo:c.tipo||'',nome:c.nome||'',tel:c.tel||''})})});
+  return out}
+function caRemDesenha(){const R=caRemover(),el=$('caRem');CA.rem=R;
+  el.style.display=R.length?'':'none';
+  el.innerHTML=R.length?'<b>Serão eliminados da lista (substituídos pelos novos). Desmarque os que quer manter:</b>'+R.map((x,i)=>`<label><input type="checkbox" class="cr" data-i="${i}" ${CA.remOff.has(caRK(x))?'':'checked'}> ${esc(x.nome||'(sem nome)')} · ${esc(x.tipo)} · ${esc(x.ent)}${x.tel?' · '+esc(x.tel):''} <i>(${esc(x.grupo)})</i></label>`).join(''):''}
 function caMsg(t,c,id){const m=$(id||'caMsg');m.textContent=t||'';m.className=c||''}
 function caIdentifica(){
   const t=$('caTxt').value;if(!t.trim()){caMsg('Cole primeiro o texto do email.','er');return}
-  CA.rows=caParse(t);
+  CA.rows=caParse(t);CA.remOff=new Set();
   CA.rows.forEach(r=>{const gv=CA.G[r.grupo];r.grupo=gv||r.grupo||'';caCasa(r);r.sel=r.est!=='j'&&!!r.tel});
   $('caRes').style.display='';
   if(!CA.rows.length){$('caRes').style.display='none';caMsg('Não encontrei telefones neste texto. Confirme que colou a resposta (e não só o pedido).','er');return}
   caMsg(CA.rows.length+' contacto'+(CA.rows.length===1?'':'s')+' identificado'+(CA.rows.length===1?'':'s')+'. Confira cada linha: a identificação é automática e pode falhar.','ok');caMsg('','','caMsg2');caDesenha();
 }
-function caLinhas(){ // linhas escolhidas, com "Comissão e CCOM" desdobrado
-  const L=[];caLe().filter(r=>r.sel).forEach(r=>{(r.grupo==='com+ccom'?[CA.G.com,CA.G.ccom]:[r.grupo]).forEach(g=>{const c=Object.assign({},r,{grupo:g});caCasa(c);L.push(c)})});return L}
+function caLinhas(todas){ // linhas escolhidas (ou todas), com "Comissão e CCOM" desdobrado
+  const L=[];caLe().filter(r=>todas||r.sel).forEach(r=>{(r.grupo==='com+ccom'?[CA.G.com,CA.G.ccom]:[r.grupo]).forEach(g=>{const c=Object.assign({},r,{grupo:g});caCasa(c);L.push(c)})});return L}
 async function caAdiciona(){
   const L=caLinhas();if(!L.length){caMsg('Escolha pelo menos uma linha.','er','caMsg2');return}
   const mal=L.find(r=>!r.grupo||!r.ent||!r.tel);if(mal){caMsg('Falta grupo, entidade ou telefone numa das linhas escolhidas.','er','caMsg2');return}
   const j0=L.filter(r=>r.est==='j');if(j0.length&&!confirm(j0.length+' linha(s) já existe(m) na lista. Adicionar na mesma?'))return;
+  const rem=(CA.rem||[]).filter(x=>!CA.remOff.has(caRK(x))).map(x=>({grupo:x.grupo,entidade:x.ent,tipo:x.tipo,nome:x.nome,tel:x.tel}));
   caMsg('A guardar…','','caMsg2');
-  try{const j=await authPost({acao:'ct_adiciona',t:AUTH.s.t,linhas:L.map(r=>({grupo:r.grupo,entidade:r.ent,funcao:r.fun,tipo:r.tipo,nome:r.nome,tel:r.tel,tel2:r.tel2||'',email:r.email,substitui:r.subst||null,fonte:'email '+new Date().toISOString().slice(0,10)}))});
+  try{const j=await authPost({acao:'ct_adiciona',t:AUTH.s.t,remover:rem,linhas:L.map(r=>({grupo:r.grupo,entidade:r.ent,funcao:r.fun,tipo:r.tipo,nome:r.nome,tel:r.tel,tel2:r.tel2||'',email:r.email,substitui:r.subst||null,fonte:'email '+new Date().toISOString().slice(0,10)}))});
     if(j&&j.erro==='sessao'){sessaoExpirada();return}
-    if(j&&j.ok){caMsg((j.adicionadas||0)+' adicionada(s), '+(j.atualizadas||0)+' atualizada(s). A lista foi atualizada.','ok','caMsg2');$('caTxt').value='';$('caRes').style.display='none';caMsg('','','caMsg');conCarrega();return}
+    if(j&&j.ok){caMsg((j.adicionadas||0)+' adicionada(s), '+(j.atualizadas||0)+' atualizada(s)'+(j.eliminadas?', '+j.eliminadas+' eliminada(s)':'')+'. A lista foi atualizada.','ok','caMsg2');$('caTxt').value='';$('caRes').style.display='none';caMsg('','','caMsg');conCarrega();return}
     caMsg(j&&j.erro==='sem_permissao'?'Esta conta não pode alterar a lista de contactos.':'O servidor ainda não tem a função de adicionar contactos ('+((j&&j.erro)||'sem resposta')+'). Use "Copiar para colar no Excel".','er','caMsg2');
   }catch(e){caMsg('Sem ligação ao servidor. Use "Copiar para colar no Excel" e cole no ficheiro.','er','caMsg2')}
 }
@@ -1628,7 +1649,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('caOv').classList
 $('caIdent').onclick=caIdentifica;$('caAdd').onclick=caAdiciona;$('caCopia').onclick=caCopia;
 $('caFic').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(/\.msg$/i.test(f.name)){caMsg('Os ficheiros .msg não se leem no navegador: abra o email e copie o texto para a caixa.','er');return}
   const raw=await f.text();$('caTxt').value=/\.eml$/i.test(f.name)?caEml(raw):raw;caIdentifica()};
-$('caTab').addEventListener('change',e=>{if(e.target.matches('.g,.e,.t,.p'))caAtualiza()});
+$('caTab').addEventListener('change',e=>{if(e.target.matches('.g,.e,.t,.p,.cs'))caAtualiza()});
+$('caRem').addEventListener('change',e=>{if(!e.target.matches('.cr'))return;const x=CA.rem[+e.target.dataset.i];if(!x)return;e.target.checked?CA.remOff.delete(caRK(x)):CA.remOff.add(caRK(x))});
 function eqAplicar(){
   if(eqTerreno()!==EQ_TERRENO0){location.reload();return}
   document.body.classList.toggle('terreno',EQ_TERRENO0);
