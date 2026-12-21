@@ -41,7 +41,17 @@ function ctFicheiro_() {
   if (!f) throw new Error('Não encontrei o ficheiro ' + CT_CFG.FICHEIRO + ' no Drive.');
   return f;
 }
-function ctFolhaId_() { return PropertiesService.getScriptProperties().getProperty(CT_CFG.PROP_FOLHA) || ''; }
+/** ID da folha Google. Colar aqui o ID (o texto entre /d/ e /edit no endereço da folha), dentro das aspas.
+ *  Alternativa: executar uma vez definirContactosId() (abaixo), que o guarda nas propriedades do script. */
+const CT_FOLHA_ID = '';
+function ctFolhaId_() { return CT_FOLHA_ID || PropertiesService.getScriptProperties().getProperty(CT_CFG.PROP_FOLHA) || ''; }
+/** Opcional: escrever o ID na linha de baixo e executar uma vez (o ecrã de propriedades não deixa acrescentar quando há mais de 50). */
+function definirContactosId() {
+  const id = 'COLAR_AQUI_O_ID';
+  if (id === 'COLAR_AQUI_O_ID') throw new Error('Substitua COLAR_AQUI_O_ID pelo ID da folha.');
+  PropertiesService.getScriptProperties().setProperty(CT_CFG.PROP_FOLHA, id);
+  Logger.log('CONTACTOS_ID guardado.');
+}
 
 /* ---------- Leitura de um .xlsx sem serviços avançados (o .xlsx é um zip de XML) ---------- */
 const ctEnt_ = s => String(s).replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
