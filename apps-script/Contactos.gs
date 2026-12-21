@@ -7,10 +7,9 @@
  *  1. No projeto Apps Script do painel (conta da Proteção Civil): Ficheiros › + › Script, chamar-lhe Contactos, colar este conteúdo.
  *  2. Definições do projeto › Propriedades do script › acrescentar CONTACTOS_ID = o ID da folha
  *     (o texto entre /d/ e /edit no endereço da folha de contactos).
- *  3. No doPost do Auth.gs, ao lado das outras ações (equipas, estados…), acrescentar duas linhas:
- *       if (o.acao === 'ct_lista' || o.acao === 'ct_adiciona') { return json_(ctResponde_(o, SESSAO)); }
- *     em que SESSAO é o objeto da sessão já validada pelo token o.t (o mesmo que as outras ações usam) e json_ é a função
- *     que devolve JSON. Se os nomes forem outros no Auth.gs, usar os desse ficheiro.
+ *  3. No doPost do Auth.gs (onde o painel envia os pedidos POST), ao lado das outras ações, acrescentar:
+ *       if (o.acao === 'ct_lista' || o.acao === 'ct_adiciona') { return authJson_(ctResponde_(o, authDeToken_(o.t))); }
+ *     authDeToken_ e authJson_ são as funções que o doGet já usa para validar a sessão e devolver JSON; "o" é o pedido já lido do corpo.
  *  4. Implementar > Gerir implementações > Editar > Nova versão (o painel continua a usar o mesmo endereço).
  *
  * A folha tem os separadores: Contactos (A Grupo, B Entidade, C Função, D Tipo, E Nome, F Telefone, G Tel. alt., H Email,
