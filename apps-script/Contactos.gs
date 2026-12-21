@@ -13,7 +13,8 @@
  * Separadores:
  *   - "Contactos": Grupo | Entidade | Função ou cargo | Tipo | Nome | Telefone | Telefone alternativo | Email | Notas | Ordem | A confirmar
  *   - "Acessos":   Grupo | Perfis que veem o grupo (CORMPC, SMPC, CCOM, CMPC, ULPC, EQUIPAS) | Ordem
- *   - "Alterações" (criado aqui, se faltar): registo das linhas acrescentadas ou atualizadas pelo painel.
+ *   - "Registo do painel" (criado aqui, se faltar): registo das linhas acrescentadas ou atualizadas pelo painel.
+ *     Os outros separadores (Leia-me, A confirmar, Alterações…) não são tocados.
  * Outros separadores e colunas a mais são ignorados.
  *
  * O painel mostra as alterações em até 5 minutos (ou logo, executando limparCacheContactos()).
@@ -160,7 +161,7 @@ function contactosPost_(o) {
 /**
  * ct_adiciona — o botão "＋ Adicionar de email" do painel. Só administrador, CORMPC e SMPC, e só com a folha Google (CONTACTOS_ID).
  * linhas: { grupo, entidade, funcao, tipo, nome, tel, tel2, email, substitui:{ent,tipo,nome,tel}|null, fonte }
- * Acrescenta ou atualiza a linha no separador "Contactos", tira a marca "a confirmar" e regista em "Alterações".
+ * Acrescenta ou atualiza a linha no separador "Contactos", tira a marca "a confirmar" e regista em "Registo do painel".
  */
 function ctAdiciona_(o, a) {
   if (!(a.admin || a.id === 'CORMPC' || a.id === 'SMPC')) return { ok: false, erro: 'sem_permissao' };
@@ -175,8 +176,8 @@ function ctAdiciona_(o, a) {
   try {
     const ss = SpreadsheetApp.openById(id), sh = ss.getSheetByName('Contactos');
     if (!sh) return { ok: false, erro: 'A folha não tem o separador "Contactos".' };
-    let log = ss.getSheetByName('Alterações');
-    if (!log) { log = ss.insertSheet('Alterações'); log.appendRow(['Data', 'Entidade', 'Grupo', 'Campo', 'Valor anterior', 'Valor novo', 'Fonte']); }
+    let log = ss.getSheetByName('Registo do painel');
+    if (!log) { log = ss.insertSheet('Registo do painel'); log.appendRow(['Data', 'Entidade', 'Grupo', 'Campo', 'Valor anterior', 'Valor novo', 'Fonte']); }
     const hoje = Utilities.formatDate(new Date(), 'Europe/Lisbon', 'yyyy-MM-dd');
     let add = 0, upd = 0;
     linhas.forEach(L => {
