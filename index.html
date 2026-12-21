@@ -423,6 +423,19 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 #conBox{background:#0f172a;border:1px solid #334155;border-radius:12px;width:min(980px,97vw);height:min(92vh,900px);display:flex;flex-direction:column;overflow:hidden}
 #conBox .rh{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #334155;flex-wrap:wrap}#conBox h3{margin:0;font-size:15px;flex:1 1 auto}
 #conBox #conFecha{background:none;border:0;color:#e2e8f0;font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+#conBox #conAdd{font-size:12px}
+#caOv{position:fixed;inset:0;background:rgba(2,6,23,.82);z-index:10004;display:none;align-items:center;justify-content:center}#caOv.on{display:flex}
+#caBox{background:#0f172a;border:1px solid #334155;border-radius:12px;width:min(1180px,98vw);height:min(94vh,900px);display:flex;flex-direction:column;overflow:hidden}
+#caBox .rh{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #334155;flex-wrap:wrap}#caBox h3{margin:0;font-size:15px;flex:1 1 auto}
+#caBox #caFecha{background:none;border:0;color:#e2e8f0;font-size:26px;line-height:1;cursor:pointer;padding:0 4px}
+#caCorpo{padding:10px 12px;overflow:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:8px;font-size:13px}
+#caTxt{width:100%;min-height:150px;resize:vertical;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px;font:12px/1.4 system-ui,sans-serif}
+#caCorpo .caBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#caTab{width:100%;border-collapse:collapse;font-size:12px}#caTab th{text-align:left;color:#94a3b8;font-weight:600;padding:3px 4px;white-space:nowrap}
+#caTab td{padding:2px 3px;vertical-align:top}#caTab input[type=text],#caTab select{width:100%;min-width:80px;background:#020617;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px;font-size:12px}
+#caTab input.e,#caTab input.f{min-width:160px}#caTab select.g{min-width:150px}#caTab tr.falta select.g{border-color:#f59e0b}#caTab tr.ja{opacity:.55}
+#caTab .est{font-size:11px;white-space:nowrap}#caTab .est.n{color:#4ade80}#caTab .est.s{color:#fbbf24}#caTab .est.j{color:#94a3b8}
+#caMsg{font-size:12px;min-height:16px}#caMsg.er{color:#f87171}#caMsg.ok{color:#4ade80}
 #conBusca{flex:1 1 220px;background:#0b1220;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;min-width:0}
 #conCorpo{overflow:auto;padding:8px 12px 16px;flex:1}#conEstado{font-size:12px;color:#94a3b8;padding:4px 12px;border-bottom:1px solid #1e293b}
 .conG{margin:8px 0}.conG>summary{cursor:pointer;font-weight:700;font-size:13px;padding:8px 6px;background:#111c33;border-radius:8px;list-style:none;display:flex;justify-content:space-between}
@@ -803,9 +816,21 @@ body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not
   </div>
 </div></div>
 <div id="conOv" role="dialog" aria-modal="true" aria-labelledby="conTit"><div id="conBox">
-  <div class="rh"><h3 id="conTit">Contactos</h3><input id="conBusca" type="search" placeholder="Procurar nome, entidade ou função" autocomplete="off"><button id="conEdita" class="sec" type="button" style="display:none">Editar lista</button><button id="conFecha" type="button" title="Fechar (Esc)">×</button></div>
+  <div class="rh"><h3 id="conTit">Contactos</h3><input id="conBusca" type="search" placeholder="Procurar nome, entidade ou função" autocomplete="off"><button id="conAdd" class="sec" type="button" style="display:none" title="Cole ou carregue o email de resposta de uma entidade: o painel identifica os contactos">＋ Adicionar de email</button><button id="conEdita" class="sec" type="button" style="display:none">Editar lista</button><button id="conFecha" type="button" title="Fechar (Esc)">×</button></div>
   <div id="conEstado"></div>
   <div id="conCorpo"></div>
+</div></div>
+<div id="caOv" role="dialog" aria-modal="true" aria-labelledby="caTit"><div id="caBox">
+  <div class="rh"><h3 id="caTit">Adicionar contactos a partir de um email</h3><button id="caFecha" type="button" title="Fechar (Esc)">×</button></div>
+  <div id="caCorpo">
+    <div>Cole o texto do email de resposta (pode colar a conversa toda; a parte que enviou é ignorada) ou carregue um ficheiro .eml. O painel propõe os contactos; confira e corrija antes de adicionar.</div>
+    <textarea id="caTxt" placeholder="Cole aqui o email da entidade…" spellcheck="false"></textarea>
+    <div class="caBar"><input type="file" id="caFic" accept=".eml,.txt,message/rfc822,text/plain"><button id="caIdent" type="button">Identificar contactos</button><span id="caMsg" role="status"></span></div>
+    <div id="caRes" style="display:none">
+      <table id="caTab"><thead><tr><th></th><th>Grupo</th><th>Entidade</th><th>Função</th><th>Tipo</th><th>Nome</th><th>Telefone</th><th>Email</th><th>Estado</th></tr></thead><tbody></tbody></table>
+      <div class="caBar" style="margin-top:8px"><button id="caAdd" type="button">Adicionar à lista</button><button id="caCopia" class="sec" type="button" title="Copia as linhas escolhidas, na ordem das colunas da folha, para colar no Excel">Copiar para colar no Excel</button><span id="caMsg2" role="status"></span></div>
+    </div>
+  </div>
 </div></div>
 <div id="msgOv" role="dialog" aria-modal="true" aria-labelledby="msgTit"><div id="msgBox">
   <div class="rh"><h3 id="msgTit">Mensagens de aviso (SMS e WhatsApp)</h3><button id="msgFecha" title="Fechar (Esc)">×</button></div>
@@ -1432,7 +1457,7 @@ function conDesenha(){
   const G=(CON.g||[]).map(g=>({nome:g.nome,c:g.contactos.filter(c=>!q||nrm([c.nome,c.ent,c.fun,c.tipo,c.notas,g.nome].join(' ')).includes(q)||String(c.tel+c.tel2).replace(/\D/g,'').includes(q.replace(/\D/g,'')||'§'))})).filter(g=>g.c.length);
   const dt=CON.lido?new Date(CON.lido).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
   $('conEstado').textContent=(CON.cache?'Lista guardada neste aparelho':'Lista atualizada')+(dt?' · lida às '+dt:'')+' · toque num número para ligar'+(CON.cache?' · sem ligação ao servidor':'');
-  $('conEdita').style.display=CON.url?'':'none';
+  $('conEdita').style.display=CON.url?'':'none';$('conAdd').style.display=caPode()?'':'none';
   if(!G.length){$('conCorpo').innerHTML=`<div class="vazio">${(CON.g||[]).length?'Nenhum contacto encontrado.':'Ainda não há contactos para este perfil.'}</div>`;return}
   const abre=!!q||G.reduce((n,g)=>n+g.c.length,0)<=60||G.length===1;
   const tipo=t=>t?`<span class="ct ${/^repres/i.test(t)?'rep':/^subst/i.test(t)?'sub':''}">${esc(t)}</span>`:'';
@@ -1447,6 +1472,160 @@ $('conOv').addEventListener('click',e=>{if(e.target.id==='conOv')$('conOv').clas
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('conOv').classList.contains('on'))$('conOv').classList.remove('on')});
 $('conBusca').oninput=conDesenha;
 $('conEdita').onclick=()=>{if(CON.url)window.open(CON.url,'_blank','noopener')};
+/* ============ Adicionar contactos a partir do email de resposta de uma entidade ============
+   O texto é lido NO NAVEGADOR (nada vai para fora); o painel só propõe linhas, que o utilizador confere.
+   Só grava na lista quem é administrador, CorMPC ou SMPC (o Apps Script volta a verificar). */
+const CA={G:{com:'Comissão Municipal de Proteção Civil',ccom:'Centro de Coordenação Operacional Municipal (CCOM)',ulpc:'Unidades Locais de Proteção Civil (ULPC)',fogos:'Comissão Municipal de Gestão Integrada de Fogos Rurais'},
+  ASSEMB:'Representante das juntas de freguesia a designar pela assembleia municipal',rows:[]};
+const caPode=()=>!!(AUTH.s&&(AUTH.s.admin||CFG.RP_PERFIS.includes(bfId())));
+const caN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const caDig=t=>String(t||'').replace(/\D/g,'').replace(/^351(?=\d{9}$)/,'');
+const CA_PH=/(?:\+?351[\s.-]?)?(?<!\d)([29]\d{2})[\s.-]?(\d{3})[\s.-]?(\d{3})(?!\d)/g;
+const CA_EM=/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+const CA_ROLE=/\b(presidente|diretor|director|coordenador|comandante|subcomandante|chefe|tesoureir[oa]|secret[aá]ri[oa]|vogal|vereador|delegad[oa]|respons[aá]vel|adjunto|t[eé]cnic[oa]|inspetor|oficial|gestor|enfermeir[oa]|m[eé]dic[oa]|capit[aã]o|major|coronel)\b/i;
+const CA_NOME='[A-ZÀ-Ý][\\p{L}\'’-]*(?:\\s+(?:(?:de|da|do|dos|das|e)\\s+)?[A-ZÀ-Ý][\\p{L}\'’-]*){0,5}';
+function caChunks(t){
+  const L=String(t||'').replace(/\r/g,'').split('\n').map(l=>l.replace(/^\s*(>\s*)+/,'')),ch=[[]];
+  for(const l of L){if(/^\s*(De|From)\s*:/i.test(l)||/escreveu\s*\(|\bescreveu\s*:|\bwrote\s*:/i.test(l)||/^\s*-{2,}\s*(Mensagem|Original|Forwarded)/i.test(l))ch.push([]);ch[ch.length-1].push(l)}
+  return ch.map(a=>a.join('\n')).filter(c=>!/encarrega-me o Exmo|Ap[oó]s valida[cç][aã]o superior/i.test(c));
+}
+function caNomeFun(seg){
+  seg=seg.replace(/[\s:;.,]+$/,'').trim();if(!seg)return{};
+  const T=new RegExp('\\b(Dr|Dra|Eng|Arq|Prof|Sr|Sra|Exmo|Exma)\\.?(?:[ºªa]\\.?)?\\s+('+CA_NOME+')','u'),m=seg.match(T);
+  if(m){const pre=seg.slice(0,m.index).replace(/[,\s]+$/,'').trim();return{nome:(/^(Dr|Dra|Eng|Arq|Prof)/i.test(m[1])?m[1].replace(/\.?$/,'.')+' ':'')+m[2].trim(),fun:CA_ROLE.test(pre)?pre:''}}
+  const w=seg.split(/\s+/);
+  if(!CA_ROLE.test(seg)&&!/[\d@]/.test(seg)&&w.length>=2&&w.length<=7&&/^[A-ZÀ-Ý]/.test(seg)&&w.every(x=>/^[A-ZÀ-Ý]/.test(x)||/^(de|da|do|dos|das|e)$/i.test(x)))return{nome:seg};
+  if(CA_ROLE.test(seg))return{fun:seg};
+  return{};
+}
+function caParse(texto){
+  const rows=[],todosEm=(String(texto).match(CA_EM)||[]).map(e=>e.toLowerCase());
+  caChunks(texto).forEach((ch,ci)=>{
+    const st={tipo:'',tipoSet:false,grupo:'',ent:'',entFixa:false,fun:'',nome:'',fim:false};
+    const pt=ch.match(/ponto\s+([abc])\)/i);if(pt)st.grupo={a:'com',b:'fogos',c:'ccom'}[pt[1].toLowerCase()];
+    const assemb=/eleit[oa][^.]*assembleia|representante dos presidentes/i.test(ch);
+    const empurra=(tels,em)=>{
+      rows.push({chunk:ci,grupo:st.grupo,ent:st.ent,fun:st.fun,tipo:st.tipo||'Representante',tipoSet:st.tipoSet,nome:st.nome,tel:tels[0]||'',tel2:tels[1]||'',email:em||''});
+      st.nome='';st.tipo='';st.tipoSet=false;st.fun=st.grupo==='ulpc'?'Coordenador da ULPC':'';
+    };
+    const lin=s=>{
+      s=s.replace(/<[^>]*>/g,' ').replace(/^[\s*•·\-–]+/,'').replace(/\s+/g,' ').trim();
+      if(!s||st.fim)return;
+      if(/^(De|Para|Cc|Assunto|Enviada|Data|From|To|Subject|Sent)\s*:/i.test(s))return;
+      if(/^(com os melhores |com os meus |melhores |atenciosamente|cumprimentos|sem outro assunto)/i.test(s)){st.fim=true;return}
+      if(/\bULPC\b|Unidade Local/i.test(s)){
+        st.grupo='ulpc';const m=s.match(/(?:ULPC|Prote[cç][aã]o Civil)\s+(?:de |do |da )([^,.:;–—]+?)(?=\s*(?:,|\.|:|;|–|—|$)|\s+(?:mant|seguindo|indic|é\s|foi\s))/i);
+        if(m){st.ent='ULPC '+m[1].replace(/\s+-\s+.*$/,'').trim();st.entFixa=true}
+        st.fun='Coordenador da ULPC';if(!st.tipoSet)st.tipo='Representante';
+      }else if(/\bCCOM\b|CCMO|Centro de Coordena[cç][aã]o Operacional/i.test(s)){if(st.grupo==='ulpc'){st.ent='';st.entFixa=false;st.fun=''}st.grupo='ccom'}
+      else if(/Fogos Rurais|CMGIFR|SGIFR/i.test(s)){if(st.grupo==='ulpc'){st.ent='';st.entFixa=false;st.fun=''}st.grupo='fogos'}
+      else if(/Comiss[aã]o Municipal/i.test(s)){if(st.grupo==='ulpc'){st.ent='';st.entFixa=false;st.fun=''}st.grupo='com'}
+      if(st.grupo==='com'&&assemb){st.ent=CA.ASSEMB;st.entFixa=true}
+      let m=s.match(/^(?:entidade|servi[cç]o|entidade\s*\/\s*servi[cç]o)\s*:\s*(.+)$/i);if(m){st.ent=m[1].trim();st.entFixa=true;return}
+      m=s.match(/^(fun[cç][aã]o|cargo)\s*:\s*(.+)$/i);if(m){st.fun=m[2].replace(/[;.]+$/,'').trim();return}
+      m=s.match(/^nome\s*:\s*(.+)$/i);if(m){st.nome=m[1].replace(/[;.]+$/,'').trim();return}
+      const tp=s.match(/\b(suplente|substituto|representante)\b/i);if(tp){st.tipo=/^r/i.test(tp[1])?'Representante':'Substituto';st.tipoSet=true}
+      m=s.match(/^(representante|suplente|substituto|coordenador|respons[aá]vel)\b[^:]*:\s*(.*)$/i);
+      if(m){if(/^coord/i.test(m[1])&&!st.fun)st.fun=st.grupo==='ulpc'?'Coordenador da ULPC':'Coordenador';s=m[2].trim();if(!s)return}
+      if(!st.entFixa&&st.grupo!=='ulpc'){const j=s.match(/Junta de Freguesia\s+(?:de |da |do |das |dos )?([A-ZÀ-Ý][^–—;:]*?)(?=\s+-\s|\s*[–—;:]|\s+(?:contact|telef)|\s*$)/u);if(j)st.ent='Junta de Freguesia de '+j[1].trim()}
+      const ph=[...s.matchAll(CA_PH)],em=(s.match(CA_EM)||[])[0]||'';
+      if(!ph.length){
+        if(/^(como |boa |bom |segue|em resposta|na sequ|relativamente|mais informamos|para |sem outro)/i.test(s)||/[,:]\s*$/.test(s)&&s.split(' ').length>4)return;
+        const r=caNomeFun(s.replace(/@\S+/g,''));if(r.nome&&!CA_ROLE.test(s.replace(r.nome,'')))st.nome=r.nome;else if(r.nome){st.nome=r.nome;if(r.fun)st.fun=r.fun}
+        return;
+      }
+      let t=s.replace(CA_PH,' ').replace(CA_EM,' ').replace(/\b(contacto|contato|telefone|telem[oó]vel|tlm|tel)(?![A-Za-zÀ-ÿ])\.?\s*:?/gi,' ').replace(/^.*?\b(?:foi eleit[oa]|indico como|indica-se|indicamos)\s*(?:como\s+\w+\s*)?[:\-]?\s*/i,'').replace(/[\s\-–—]+$/,'').trim();
+      let segs=t.split(/\s+[-–—]\s+|;/).map(x=>x.trim()).filter(Boolean);
+      if(segs.length===1&&/,/.test(segs[0]))segs=segs[0].split(',').map(x=>x.trim()).filter(Boolean);
+      let nome='',fun='';
+      segs.forEach(g=>{const r=caNomeFun(g);if(r.nome&&!nome)nome=r.nome;if(r.fun&&!fun&&!(r.nome&&r.fun===undefined))fun=r.fun});
+      if(nome)st.nome=nome;if(fun)st.fun=fun;
+      empurra(ph.slice(0,2).map(x=>x[1]+' '+x[2]+' '+x[3]),em);
+    };
+    ch.split('\n').forEach(lin);
+  });
+  // junta as linhas do mesmo nome (a mensagem mais recente manda no telefone) e preenche emails pela caixa de correio
+  const out=[];rows.sort((a,b)=>a.chunk-b.chunk).forEach(r=>{
+    const k=r.nome&&out.find(o=>caN(o.nome)===caN(r.nome));
+    if(k){['grupo','ent','fun','email','tel2'].forEach(c=>{if(!k[c]&&r[c])k[c]=r[c]});if(!k.tipoSet&&r.tipoSet){k.tipo=r.tipo;k.tipoSet=true}}else out.push(r)});
+  out.forEach(r=>{if(!r.email&&r.nome){const tk=caN(r.nome.replace(/^(dr|dra|eng|arq|prof)\.?\s/i,'')).split(' ').filter(x=>x.length>2);
+    if(tk.length>=2){const e=todosEm.find(e=>{const l=caN(e.split('@')[0]);return l.includes(caN(tk[0]))&&l.includes(caN(tk[tk.length-1]))});if(e)r.email=e}}});
+  return out;
+}
+/* compara com a lista que o painel já tem: já existe / substitui / novo */
+function caCasa(r){
+  const gs=(CON.g||[]),gn=r.grupo==='com+ccom'?CA.G.com:(CA.G[r.grupo]||r.grupo),g=gs.find(x=>x.nome===gn),d=caDig(r.tel);
+  r.est='n';r.subst=null;r.estTxt='Novo';
+  if(g&&d&&g.contactos.some(c=>caDig(c.tel)===d||caDig(c.tel2)===d)){r.est='j';r.estTxt='Já existe';return}
+  if(g&&r.ent){const ent=g.contactos.find(c=>caN(c.ent)===caN(r.ent));if(ent&&r.ent!==ent.ent)r.ent=ent.ent;
+    const ig=g.contactos.filter(c=>caN(c.ent)===caN(r.ent)&&(!r.tipo||c.tipo===r.tipo)&&(r.grupo!=='ulpc'||/coordenador/i.test(c.fun||'')));
+    if(ig.length){const c=ig[0];r.est='s';r.subst={nome:c.nome||'',tel:c.tel||'',tipo:c.tipo||'',ent:c.ent};r.estTxt='Substitui '+(c.nome||c.ent)+(c.tel?' ('+c.tel+')':'')}}
+}
+function caDesenha(){
+  const gs=[...new Set([...Object.values(CA.G),...(CON.g||[]).map(g=>g.nome)])];
+  const opt=(v,l)=>`<option value="${esc(v)}">${esc(l||v)}</option>`;
+  $('caTab').querySelector('tbody').innerHTML=CA.rows.map((r,i)=>`<tr class="${!r.grupo?'falta':''}${r.est==='j'?' ja':''}" data-i="${i}"><td><input type="checkbox" class="cs" ${r.sel?'checked':''} title="Incluir"></td>
+  <td><select class="g"><option value="">— escolher —</option>${opt('com+ccom','Comissão e CCOM (2 linhas)')}${gs.map(n=>opt(n)).join('')}</select></td>
+  <td><input type="text" class="e" list="caEnts" value="${esc(r.ent)}"></td><td><input type="text" class="f" value="${esc(r.fun)}"></td>
+  <td><select class="t">${['Representante','Substituto','Ponto de contacto','Geral'].map(x=>opt(x)).join('')}</select></td>
+  <td><input type="text" class="n" value="${esc(r.nome)}"></td><td><input type="text" class="p" value="${esc(r.tel)}"></td><td><input type="text" class="m" value="${esc(r.email)}"></td>
+  <td class="est ${r.est}">${esc(r.estTxt||'')}</td></tr>`).join('');
+  $('caTab').querySelectorAll('tbody tr').forEach(tr=>{const r=CA.rows[tr.dataset.i];
+    const gv=r.grupo&&CA.G[r.grupo]?CA.G[r.grupo]:r.grupo;tr.querySelector('.g').value=gv||'';tr.querySelector('.t').value=r.tipo;});
+  const dl=$('caEnts')||Object.assign(document.body.appendChild(document.createElement('datalist')),{id:'caEnts'});
+  dl.innerHTML=[...new Set((CON.g||[]).flatMap(g=>g.contactos.map(c=>c.ent)).filter(Boolean))].map(e=>`<option value="${esc(e)}">`).join('');
+}
+function caLe(){ // devolve o que está no ecrã (já com as correções do utilizador)
+  return[...$('caTab').querySelectorAll('tbody tr')].map(tr=>{const r=CA.rows[tr.dataset.i];
+    r.sel=tr.querySelector('.cs').checked;let g=tr.querySelector('.g').value;r.grupo=g;r.ent=tr.querySelector('.e').value.trim();r.fun=tr.querySelector('.f').value.trim();r.tipo=tr.querySelector('.t').value;
+    r.nome=tr.querySelector('.n').value.trim();r.tel=tr.querySelector('.p').value.trim();r.email=tr.querySelector('.m').value.trim();return r})}
+function caAtualiza(){caLe();CA.rows.forEach(caCasa);const sel=document.activeElement;caDesenha();}
+function caMsg(t,c,id){const m=$(id||'caMsg');m.textContent=t||'';m.className=c||''}
+function caIdentifica(){
+  const t=$('caTxt').value;if(!t.trim()){caMsg('Cole primeiro o texto do email.','er');return}
+  CA.rows=caParse(t);
+  CA.rows.forEach(r=>{const gv=CA.G[r.grupo];r.grupo=gv||r.grupo||'';caCasa(r);r.sel=r.est!=='j'&&!!r.tel});
+  $('caRes').style.display='';
+  if(!CA.rows.length){$('caRes').style.display='none';caMsg('Não encontrei telefones neste texto. Confirme que colou a resposta (e não só o pedido).','er');return}
+  caMsg(CA.rows.length+' contacto'+(CA.rows.length===1?'':'s')+' identificado'+(CA.rows.length===1?'':'s')+'. Confira cada linha: a identificação é automática e pode falhar.','ok');caMsg('','','caMsg2');caDesenha();
+}
+function caLinhas(){ // linhas escolhidas, com "Comissão e CCOM" desdobrado
+  const L=[];caLe().filter(r=>r.sel).forEach(r=>{(r.grupo==='com+ccom'?[CA.G.com,CA.G.ccom]:[r.grupo]).forEach(g=>{const c=Object.assign({},r,{grupo:g});caCasa(c);L.push(c)})});return L}
+async function caAdiciona(){
+  const L=caLinhas();if(!L.length){caMsg('Escolha pelo menos uma linha.','er','caMsg2');return}
+  const mal=L.find(r=>!r.grupo||!r.ent||!r.tel);if(mal){caMsg('Falta grupo, entidade ou telefone numa das linhas escolhidas.','er','caMsg2');return}
+  const j0=L.filter(r=>r.est==='j');if(j0.length&&!confirm(j0.length+' linha(s) já existe(m) na lista. Adicionar na mesma?'))return;
+  caMsg('A guardar…','','caMsg2');
+  try{const j=await authPost({acao:'ct_adiciona',t:AUTH.s.t,linhas:L.map(r=>({grupo:r.grupo,entidade:r.ent,funcao:r.fun,tipo:r.tipo,nome:r.nome,tel:r.tel,tel2:r.tel2||'',email:r.email,substitui:r.subst||null,fonte:'email '+new Date().toISOString().slice(0,10)}))});
+    if(j&&j.erro==='sessao'){sessaoExpirada();return}
+    if(j&&j.ok){caMsg((j.adicionadas||0)+' adicionada(s), '+(j.atualizadas||0)+' atualizada(s). A lista foi atualizada.','ok','caMsg2');$('caTxt').value='';$('caRes').style.display='none';caMsg('','','caMsg');conCarrega();return}
+    caMsg(j&&j.erro==='sem_permissao'?'Esta conta não pode alterar a lista de contactos.':'O servidor ainda não tem a função de adicionar contactos ('+((j&&j.erro)||'sem resposta')+'). Use "Copiar para colar no Excel".','er','caMsg2');
+  }catch(e){caMsg('Sem ligação ao servidor. Use "Copiar para colar no Excel" e cole no ficheiro.','er','caMsg2')}
+}
+async function caCopia(){
+  const L=caLinhas();if(!L.length){caMsg('Escolha pelo menos uma linha.','er','caMsg2');return}
+  const tsv=L.map(r=>[r.grupo,r.ent,r.fun,r.tipo,r.nome,r.tel,r.tel2||'',r.email,'','',''].map(x=>String(x||'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+  try{await navigator.clipboard.writeText(tsv);caMsg(L.length+' linha(s) copiada(s). Cole na folha Contactos (colunas A a K).','ok','caMsg2')}catch(e){prompt('Copie as linhas (Ctrl+C):',tsv)}
+}
+function caEml(raw){ // .eml simples: cabeçalhos + texto simples (decodifica quoted-printable e base64)
+  const sep=raw.search(/\r?\n\r?\n/);if(sep<0)return raw;const cab=raw.slice(0,sep).replace(/\r?\n[ \t]+/g,' '),corpo=raw.slice(sep).replace(/^\s+/,'');
+  const dec=(txt,enc,cs)=>{try{if(/base64/i.test(enc)){const b=atob(txt.replace(/\s+/g,''));return new TextDecoder(cs||'utf-8').decode(Uint8Array.from(b,c=>c.charCodeAt(0)))}
+    if(/quoted-printable/i.test(enc)){const b=txt.replace(/=\r?\n/g,'').replace(/=([0-9A-F]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));return new TextDecoder(cs||'utf-8').decode(Uint8Array.from(b,c=>c.charCodeAt(0)))}}catch(e){}return txt};
+  const hd=(c,n)=>(c.match(new RegExp('^'+n+':\\s*(.*)$','im'))||[])[1]||'';
+  const bd=hd(cab,'Content-Type').match(/boundary="?([^";]+)"?/i);let txt='';
+  if(bd){for(const p of corpo.split('--'+bd[1])){const i=p.search(/\r?\n\r?\n/);if(i<0)continue;const pc=p.slice(0,i).replace(/\r?\n[ \t]+/g,' ');
+    if(/text\/plain/i.test(pc)){txt=dec(p.slice(i).trim(),hd(pc,'Content-Transfer-Encoding'),(pc.match(/charset="?([\w-]+)/i)||[])[1]);break}}}
+  else txt=dec(corpo,hd(cab,'Content-Transfer-Encoding'),(hd(cab,'Content-Type').match(/charset="?([\w-]+)/i)||[])[1]);
+  return 'De: '+hd(cab,'From')+'\nAssunto: '+hd(cab,'Subject')+'\n\n'+(txt||corpo)+'\n'+(hd(cab,'Cc')?'Cc: '+hd(cab,'Cc'):'');
+}
+$('conAdd').onclick=()=>{$('caTxt').value='';$('caRes').style.display='none';caMsg('');$('caOv').classList.add('on');setTimeout(()=>$('caTxt').focus(),50)};
+$('caFecha').onclick=()=>$('caOv').classList.remove('on');
+$('caOv').addEventListener('click',e=>{if(e.target.id==='caOv')$('caOv').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('caOv').classList.contains('on')){$('caOv').classList.remove('on');e.stopImmediatePropagation()}},true);
+$('caIdent').onclick=caIdentifica;$('caAdd').onclick=caAdiciona;$('caCopia').onclick=caCopia;
+$('caFic').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(/\.msg$/i.test(f.name)){caMsg('Os ficheiros .msg não se leem no navegador: abra o email e copie o texto para a caixa.','er');return}
+  const raw=await f.text();$('caTxt').value=/\.eml$/i.test(f.name)?caEml(raw):raw;caIdentifica()};
+$('caTab').addEventListener('change',e=>{if(e.target.matches('.g,.e,.t,.p'))caAtualiza()});
 function eqAplicar(){
   if(eqTerreno()!==EQ_TERRENO0){location.reload();return}
   document.body.classList.toggle('terreno',EQ_TERRENO0);

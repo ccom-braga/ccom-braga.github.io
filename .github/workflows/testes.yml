@@ -15,3 +15,4 @@ jobs:
       - run: python3 testes/logistica.py
       - run: python3 testes/primeira_entrada.py
       - run: python3 testes/posit.py
+      - run: python3 testes/contactos_email.py
