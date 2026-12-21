@@ -1,64 +1,171 @@
 /**
- * Contactos.gs — ações "ct_lista" e "ct_adiciona" do painel (botão Contactos).
- * Lê a folha de contactos (Folha de cálculo Google) e devolve, a cada perfil, só os grupos a que tem acesso.
- * O botão "＋ Adicionar de email" grava aqui através de "ct_adiciona".
+ * Lista de contactos do painel CCOM (Comissão Municipal, CCOM, ULPC, SMPC, ANEPC, entidades e outros grupos).
  *
- * COMO INSTALAR (uma vez)
- *  1. No projeto Apps Script do painel (conta da Proteção Civil): Ficheiros › + › Script, chamar-lhe Contactos, colar este conteúdo.
- *  2. Definições do projeto › Propriedades do script › acrescentar CONTACTOS_ID = o ID da folha
- *     (o texto entre /d/ e /edit no endereço da folha de contactos).
- *  3. Não é preciso mexer no Auth.gs: o doPost já chama contactosPost_(o) se existir, e é essa a função definida abaixo.
- *  4. Implementar > Gerir implementações > Editar > Nova versão (o painel continua a usar o mesmo endereço).
+ * Ficheiro ADICIONAL no projeto "Dashboard SMPC". Os contactos estão num ficheiro RESERVADO no Drive da conta da
+ * Proteção Civil. Nunca vão para o repositório público.
  *
- * A folha tem os separadores: Contactos (A Grupo, B Entidade, C Função, D Tipo, E Nome, F Telefone, G Tel. alt., H Email,
- * I Notas, J Ordem, K A confirmar — esta não vai para o painel), Acessos (A Grupo, B Perfis, C Ordem) e Alterações (registo).
- * O perfil da sessão é sessao.id (o perfil da conta; a sessão vem de authDeToken_), em maiúsculas: CORMPC, SMPC, CCOM, CMPC, ULPC, EQUIPAS…
+ * DUAS FORMAS DE GUARDAR A LISTA
+ *  A) Folha de cálculo Google (recomendado; é a que permite "＋ Adicionar de email" gravar sozinho):
+ *     acrescentar às Propriedades do script  CONTACTOS_ID = ID da folha (o texto entre /d/ e /edit no endereço).
+ *  B) Excel "contactos_reservado.xlsx" no Drive (como até agora): sem CONTACTOS_ID, tudo funciona como antes, mas só
+ *     para ler; para gravar a partir do painel é preciso a folha Google (A).
+ *
+ * Separadores:
+ *   - "Contactos": Grupo | Entidade | Função ou cargo | Tipo | Nome | Telefone | Telefone alternativo | Email | Notas | Ordem | A confirmar
+ *   - "Acessos":   Grupo | Perfis que veem o grupo (CORMPC, SMPC, CCOM, CMPC, ULPC, EQUIPAS) | Ordem
+ *   - "Alterações" (criado aqui, se faltar): registo das linhas acrescentadas ou atualizadas pelo painel.
+ * Outros separadores e colunas a mais são ignorados.
+ *
+ * O painel mostra as alterações em até 5 minutos (ou logo, executando limparCacheContactos()).
+ * Depois de colar este ficheiro: Implementar > Gerir implementações > Editar > Nova versão.
+ * Ações: ct_lista (todos os perfis, só os grupos que o perfil vê) e ct_adiciona (administrador, CORMPC e SMPC).
  */
-/** Chamada pelo doPost do Auth.gs. Devolve null para as ações que não são destes contactos. */
-function contactosPost_(o) {
-  if (o.acao !== 'ct_lista' && o.acao !== 'ct_adiciona') return null;
-  const sessao = authDeToken_(o.t);
-  if (!sessao) return authJson_({ ok: false, erro: 'sessao' });
-  return authJson_(ctResponde_(o, sessao));
+const CT_CFG = {
+  FICHEIRO: 'contactos_reservado.xlsx',
+  PROP_PASTA: 'CAM_PASTA_ID',          // pasta reservada criada pelo Camadas.gs
+  PROP_FOLHA: 'CONTACTOS_ID',          // ID da folha Google (opcional)
+  PERFIS_DEFEITO: 'CORMPC, SMPC, CCOM, CMPC',
+  CACHE_S: 300,
+  CACHE_K: 'ct_lista_v2'
+};
+const CT_PERFIS = ['CORMPC', 'SMPC', 'CCOM', 'CMPC', 'ULPC', 'EQUIPAS'];
+
+/** Encontra o Excel: primeiro na pasta reservada, depois em todo o Drive (o mais recente, fora do lixo). */
+function ctFicheiro_() {
+  const escolhe = it => { let f = null; while (it.hasNext()) { const x = it.next(); if (x.isTrashed()) continue; if (!f || x.getLastUpdated() > f.getLastUpdated()) f = x; } return f; };
+  const id = PropertiesService.getScriptProperties().getProperty(CT_CFG.PROP_PASTA);
+  let f = null;
+  if (id) { try { f = escolhe(DriveApp.getFolderById(id).getFilesByName(CT_CFG.FICHEIRO)); } catch (e) { f = null; } }
+  if (!f) f = escolhe(DriveApp.getFilesByName(CT_CFG.FICHEIRO));
+  if (!f) throw new Error('Não encontrei o ficheiro ' + CT_CFG.FICHEIRO + ' no Drive.');
+  return f;
+}
+function ctFolhaId_() { return PropertiesService.getScriptProperties().getProperty(CT_CFG.PROP_FOLHA) || ''; }
+
+/* ---------- Leitura de um .xlsx sem serviços avançados (o .xlsx é um zip de XML) ---------- */
+const ctEnt_ = s => String(s).replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const ctTextos_ = xml => { const out = []; xml.replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>|<t(?:\s[^>]*)?\/>/g, (m, t) => { out.push(t ? ctEnt_(t) : ''); return m; }); return out.join(''); };
+const ctCol_ = ref => { const l = String(ref).replace(/\d+/g, ''); let n = 0; for (let i = 0; i < l.length; i++) n = n * 26 + (l.charCodeAt(i) - 64); return n - 1; };
+
+/** Devolve { nomeDoSeparador: [[célula, …], …] } para os separadores pedidos. */
+function ctLerXlsx_(blob, pedidos) {
+  const z = {};
+  Utilities.unzip(blob.setContentType('application/zip')).forEach(b => { z[b.getName().replace(/^\/+/, '')] = b; });
+  const txt = n => z[n] ? z[n].getDataAsString('UTF-8') : '';
+  const partilhadas = [];
+  txt('xl/sharedStrings.xml').replace(/<si>([\s\S]*?)<\/si>/g, (m, si) => { partilhadas.push(ctTextos_(si)); return m; });
+  const rels = {};
+  txt('xl/_rels/workbook.xml.rels').replace(/<Relationship\b[^>]*>/g, m => {
+    const id = (m.match(/\bId="([^"]+)"/) || [])[1], alvo = (m.match(/\bTarget="([^"]+)"/) || [])[1];
+    if (id && alvo) rels[id] = alvo.replace(/^\/?xl\//, '').replace(/^\//, '');
+    return m;
+  });
+  const folhas = {};
+  txt('xl/workbook.xml').replace(/<sheet\b[^>]*>/g, m => {
+    const nome = ctEnt_((m.match(/\bname="([^"]*)"/) || [])[1] || ''), rid = (m.match(/\br:id="([^"]+)"/) || [])[1];
+    if (pedidos.indexOf(nome) >= 0 && rels[rid]) folhas[nome] = 'xl/' + rels[rid];
+    return m;
+  });
+  const out = {};
+  Object.keys(folhas).forEach(nome => {
+    const linhas = [];
+    txt(folhas[nome]).replace(/<row\b[^>]*>([\s\S]*?)<\/row>/g, (m, row) => {
+      const l = [];
+      row.replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, (mc, at, corpo) => {
+        const ref = (at.match(/\br="([A-Z]+\d+)"/) || [])[1], t = (at.match(/\bt="([^"]+)"/) || [])[1] || 'n';
+        corpo = corpo || '';
+        const v = (corpo.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+        let val = '';
+        if (t === 's') val = partilhadas[+v] || '';
+        else if (t === 'inlineStr') val = ctTextos_(corpo);
+        else if (v != null) val = ctEnt_(v);
+        if (ref) l[ctCol_(ref)] = val; else l.push(val);
+        return mc;
+      });
+      linhas.push(Array.from(l, x => x == null ? '' : x));
+      return m;
+    });
+    out[nome] = linhas;
+  });
+  return out;
 }
 
-function ctResponde_(o, sessao) {
-  if (!sessao) return { ok: false, erro: 'sessao' };
-  try {
-    return o.acao === 'ct_adiciona' ? ctAdiciona_(o, sessao) : ctLista_(sessao);
-  } catch (e) {
-    return { ok: false, erro: 'contactos: ' + e.message };
+const ctTxt_ = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+const ctTel_ = v => {
+  let s = ctTxt_(v, 30);
+  if (/^\d+(\.0+)?$/.test(s)) s = s.replace(/\.0+$/, '');            // número guardado como número no Excel
+  s = s.replace(/[^\d+ ]/g, '').replace(/\s+/g, ' ').trim();
+  return s.replace(/[^\d]/g, '').length >= 3 ? s : '';
+};
+
+/** Os dados em bruto, da folha Google (se CONTACTOS_ID existir) ou do Excel: { Contactos, Acessos, url, alterado }. */
+function ctDados_() {
+  const id = ctFolhaId_();
+  if (id) {
+    const ss = SpreadsheetApp.openById(id);
+    const le = n => { const s = ss.getSheetByName(n); return s ? s.getDataRange().getDisplayValues() : null; };
+    return { Contactos: le('Contactos'), Acessos: le('Acessos'), url: ss.getUrl(), alterado: DriveApp.getFileById(id).getLastUpdated() };
   }
+  const f = ctFicheiro_(), X = ctLerXlsx_(f.getBlob(), ['Contactos', 'Acessos']);
+  return { Contactos: X.Contactos, Acessos: X.Acessos, url: f.getUrl(), alterado: f.getLastUpdated() };
 }
 
-function ctPerfil_(sessao) { return String((sessao && (sessao.perfil || sessao.id)) || '').toUpperCase(); }
-function ctPodeGravar_(sessao) { const p = ctPerfil_(sessao); return !!(sessao && (sessao.admin || p === 'CORMPC' || p === 'SMPC')); }
+/** Lê a lista e devolve { grupos: [{ nome, perfis:[], contactos:[] }], url, lido } (com cache de 5 minutos). */
+function ctLer_() {
+  const c = CacheService.getScriptCache(), v = c.get(CT_CFG.CACHE_K);
+  if (v) return JSON.parse(v);
+  const D = ctDados_();
+  if (!D.Contactos) throw new Error('A lista não tem o separador "Contactos".');
+  const acc = {}, ord = {};
+  (D.Acessos || []).slice(1).forEach(r => {
+    const g = ctTxt_(r[0], 120); if (!g) return;
+    acc[g] = String(r[1] || '').toUpperCase().split(/[\s,;]+/).filter(p => CT_PERFIS.indexOf(p) >= 0);
+    ord[g] = Number(r[2]) || 99;
+  });
+  const grupos = {}, ordemG = [];
+  D.Contactos.slice(1).forEach((r, i) => {
+    const g = ctTxt_(r[0], 120), nome = ctTxt_(r[4], 120), ent = ctTxt_(r[1], 160), tel = ctTel_(r[5]), tel2 = ctTel_(r[6]), email = ctTxt_(r[7], 160);
+    if (!g || (!nome && !ent) || (!tel && !tel2 && !email)) return;
+    if (!grupos[g]) { grupos[g] = []; ordemG.push(g); }
+    grupos[g].push({ ent: ent, fun: ctTxt_(r[2], 160), tipo: ctTxt_(r[3], 40), nome: nome, tel: tel, tel2: tel2, email: email, notas: ctTxt_(r[8], 300), ord: Number(r[9]) || (100000 + i) });
+  });
+  const lista = ordemG.map((g, i) => ({
+    nome: g, perfis: acc[g] || CT_CFG.PERFIS_DEFEITO.split(/[\s,]+/), ord: ord[g] != null ? ord[g] : 1000 + i,
+    contactos: grupos[g].sort((a, b) => a.ord - b.ord)
+  })).sort((a, b) => a.ord - b.ord);
+  const out = { grupos: lista, url: D.url, lido: new Date().toISOString(), alterado: D.alterado.toISOString() };
+  try { c.put(CT_CFG.CACHE_K, JSON.stringify(out), CT_CFG.CACHE_S); } catch (e) { /* lista grande: sem cache */ }
+  return out;
+}
 
-function ctLista_(sessao) {
-  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('CONTACTOS_ID'));
-  const perfil = ctPerfil_(sessao);
-  const ac = ss.getSheetByName('Acessos').getDataRange().getValues().slice(1)
-    .filter(r => r[0])
-    .map(r => ({ nome: String(r[0]).trim(), perfis: String(r[1]).split(',').map(x => x.trim().toUpperCase()), ordem: Number(r[2]) || 999 }))
-    .filter(g => sessao.admin || g.perfis.indexOf(perfil) >= 0)
-    .sort((a, b) => a.ordem - b.ordem);
-  const v = ss.getSheetByName('Contactos').getDataRange().getValues().slice(1);
-  const grupos = ac.map(g => {
-    const c = v.filter(r => String(r[0]).trim() === g.nome && (String(r[5]).trim() || String(r[7]).trim()))
-      .map((r, i) => ({ r, i }))
-      .sort((a, b) => (Number(a.r[9]) || 999) - (Number(b.r[9]) || 999) || a.i - b.i)
-      .map(x => ({ ent: String(x.r[1]), fun: String(x.r[2]), tipo: String(x.r[3]), nome: String(x.r[4]), tel: String(x.r[5]), tel2: String(x.r[6]), email: String(x.r[7]), notas: String(x.r[8]) }));
-    return { nome: g.nome, contactos: c };
-  }).filter(g => g.contactos.length);
-  return { ok: true, grupos: grupos, lido: new Date().toISOString(), url: ctPodeGravar_(sessao) ? ss.getUrl() : '' };
+/** Ações ct_lista e ct_adiciona. Chamado pelo doPost do Auth.gs. */
+function contactosPost_(o) {
+  if (!/^ct_/.test(String(o.acao || ''))) return null;
+  const a = authDeToken_(o.t);
+  if (!a) return authJson_({ ok: false, erro: 'sessao' });
+  if (o.acao === 'ct_adiciona') {
+    try { return authJson_(ctAdiciona_(o, a)); } catch (e) { return authJson_({ ok: false, erro: String(e.message || e) }); }
+  }
+  if (o.acao !== 'ct_lista') return authJson_({ ok: false, erro: 'Ação desconhecida.' });
+  let L;
+  try { L = ctLer_(); } catch (e) { return authJson_({ ok: false, erro: String(e.message || e) }); }
+  const grupos = L.grupos.filter(g => g.perfis.indexOf(a.id) >= 0)
+    .map(g => ({ nome: g.nome, contactos: g.contactos.map(c => { const x = Object.assign({}, c); delete x.ord; return x; }) }));
+  const r = { ok: true, grupos: grupos, lido: L.lido, alterado: L.alterado };
+  if (a.admin) r.url = L.url;
+  return authJson_(r);
 }
 
 /**
- * ct_adiciona — linhas: { grupo, entidade, funcao, tipo, nome, tel, tel2, email, substitui:{ent,tipo,nome,tel}|null, fonte }
- * Acrescenta ou atualiza a linha no separador Contactos e regista a alteração no separador Alterações.
+ * ct_adiciona — o botão "＋ Adicionar de email" do painel. Só administrador, CORMPC e SMPC, e só com a folha Google (CONTACTOS_ID).
+ * linhas: { grupo, entidade, funcao, tipo, nome, tel, tel2, email, substitui:{ent,tipo,nome,tel}|null, fonte }
+ * Acrescenta ou atualiza a linha no separador "Contactos", tira a marca "a confirmar" e regista em "Alterações".
  */
-function ctAdiciona_(o, sessao) {
-  if (!ctPodeGravar_(sessao)) return { ok: false, erro: 'sem_permissao' };
+function ctAdiciona_(o, a) {
+  if (!(a.admin || a.id === 'CORMPC' || a.id === 'SMPC')) return { ok: false, erro: 'sem_permissao' };
+  const id = ctFolhaId_();
+  if (!id) return { ok: false, erro: 'A lista ainda está num ficheiro Excel: para gravar a partir do painel, converta-a em Folha de cálculo Google e defina CONTACTOS_ID.' };
   const linhas = (o && o.linhas) || [];
   if (!linhas.length || linhas.length > 50) return { ok: false, erro: 'pedido' };
   const n = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -66,17 +173,17 @@ function ctAdiciona_(o, sessao) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('CONTACTOS_ID'));
-    const sh = ss.getSheetByName('Contactos');
+    const ss = SpreadsheetApp.openById(id), sh = ss.getSheetByName('Contactos');
+    if (!sh) return { ok: false, erro: 'A folha não tem o separador "Contactos".' };
     let log = ss.getSheetByName('Alterações');
     if (!log) { log = ss.insertSheet('Alterações'); log.appendRow(['Data', 'Entidade', 'Grupo', 'Campo', 'Valor anterior', 'Valor novo', 'Fonte']); }
     const hoje = Utilities.formatDate(new Date(), 'Europe/Lisbon', 'yyyy-MM-dd');
     let add = 0, upd = 0;
     linhas.forEach(L => {
-      const grupo = String(L.grupo || '').trim(), ent = String(L.entidade || '').trim(), tel = String(L.tel || '').trim();
+      const grupo = ctTxt_(L.grupo, 120), ent = ctTxt_(L.entidade, 160), tel = ctTxt_(L.tel, 30);
       if (!grupo || !ent || !tel) return;
-      const v = sh.getRange(1, 1, sh.getLastRow(), 11).getValues();
-      const nova = [grupo, ent, L.funcao || '', L.tipo || 'Representante', L.nome || '', tel, L.tel2 || '', L.email || '', '', '', ''];
+      const v = sh.getRange(1, 1, sh.getLastRow(), 11).getDisplayValues();
+      const nova = [grupo, ent, ctTxt_(L.funcao, 160), ctTxt_(L.tipo, 40) || 'Representante', ctTxt_(L.nome, 120), tel, ctTxt_(L.tel2, 30), ctTxt_(L.email, 160), '', '', ''];
       let alvo = -1;
       if (L.substitui) {
         const s = L.substitui;
@@ -95,9 +202,21 @@ function ctAdiciona_(o, sessao) {
         else { sh.appendRow(nova); } // grupo novo: tem de existir também no separador "Acessos" para aparecer no painel
         add++;
       }
-      log.appendRow([hoje, ent, grupo, (alvo >= 0 ? 'Atualizado' : 'Nova linha') + ' · ' + (L.tipo || ''), antes, (nova[4] + ' ' + nova[5]).trim(), L.fonte || 'painel']);
+      log.appendRow([hoje, ent, grupo, (alvo >= 0 ? 'Atualizado' : 'Nova linha') + ' · ' + nova[3], antes, (nova[4] + ' ' + nova[5]).trim(), ctTxt_(L.fonte, 80) || 'painel']);
     });
     SpreadsheetApp.flush();
+    limparCacheContactos();
     return { ok: true, adicionadas: add, atualizadas: upd };
   } finally { lock.releaseLock(); }
+}
+
+/** Executar depois de alterar a lista à mão, para o painel mostrar já a lista nova. */
+function limparCacheContactos() { CacheService.getScriptCache().remove(CT_CFG.CACHE_K); }
+
+/** Executar no editor para confirmar que a lista é lida: escreve no registo os grupos e o número de contactos. */
+function verificarContactos() {
+  limparCacheContactos();
+  const L = ctLer_();
+  Logger.log('Fonte: ' + (ctFolhaId_() ? 'folha Google' : 'Excel') + ' · ' + L.url);
+  L.grupos.forEach(g => Logger.log(g.nome + ': ' + g.contactos.length + ' contactos · perfis ' + g.perfis.join(', ')));
 }
