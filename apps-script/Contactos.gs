@@ -171,7 +171,7 @@ function contactosPost_(o) {
 /**
  * ct_adiciona — o botão "＋ Adicionar de email" do painel. Só administrador, CORMPC e SMPC, e só com a folha Google (CONTACTOS_ID).
  * linhas: { grupo, entidade, funcao, tipo, nome, tel, tel2, email, substitui:{ent,tipo,nome,tel}|null, fonte }
- * Acrescenta ou atualiza a linha no separador "Contactos", tira a marca "a confirmar" e regista em "Registo do painel".
+ * Elimina os contactos antigos indicados em `remover` (entidades que receberam pessoas novas), acrescenta ou atualiza a linha no separador "Contactos", tira a marca "a confirmar" e regista em "Registo do painel".
  */
 function ctAdiciona_(o, a) {
   if (!(a.admin || a.id === 'CORMPC' || a.id === 'SMPC')) return { ok: false, erro: 'sem_permissao' };
@@ -189,7 +189,16 @@ function ctAdiciona_(o, a) {
     let log = ss.getSheetByName('Registo do painel');
     if (!log) { log = ss.insertSheet('Registo do painel'); log.appendRow(['Data', 'Entidade', 'Grupo', 'Campo', 'Valor anterior', 'Valor novo', 'Fonte']); }
     const hoje = Utilities.formatDate(new Date(), 'Europe/Lisbon', 'yyyy-MM-dd');
-    let add = 0, upd = 0;
+    let add = 0, upd = 0, del = 0;
+    // 1) elimina os contactos antigos das entidades que receberam pessoas novas (o painel mostra a lista antes de gravar)
+    (o.remover || []).slice(0, 50).forEach(R => {
+      const v = sh.getRange(1, 1, sh.getLastRow(), 11).getDisplayValues();
+      const i = v.findIndex((r, k) => k > 0 && r[0] === ctTxt_(R.grupo, 120) && n(r[1]) === n(R.entidade) && n(r[4]) === n(R.nome) && dig(r[5]) === dig(R.tel) && (!R.tipo || r[3] === R.tipo));
+      if (i < 0) return;
+      sh.deleteRow(i + 1); del++;
+      log.appendRow([hoje, v[i][1], v[i][0], 'Eliminado · ' + v[i][3], (v[i][4] + ' ' + v[i][5]).trim(), '', 'substituído por indicação da entidade']);
+    });
+    // 2) acrescenta ou atualiza as linhas novas
     linhas.forEach(L => {
       const grupo = ctTxt_(L.grupo, 120), ent = ctTxt_(L.entidade, 160), tel = ctTxt_(L.tel, 30);
       if (!grupo || !ent || !tel) return;
@@ -217,7 +226,7 @@ function ctAdiciona_(o, a) {
     });
     SpreadsheetApp.flush();
     limparCacheContactos();
-    return { ok: true, adicionadas: add, atualizadas: upd };
+    return { ok: true, adicionadas: add, atualizadas: upd, eliminadas: del };
   } finally { lock.releaseLock(); }
 }
 

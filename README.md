@@ -79,3 +79,5 @@ Em **Contactos › ＋ Adicionar de email** cola-se o texto da resposta de uma e
 - **Comparação com a lista:** *Já existe* (mesmo telefone, fica desmarcada), *Substitui …* (mesma entidade e tipo no grupo) ou *Novo*.
 - **Gravar:** ação `ct_adiciona` do Apps Script (`apps-script/Contactos.gs`, que também serve a lista (`ct_lista`); não corre neste repositório: cola-se no projeto Apps Script e liga-se ao `doPost`, ver instruções no ficheiro). Atualiza ou acrescenta a linha na folha, retira a marca "a confirmar" e regista no separador "Alterações". Enquanto o servidor não tiver a ação, o botão **Copiar para colar no Excel** copia as linhas escolhidas na ordem das colunas A a K.
 - **Teste:** `python3 testes/contactos_email.py` (textos e números inventados, com a estrutura das respostas reais).
+
+Quando uma entidade recebe pessoas novas, os contactos antigos dessa entidade e grupo (que o email não indica) são listados por baixo da tabela e **eliminados** ao gravar. Cada um tem uma caixa para o manter. Nas ULPC só se consideram os coordenadores. O `Contactos.gs` regista cada eliminação no separador "Registo do painel".

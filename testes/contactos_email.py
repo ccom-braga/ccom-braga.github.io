@@ -73,7 +73,11 @@ Centro de Coordenação Operacional Municipal (CCOM)
 • Representante (nome, cargo, telemóvel, email): Marta Lopes, Comandante, 910000001, marta.lopes@exemplo.pt
 • Suplente (nome, cargo, telemóvel, email): Rui Dias, Graduado Coordenador, 910000002, rui.dias@exemplo.pt
 """
-G={'Comissão Municipal de Proteção Civil':[('Representante das juntas de freguesia a designar pela assembleia municipal','Representante','Pr. Junta Antiga','900 000 001'),('Representante das juntas de freguesia a designar pela assembleia municipal','Substituto','Pr. Junta Outra','900 000 002')],
+SUB="""Comissão Municipal de Proteção Civil
+• Representante (nome, cargo, telemóvel, email): Ana Nova, Chefe, 915000001, ana.nova@exemplo.pt
+• Suplente (nome, cargo, telemóvel, email): Bruno Novo, Adjunto, 915000002, bruno.novo@exemplo.pt
+"""
+G={'Comissão Municipal de Proteção Civil':[('Entidade Teste','Representante','Antigo Um','915 100 001'),('Entidade Teste','Substituto','Antigo Dois','915 100 002'),('Entidade Teste','Substituto','Bruno Novo','915 000 002'),('Entidade Teste','Substituto','Antigo Quatro','915 100 004'),('Representante das juntas de freguesia a designar pela assembleia municipal','Representante','Pr. Junta Antiga','900 000 001'),('Representante das juntas de freguesia a designar pela assembleia municipal','Substituto','Pr. Junta Outra','900 000 002')],
    'Unidades Locais de Proteção Civil (ULPC)':[('ULPC Monte Verde','Representante','Sónia Matos','913 000 003','Coordenador da ULPC')]}
 CG=[{'nome':n,'contactos':[{'ent':c[0],'tipo':c[1],'nome':c[2],'tel':c[3],'tel2':'','email':'','fun':c[4] if len(c)>4 else '','notas':''} for c in cs]} for n,cs in G.items()]
 SES={'ok':True,'t':'tok','exp':int(time.time()*1000)+9e7,'id':'CORMPC','utilizador':'V','nome':'V','ver':['mapa'],'editar':['mapa'],'admin':True,'rel':True}
@@ -116,6 +120,14 @@ with sync_playwright() as p:
     v('sem grupo escolhido não grava',len(ENV)==1 and 'grupo' in g.inner_text('#caMsg2'),g.inner_text('#caMsg2'))
     g.select_option('#caTab tbody tr:first-child select.g','com+ccom');g.fill('#caTab tbody tr:first-child input.e','Representante da PJ');g.select_option('#caTab tbody tr:nth-child(2) select.g','com+ccom');g.fill('#caTab tbody tr:nth-child(2) input.e','Representante da PJ');g.click('#caAdd');g.wait_for_timeout(500)
     v('"Comissão e CCOM" gera duas linhas por pessoa',len(ENV)==2 and len(ENV[-1]['linhas'])==4,len(ENV[-1]['linhas']) if len(ENV)>1 else ENV)
+    # substituição por entidade: os antigos que o email não indica saem
+    g.fill('#caTxt',SUB);g.click('#caIdent');g.wait_for_timeout(300)
+    for k in (1,2):
+        g.fill(f'#caTab tbody tr:nth-child({k}) input.e','Entidade Teste');g.dispatch_event(f'#caTab tbody tr:nth-child({k}) input.e','change');g.wait_for_timeout(300)
+    rem=g.eval_on_selector_all('#caRem label','e=>e.map(x=>x.textContent.trim())')
+    v('lista de eliminação: só os antigos que o email não indica',len(rem)==2 and any('Antigo Dois' in x for x in rem) and any('Antigo Quatro' in x for x in rem) and not any('Bruno' in x or 'Antigo Um' in x for x in rem),rem)
+    g.uncheck('#caRem .cr >> nth=1');g.click('#caAdd');g.wait_for_timeout(500)
+    E=ENV[-1];v('envia a lista de eliminação sem o que o utilizador desmarcou',len(E.get('remover',[]))==1 and E['remover'][0]['nome']=='Antigo Dois' and E['remover'][0]['entidade']=='Entidade Teste',E.get('remover'))
     # perfil sem permissão
     g.evaluate("AUTH.s.admin=false;AUTH.s.id='CCOM';conDesenha()");v('botão escondido para outros perfis',not g.is_visible('#conAdd'))
     b.close()
