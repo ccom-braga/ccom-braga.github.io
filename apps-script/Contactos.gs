@@ -7,15 +7,21 @@
  *  1. No projeto Apps Script do painel (conta da Proteção Civil): Ficheiros › + › Script, chamar-lhe Contactos, colar este conteúdo.
  *  2. Definições do projeto › Propriedades do script › acrescentar CONTACTOS_ID = o ID da folha
  *     (o texto entre /d/ e /edit no endereço da folha de contactos).
- *  3. No doPost do Auth.gs (onde o painel envia os pedidos POST), ao lado das outras ações, acrescentar:
- *       if (o.acao === 'ct_lista' || o.acao === 'ct_adiciona') { return authJson_(ctResponde_(o, authDeToken_(o.t))); }
- *     authDeToken_ e authJson_ são as funções que o doGet já usa para validar a sessão e devolver JSON; "o" é o pedido já lido do corpo.
+ *  3. Não é preciso mexer no Auth.gs: o doPost já chama contactosPost_(o) se existir, e é essa a função definida abaixo.
  *  4. Implementar > Gerir implementações > Editar > Nova versão (o painel continua a usar o mesmo endereço).
  *
  * A folha tem os separadores: Contactos (A Grupo, B Entidade, C Função, D Tipo, E Nome, F Telefone, G Tel. alt., H Email,
  * I Notas, J Ordem, K A confirmar — esta não vai para o painel), Acessos (A Grupo, B Perfis, C Ordem) e Alterações (registo).
- * O perfil da sessão é lido de sessao.perfil (ou, se não existir, de sessao.id), em maiúsculas: CORMPC, SMPC, CCOM, CMPC, ULPC, EQUIPAS…
+ * O perfil da sessão é sessao.id (o perfil da conta; a sessão vem de authDeToken_), em maiúsculas: CORMPC, SMPC, CCOM, CMPC, ULPC, EQUIPAS…
  */
+/** Chamada pelo doPost do Auth.gs. Devolve null para as ações que não são destes contactos. */
+function contactosPost_(o) {
+  if (o.acao !== 'ct_lista' && o.acao !== 'ct_adiciona') return null;
+  const sessao = authDeToken_(o.t);
+  if (!sessao) return authJson_({ ok: false, erro: 'sessao' });
+  return authJson_(ctResponde_(o, sessao));
+}
+
 function ctResponde_(o, sessao) {
   if (!sessao) return { ok: false, erro: 'sessao' };
   try {
