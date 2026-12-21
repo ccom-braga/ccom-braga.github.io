@@ -68,3 +68,14 @@ As equipas do SMPC entram no painel com contas do perfil **EQUIPAS**, normalment
 - CorMPC e SMPC veem os registos no mapa (camada "Equipas SMPC no terreno": laranja em curso, cinzento concluída) e no botão **Equipas**. O CorMPC também pode registar e concluir; o SMPC só vê. As outras entidades não recebem estes dados (o servidor recusa).
 - A conta das equipas só vê o que está em curso e o que foi concluído nas últimas 24 h. Correções faz-se diretamente na folha.
 - Permissões: módulo `equipas` no `AUTH_PERFIS` do `Auth.gs` (editar = regista e conclui; ver = só consulta). Quem edita `equipas` e não vê `mapa` entra no modo terreno, que não carrega modelos, satélite nem avisos.
+
+
+## Adicionar contactos a partir do email de resposta (CorMPC e SMPC)
+
+Em **Contactos › ＋ Adicionar de email** cola-se o texto da resposta de uma entidade (ou carrega-se um `.eml`; os `.msg` não se leem no navegador). O painel identifica, **no navegador**, os nomes, funções e telefones, e propõe uma linha por pessoa: grupo, entidade, função, tipo (Representante ou Substituto), nome, telefone e email.
+
+- **Quem usa:** administrador, CorMPC e SMPC (`caPode()`; o servidor volta a verificar).
+- **Identificação automática:** é heurística, por isso há sempre uma tabela para conferir e corrigir antes de gravar. Reconhece "Representante/Suplente", "Função:", "Contacto:", linhas do género `Nome - Função - Contacto: 9xx…`, o grupo pelas palavras (CCOM, Comissão Municipal, CMGIFR, ULPC, "ponto a/b/c") e correções de telefone na mensagem mais recente. Ignora a parte do email que enviámos e os telefones das assinaturas. Quando o grupo não se percebe, a linha fica a amarelo até se escolher (há a opção "Comissão e CCOM", que cria as duas linhas).
+- **Comparação com a lista:** *Já existe* (mesmo telefone, fica desmarcada), *Substitui …* (mesma entidade e tipo no grupo) ou *Novo*.
+- **Gravar:** ação `ct_adiciona` do Apps Script (`apps-script/Contactos.gs`, que também serve a lista (`ct_lista`); não corre neste repositório: cola-se no projeto Apps Script e liga-se ao `doPost`, ver instruções no ficheiro). Atualiza ou acrescenta a linha na folha, retira a marca "a confirmar" e regista no separador "Alterações". Enquanto o servidor não tiver a ação, o botão **Copiar para colar no Excel** copia as linhas escolhidas na ordem das colunas A a K.
+- **Teste:** `python3 testes/contactos_email.py` (textos e números inventados, com a estrutura das respostas reais).
