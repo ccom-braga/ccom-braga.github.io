@@ -54,6 +54,25 @@ Secretaria
 
 De: Vitor Azevedo
 {ORIG}"""
+PM="""Exmo. Sr. Coordenador Municipal,
+
+Conforme solicitado, seguem em baixo os contactos.
+
+Comissão Municipal de Proteção Civil
+
+• Representante (nome, cargo, telemóvel, email): Marta Lopes, Comandante, 910000001, marta.lopes@exemplo.pt
+• Suplente (nome, cargo, telemóvel, email): Rui Dias, Graduado Coordenador, 910000002, rui.dias@exemplo.pt
+
+Comissão Municipal de Gestão Integrada de Fogos Rurais (CMGIFR)
+
+• Representante (nome, cargo, telemóvel, email): Marta Lopes, Comandante, 910000001, marta.lopes@exemplo.pt
+• Suplente (nome, cargo, telemóvel, email): Sara Pinto, Graduada Coordenadora, 910000003, sara.pinto@exemplo.pt
+
+Centro de Coordenação Operacional Municipal (CCOM)
+
+• Representante (nome, cargo, telemóvel, email): Marta Lopes, Comandante, 910000001, marta.lopes@exemplo.pt
+• Suplente (nome, cargo, telemóvel, email): Rui Dias, Graduado Coordenador, 910000002, rui.dias@exemplo.pt
+"""
 G={'Comissão Municipal de Proteção Civil':[('Representante das juntas de freguesia a designar pela assembleia municipal','Representante','Pr. Junta Antiga','900 000 001'),('Representante das juntas de freguesia a designar pela assembleia municipal','Substituto','Pr. Junta Outra','900 000 002')],
    'Unidades Locais de Proteção Civil (ULPC)':[('ULPC Monte Verde','Representante','Sónia Matos','913 000 003','Coordenador da ULPC')]}
 CG=[{'nome':n,'contactos':[{'ent':c[0],'tipo':c[1],'nome':c[2],'tel':c[3],'tel2':'','email':'','fun':c[4] if len(c)>4 else '','notas':''} for c in cs]} for n,cs in G.items()]
@@ -81,6 +100,7 @@ with sync_playwright() as p:
     q=P(PRES);v('presidente de junta: Comissão, suplente e ULPC',len(q)==3 and q[0][0]=='com' and q[0][1].startswith('Representante das juntas') and q[1][2]=='Substituto' and q[1][4]=='913 000 002' and q[2][0]=='ulpc' and q[2][3]=='Sónia Matos',q)
     o=P(POL);v('PJ: a correção do telefone na mensagem mais recente prevalece',len(o)==2 and o[0][3]=='Dr. Hugo Faria' and o[0][4]=='914 000 009' and o[0][2]=='Substituto' and o[1][3]=='Dr. Luís Carvalho',o)
     v('PJ: só há telefones das pessoas (não da assinatura)',all(r[4].replace(' ','').startswith('9140') for r in o),o)
+    m=P(PM);v('mesma pessoa em três grupos: seis linhas, cada uma no seu grupo',len(m)==6 and [r[0] for r in m]==['com','com','fogos','fogos','ccom','ccom'] and [r[2] for r in m]==['Representante','Substituto']*3 and m[4][3]=='Marta Lopes' and m[5][3]=='Rui Dias' and m[3][3]=='Sara Pinto',m)
     # interface
     g.evaluate("conAbre()");g.wait_for_timeout(1200)
     v('botão "Adicionar de email" visível para o administrador',g.is_visible('#conAdd'))

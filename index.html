@@ -1549,7 +1549,7 @@ function caParse(texto){
   });
   // junta as linhas do mesmo nome (a mensagem mais recente manda no telefone) e preenche emails pela caixa de correio
   const out=[];rows.sort((a,b)=>a.chunk-b.chunk).forEach(r=>{
-    const k=r.nome&&out.find(o=>caN(o.nome)===caN(r.nome));
+    const k=r.nome&&out.find(o=>caN(o.nome)===caN(r.nome)&&(!o.grupo||!r.grupo||o.grupo===r.grupo));
     if(k){['grupo','ent','fun','email','tel2'].forEach(c=>{if(!k[c]&&r[c])k[c]=r[c]});if(!k.tipoSet&&r.tipoSet){k.tipo=r.tipo;k.tipoSet=true}}else out.push(r)});
   out.forEach(r=>{if(!r.email&&r.nome){const tk=caN(r.nome.replace(/^(dr|dra|eng|arq|prof)\.?\s/i,'')).split(' ').filter(x=>x.length>2);
     if(tk.length>=2){const e=todosEm.find(e=>{const l=caN(e.split('@')[0]);return l.includes(caN(tk[0]))&&l.includes(caN(tk[tk.length-1]))});if(e)r.email=e}}});
