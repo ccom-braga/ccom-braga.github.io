@@ -615,6 +615,7 @@ body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not
     <span><i class="dot load" id="e-mod"></i>Modelos <b id="t-mod">…</b></span>
     <span><i class="dot load" id="e-est"></i>Estações <b id="t-est">…</b></span>
     <span><i class="dot load" id="e-sat"></i>Satélite <b id="t-sat">…</b></span>
+    <span title="Versão do painel">Painel <b id="versaoTxt"></b></span>
     <span><i class="dot load" id="e-rio"></i>Caudais <b id="t-rio">…</b></span>
     <span><i class="dot load" id="e-hid"></i>Linhas de água <b id="t-hid">…</b></span>
     <span id="pilUser" role="button" tabindex="0" title="Sessão, terminar sessão e palavras-passe" style="cursor:pointer;color:#cbd5e1;border-left:1px solid #1e2b47;padding-left:10px">&#128100; <b id="pilUserV">–</b></span>
@@ -6110,6 +6111,20 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rpOv').classList.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList.remove('on');$('ctOv').classList.remove('on');$('relOv').classList.remove('on');$('msgOv').classList.remove('on')}});
 
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>
+/* Versão do painel: igual à do sw.js (o teste testes/versao.py confirma). Quem tem o painel aberto é avisado quando sai uma versão nova; nada se recarrega sozinho,
+   para não perder o que estiver a ser escrito. */
+const VERSAO=89;
+(()=>{const s=document.getElementById('versaoTxt');if(s)s.textContent='v'+VERSAO;let ult=0;
+  const mostra=n=>{let b=document.getElementById('novaVersao');if(!b){b=document.createElement('div');b.id='novaVersao';b.setAttribute('role','status');
+      b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;border:1px solid #60a5fa;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px';
+      b.innerHTML='<span></span><button type="button" style="background:#fff;color:#1e3a8a;border:0;border-radius:7px;padding:8px 14px;font-weight:700;cursor:pointer">Atualizar</button><button type="button" style="background:transparent;color:#fff;border:1px solid #93c5fd;border-radius:7px;padding:8px 12px;cursor:pointer">Mais tarde</button>';
+      const [sim,nao]=b.querySelectorAll('button');sim.onclick=()=>{sim.disabled=true;sim.textContent='A atualizar…';location.reload()};nao.onclick=()=>{b.remove();ult=Date.now()+3600e3};document.body.appendChild(b)}
+    b.firstChild.textContent='Há uma versão nova do painel. Se estiver a preencher algo, grave primeiro.'};
+  const ve=async()=>{if(document.hidden||Date.now()-ult<60e3)return;ult=Date.now(); // 'Mais tarde' adia uma hora
+    try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/ccom-v(\d+)/);if(m&&+m[1]>VERSAO)mostra(+m[1])}catch(e){}};
+  window.addEventListener('load',()=>{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});setTimeout(ve,5000)});
+  setInterval(ve,600e3);document.addEventListener('visibilitychange',ve)})();
+</script>
 </body>
 </html>

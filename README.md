@@ -35,6 +35,10 @@ Ao aplicar a previsão contratada, o painel envia ao Apps Script (ação `arq_ct
 
 O PDF "Previsão Meteorológica Dedicada 8h" (Planoclima) é lido pela posição dos valores na página (`ctPlano`): manhã 5-13h, tarde 13-21h, noite 21-5h. Os totais de chuva são os da tabela; as barras do gráfico dizem como se repartem pelas horas, e a linha das rajadas dá o valor de cada hora (`ctGraf`). Se o gráfico não bater certo com a tabela, a chuva é repartida por igual e a rajada é a máxima do período. Se a tabela mudar de formato, o painel recusa o ficheiro e não altera o quadro.
 
+## Versões
+
+Ao publicar, subir o número em `sw.js` (`ccom-vN`) e em `VERSAO` no `index.html` e no `novo.html` (`testes/versao.py` falha se forem diferentes). O painel aberto verifica de 10 em 10 minutos e ao voltar ao separador; se houver versão nova, mostra um aviso com o botão "Atualizar". Nunca se recarrega sozinho.
+
 ## Cabeçalho
 
 À vista ficam Relatório, Mensagens, POSIT, Equipas e Contactos. Os restantes estão no menu **Gestão**, que ganha um contorno amarelo quando há situações em acompanhamento com alertas.
