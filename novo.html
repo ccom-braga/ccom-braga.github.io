@@ -960,7 +960,7 @@ header{padding:14px 24px 10px}
   <div class="rh"><h3 id="ctTit">Previsão meteorológica contratada</h3><button id="ctFecha" title="Fechar (Esc)">×</button></div>
   <div class="rg">
     <div class="rc">
-      <p class="rn">Cole o texto do email e/ou anexe o PDF. O painel extrai a chuva (mm) e a rajada (km/h) por período e mistura-os com o consenso dos modelos, com o peso que escolher. <b>Confirme os valores no quadro</b> antes de aplicar. Fica guardado só neste navegador.</p>
+      <p class="rn">Cole o texto do email e/ou anexe o PDF. O painel extrai a chuva (mm) e a rajada (km/h) por período e mistura-os com o consenso dos modelos, com o peso que escolher. <b>Confirme os valores no quadro</b> antes de aplicar. O texto e o PDF ficam só neste navegador; ao aplicar, os valores por hora são também guardados na folha reservada da Proteção Civil, para comparar com a chuva medida.</p>
       <label>Fornecedor<input id="ctNome" value="Previsão dedicada"></label>
       <label>Emitida em<input id="ctEmit" placeholder="ex.: 19/11/2026 08:00"></label>
       <label>Peso da previsão contratada no consenso<select id="ctPeso"><option value="50">50 % (metade-metade)</option><option value="75" selected>75 % (previsão contratada domina)</option><option value="90">90 % (quase só a contratada)</option></select></label>
@@ -4105,7 +4105,7 @@ async function anCarrega(){
 }
 setInterval(anCarrega,300000);
 
-/* ============ Previsão meteorológica contratada (texto/PDF, só neste navegador) ============ */
+/* ============ Previsão meteorológica contratada (texto e PDF só neste navegador; valores por hora também no arquivo) ============ */
 const CT={draft:{},notas:[]};
 try{S.contr=JSON.parse(localStorage.getItem('smpc_contratada')||'null')}catch(e){S.contr=null}
 const ctChave=h=>h.slice(0,13)+':00';
@@ -4120,7 +4120,7 @@ function ctData(linha,ctx,hoje){
   if((m=linha.match(/(?<![\d.])(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?![\d])/))&&+m[1]>=1&&+m[1]<=31&&+m[2]>=1&&+m[2]<=12){const a=m[3]?(m[3].length===2?'20'+m[3]:m[3]):hoje.slice(0,4);return{d:`${a}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`,txt:m[0]}}
   if((m=linha.match(/\bdia\s+(\d{1,2})\b/i))){let mes=+hoje.slice(5,7),a=+hoje.slice(0,4);if(+m[1]<+hoje.slice(8,10)-3){mes++;if(mes>12){mes=1;a++}}return{d:`${a}-${String(mes).padStart(2,'0')}-${m[1].padStart(2,'0')}`,txt:m[0]}}
   const rel=[['depois de amanhã',2],['depois de amanha',2],['amanhã',1],['amanha',1],['hoje',0]];
-  for(const [t,n] of rel)if(new RegExp('\\b'+t+'\\b','i').test(linha))return{d:addH(hoje+'T00:00',24*n).slice(0,10),txt:t};
+  for(const [t,n] of rel)if(new RegExp('\\b'+t+'(?![\\wà-ÿ])','i').test(linha))return{d:addH(hoje+'T00:00',24*n).slice(0,10),txt:t};
   if((m=linha.match(/\b(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(?:-feira)?\b/i))){const w=DSEM[m[1].toLowerCase()];const h0=new Date(hoje+'T12:00:00Z');let n=(w-h0.getUTCDay()+7)%7;return{d:addH(hoje+'T00:00',24*n).slice(0,10),txt:m[0]}}
   return null}
 
@@ -4132,7 +4132,7 @@ function ctNarrativa(texto,hoje,notas){
   P(/(\d{1,2})\s*(?:de\s+)?(janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?:\s*(?:de)?\s*(\d{4}))?/gi,m=>iso(m[3]||ano,MESES[m[2].toLowerCase().replace('ç','ç')]||MESES[m[2].toLowerCase()],m[1]));
   P(/(?<![\d.])(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?(?!\d)/g,m=>+m[2]<=12&&+m[1]<=31?iso(m[3]?(m[3].length===2?'20'+m[3]:m[3]):ano,m[2],m[1]):null);
   P(/\b(segunda|ter[çc]a|quarta|quinta|sexta|s[áa]bado|domingo)(?:-feira)?\b/gi,m=>{const w=DSEM[m[1].toLowerCase()],h0=new Date(hoje+'T12:00:00Z');return addH(hoje+'T00:00',24*((w-h0.getUTCDay()+7)%7)).slice(0,10)});
-  P(/\bamanh[ãa]\b/gi,()=>addH(hoje+'T00:00',24).slice(0,10));P(/\bhoje\b/gi,()=>hoje);
+  P(/\bdepois de amanh[ãa](?![\wà-ÿ])/gi,()=>addH(hoje+'T00:00',48).slice(0,10));P(/(?<!depois de )\bamanh[ãa](?![\wà-ÿ])/gi,()=>addH(hoje+'T00:00',24).slice(0,10));P(/\bhoje\b/gi,()=>hoje);
   tok.sort((a,b)=>a.pos-b.pos);
   const out=[],mmRe=/(?:at[ée]\s+)?(\d+(?:[.,]\d+)?)(?:\s*(?:-|–|a|e)\s*(\d+(?:[.,]\d+)?))?\s*mm(?!\s*\/\s*h)/gi;let m;
   const taxas=[...T.matchAll(/(\d+(?:[.,]\d+)?)\s*mm\s*\/\s*h/gi)].map(x=>x[1]);
@@ -4204,13 +4204,19 @@ $('ctExtrai').onclick=ctExtrair;let ctT=null;$('ctTxt').oninput=()=>{clearTimeou
 $('ctPdf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('ctMsg');m.style.color='';m.textContent='A ler o PDF…';
   try{const t=await ctLerPdf(f);$('ctTxt').value=($('ctTxt').value.trim()?$('ctTxt').value.trim()+'\n':'')+t;CT.pdfNome=f.name;ctExtrair();if(!t.trim())m.textContent='O PDF não tem texto selecionável (pode ser uma imagem). Cole o texto do email ou preencha o quadro.'}
   catch(err){m.style.color='#fca5a5';m.textContent='Não consegui ler o PDF: '+err.message+'. Cole o texto do email.'}e.target.value=''};
+/* Cópia para o Arquivo.gs (Apps Script): só os valores por hora, o fornecedor, a emissão e o peso. Uma falha aqui não afeta o painel. */
+async function ctArquiva(c){
+  const m=$('ctMsg'),diz=x=>{const s=document.createElement('span');s.style.cssText='display:block;color:'+(x.ok?'#6ee7b7':'#fbbf24');s.textContent=x.txt;m.appendChild(s)};let r;
+  try{r=await authPost({acao:'arq_ct',t:AUTH.s&&AUTH.s.t,nome:c?c.nome:'',emitida:c?c.emitida:'',peso:c?c.peso:75,usar:!!(c&&c.usar),H:c?c.H:{}})}catch(e){r=null}
+  if(r&&r.ok){diz({ok:1,txt:c?(r.horas?`Arquivo: ${r.horas} horas guardadas para comparação.`:'Arquivo: não há horas com valores para guardar.'):'Arquivo: deixa de contar nas próximas comparações.'});return}
+  diz({txt:'Não ficou guardada no arquivo para comparação'+(r&&r.erro?' ('+(r.erro==='sessao'?'a sessão terminou':String(r.erro).replace(/\.$/,''))+')':' (sem ligação ao servidor)')+'. O painel não é afetado.'})}
 $('ctAplica').onclick=()=>{
   const ant=S.calc&&S.calc[S.ponto]?S.calc[S.ponto].total48.cons:null,lim=addH(localNaive(new Date()).slice(0,13)+':00',-24),H={};Object.keys(CT.draft).forEach(k=>{if(k>=lim)H[k]=CT.draft[k]});
   S.contr={nome:$('ctNome').value.trim()||'Previsão dedicada',emitida:$('ctEmit').value.trim(),peso:+$('ctPeso').value,usar:$('ctUsar').checked,div:$('ctDiv').checked,texto:$('ctTxt').value,pdf:CT.pdfNome||'',H,aplicada:new Date().toISOString()};
   try{localStorage.setItem('smpc_contratada',JSON.stringify(S.contr))}catch(e){}
   calcular();desenharTudo();ctQuadro();const dep=S.calc&&S.calc[S.ponto]?S.calc[S.ponto].total48.cons:null;
-  $('ctMsg').style.color='#6ee7b7';$('ctMsg').textContent=S.contr.usar?`Previsões atualizadas com a previsão contratada.${ant!=null&&dep!=null?` Chuva em 48 h (consenso): ${ant.toFixed(0)} mm antes, ${dep.toFixed(0)} mm agora.`:''}`:'Guardada, mas desligada dos cálculos.'};
-$('ctRemove').onclick=()=>{S.contr=null;CT.draft={};CT.notas=[];$('ctTxt').value='';try{localStorage.removeItem('smpc_contratada')}catch(e){}calcular();desenharTudo();ctQuadro();$('ctMsg').style.color='#6ee7b7';$('ctMsg').textContent='Previsão contratada removida; previsões recalculadas só com os modelos.'};
+  $('ctMsg').style.color='#6ee7b7';$('ctMsg').textContent=S.contr.usar?`Previsões atualizadas com a previsão contratada.${ant!=null&&dep!=null?` Chuva em 48 h (consenso): ${ant.toFixed(0)} mm antes, ${dep.toFixed(0)} mm agora.`:''}`:'Guardada, mas desligada dos cálculos.';ctArquiva(S.contr)};
+$('ctRemove').onclick=()=>{S.contr=null;CT.draft={};CT.notas=[];$('ctTxt').value='';try{localStorage.removeItem('smpc_contratada')}catch(e){}calcular();desenharTudo();ctQuadro();$('ctMsg').style.color='#6ee7b7';$('ctMsg').textContent='Previsão contratada removida; previsões recalculadas só com os modelos.';ctArquiva(null)};
 
 /* ---------- Mensagens curtas (SMS / WhatsApp) ---------- */
 const MSG={tab:'pop',edit:false};

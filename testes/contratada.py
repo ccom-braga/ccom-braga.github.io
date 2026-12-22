@@ -1,0 +1,41 @@
+"""Previsão contratada: envio dos valores por hora para o arquivo. Uso: python3 testes/contratada.py [pasta]"""
+import json,os,re,sys,time,shutil,threading,functools,http.server
+from playwright.sync_api import sync_playwright
+RAIZ=sys.argv[1] if len(sys.argv)>1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)));SAI=os.environ.get('IMAGENS')
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H,directory=RAIZ));threading.Thread(target=srv.serve_forever,daemon=True).start()
+BASE=f'http://localhost:{srv.server_port}/';C={'access-control-allow-origin':'*'};R={'r':None};env=[];erros=[]
+def rota(r):
+    u=r.request.url;ok=lambda j:r.fulfill(json=j,headers=C)
+    if u.startswith(BASE):return r.continue_()
+    if 'script.google' in u:
+        d=json.loads(r.request.post_data or '{}') if r.request.method=='POST' else {}
+        if d.get('acao')=='arq_ct':
+            env.append(d);return r.abort() if R['r'] is None else ok(R['r'])
+        return ok({'ocorrencias':[],'total':0}) if r.request.method=='GET' else ok(dict(ok=True,**SES))
+    return r.continue_() if 'cdnjs' in u else r.abort()
+def conf(c,t):
+    print(('ok    ' if c else 'FALHA ')+t)
+    if not c:erros.append(t)
+with sync_playwright() as p:
+    ch=shutil.which('google-chrome');b=p.chromium.launch(**({'executable_path':ch} if ch else {}),args=['--no-sandbox'])
+    for pag in ('index.html','novo.html'):
+        M=sorted(set(re.findall(r'data-mod="(\w+)"',open(f'{RAIZ}/{pag}',encoding='utf-8').read())));SES={'t':'teste','exp':int(time.time()*1000)+9e7,'id':'CORMPC','utilizador':'T','nome':'T','ver':M,'editar':M,'admin':True,'rel':True}
+        c=b.new_context(viewport={'width':1440,'height':900},service_workers='block',locale='pt-PT',timezone_id='Europe/Lisbon');g=c.new_page();g.on('pageerror',lambda e:erros.append(str(e)));g.route('**/*',rota)
+        g.add_init_script(f"localStorage.setItem('smpc_sessao',JSON.stringify({json.dumps(SES)}))");g.goto(BASE+pag,wait_until='domcontentloaded');g.wait_for_timeout(4000)
+        msg=lambda:g.evaluate("$('ctMsg').textContent")
+        def aplica(r,bt='ctAplica'):
+            R['r']=r;env.clear();g.evaluate(f"$('{bt}').click()");g.wait_for_timeout(500)
+        g.evaluate("ctAbrir();$('ctNome').value='Fornecedor';$('ctEmit').value='22/12/2026 08:00';$('ctPeso').value='75';$('ctTxt').value='SEGREDO amanhã 24 mm rajada 60 km/h';ctExtrair()")
+        aplica({'ok':True,'horas':24});d=env[0] if env else {}
+        conf(len(env)==1 and set(d)=={'acao','t','nome','emitida','peso','usar','H'},pag+': um envio, só com os campos previstos');conf('SEGREDO' not in json.dumps(d) and len(d.get('H',{}))==24 and abs(sum(x[0] for x in d['H'].values())-24)<.01,pag+': 24 horas, 24 mm e nenhum texto do email')
+        conf('Previsões atualizadas' in msg() and '24 horas guardadas' in msg(),pag+': confirmação')
+        if SAI:g.screenshot(path=f'{SAI}/ct_{pag[:-5]}.png')
+        dias=g.evaluate("(()=>{const h=localNaive(new Date()).slice(0,10),D=n=>addH(h+'T00:00',24*n).slice(0,10),q=t=>{const H=ctParse(t).H,o={};Object.keys(H).forEach(k=>{const d=k.slice(0,10);o[d]=(o[d]||0)+(H[k][0]||0)});return [0,1,2].map(n=>Math.round(o[D(n)]||0))};return [q('Hoje 5 mm.\\nAmanhã 24 mm.\\nDepois de amanhã 12 mm.'),q('Hoje prevê-se até 5 mm, amanhã 24 mm e depois de amanhã 12 mm.')]})()")
+        conf(dias[0]==[5,24,12],pag+f': hoje, amanhã e depois de amanhã em linhas separadas {dias[0]}');conf(dias[1]==[5,24,12],pag+f': os mesmos dias numa só frase {dias[1]}')
+        aplica({'ok':False,'erro':'Ação desconhecida.'});conf('Previsões atualizadas' in msg() and 'Não ficou guardada' in msg(),pag+': servidor sem o Arquivo.gs não afeta o painel')
+        aplica(None);conf('sem ligação ao servidor' in msg() and g.evaluate('!!S.contr'),pag+': falha de ligação indicada')
+        aplica({'ok':True,'horas':0},'ctRemove');conf(env and env[0]['H']=={} and 'deixa de contar' in msg() and not g.evaluate('!!S.contr'),pag+': remover avisa o arquivo');c.close()
+    b.close()
+print(f'{len(erros)} falha(s)',erros[:3]);sys.exit(bool(erros))

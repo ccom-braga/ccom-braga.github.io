@@ -29,6 +29,10 @@ Na **Prevenção de inundações**, os limiares do ficheiro privado estão em ch
 
 Teste: `python3 testes/estacoes.py`.
 
+## Previsão contratada e arquivo
+
+Ao aplicar a previsão contratada, o painel envia ao Apps Script (ação `arq_ct`, `Arquivo.gs`, fora deste repositório) os valores por hora de chuva e rajada, o fornecedor, a emissão e o peso. O texto e o PDF ficam no navegador. Sem o `Arquivo.gs`, o painel funciona na mesma e indica que não ficou guardada. Teste: `python3 testes/contratada.py`.
+
 ## Cabeçalho
 
 À vista ficam Relatório, Mensagens, POSIT, Equipas e Contactos. Os restantes estão no menu **Gestão**, que ganha um contorno amarelo quando há situações em acompanhamento com alertas.
