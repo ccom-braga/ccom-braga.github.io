@@ -3452,7 +3452,7 @@ function relDados(){
     let oc=null;if(S.ifpRes){const m={};(S.ifp||[]).forEach(o=>{const n=o.natureza||'Outras';m[n]=(m[n]||0)+1});oc={total:S.ifpRes.emCurso!=null?S.ifpRes.emCurso:(S.ifp||[]).length,por:Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,6)}}
     return{agora,emitido:`${new Intl.DateTimeFormat('pt-PT',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric'}).format(agora)} às ${fmtHM(agora)}`,
       janela:`${dm(S.blocos[0].ini)} ${hh(S.blocos[0].ini)}h a ${dm(S.blocos[X.length-1].fim)} ${hh(S.blocos[X.length-1].fim)}h`,
-      nivAuto,blocos,periodos,av,freg,fregTodas,oc,anepc:anTem(S.anepc)?{est:S.anepc.est,disp:S.anepc.disp||null,orig:S.anepc.orig,prox:anProxTxt(S.anepc),resumo:S.anepc.resumo||'',det:S.anepc.det||''}:null,contr:(S.contr&&S.contr.usar)?{nome:S.contr.nome,emitida:S.contr.emitida,peso:S.contr.peso,div:S.contr.div,texto:S.contr.texto||''}:null,rio:(S.rio&&S.rio.daily&&S.rio.daily.time)?{t:S.rio.daily.time.slice(0,5),q:S.rio.daily.river_discharge.slice(0,5),mx:(S.rio.daily.river_discharge_max||[]).slice(0,5)}:null,total48:C.total48,max24:C.max24,rajMax48:Math.max(...X.slice(0,8).map(x=>x.raj90)),horas:X.length*CFG.BLOCO}
+      nivAuto,blocos,periodos,av,freg,fregTodas,oc,anepc:anTem(S.anepc)?{est:S.anepc.est,disp:S.anepc.disp||null,orig:S.anepc.orig,prox:anProxTxt(S.anepc),resumo:S.anepc.resumo||'',det:S.anepc.det||''}:null,contr:ctConta()?{nome:S.contr.nome,emitida:S.contr.emitida,peso:S.contr.peso,div:S.contr.div,texto:S.contr.texto||''}:null,rio:(S.rio&&S.rio.daily&&S.rio.daily.time)?{t:S.rio.daily.time.slice(0,5),q:S.rio.daily.river_discharge.slice(0,5),mx:(S.rio.daily.river_discharge_max||[]).slice(0,5)}:null,total48:C.total48,max24:C.max24,rajMax48:Math.max(...X.slice(0,8).map(x=>x.raj90)),horas:X.length*CFG.BLOCO}
   }finally{S.cen=cen0;S.hor=hor0}
 }
 function relResumo(d){
@@ -4152,7 +4152,64 @@ function ctNarrativa(texto,hoje,notas){
     else notas.add(`Distribuí ${mm.toFixed(0)} mm de ${ant.d.slice(8,10)}/${ant.d.slice(5,7)} por ${desc}; no resto desse dia assumi 0 mm.`);
     out.push({d:ant.d,h1,h2,mm})});
   return out}
+/* Tabela "Previsão Meteorológica Dedicada 8h" da Planoclima. As células vazias da chuva (0 mm) desaparecem no texto do PDF, por isso os valores são
+   ligados à coluna pela posição na página. Períodos confirmados com os gráficos horários do ficheiro de 21/12/2026: manhã 5-13h, tarde 13-21h, noite 21-5h. */
+const CT_PL=/Previs[ãa]o\s+Meteorol[óo]gica\s+Dedicada\s+8\s*h/i,CT_R24=/Indicadores\s+de\s+Risco\s+24/i,CT_INI={'manhã':5,'tarde':13,'noite':21};
+const CT_MES={jan:1,fev:2,mar:3,abr:4,mai:5,jun:6,jul:7,ago:8,set:9,out:10,nov:11,dez:12};
+/* Gráficos do mesmo PDF: as barras da chuva e a linha das rajadas são formas vetoriais, com um valor por hora. Devolve os traços da página, em coordenadas da página. */
+async function ctTracos(pg){
+  const O=window.pdfjsLib.OPS,o=await pg.getOperatorList(),mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+  let m=[1,0,0,1,0,0],u=null;const P=[],T=[];
+  o.fnArray.forEach((f,i)=>{const a=o.argsArray[i];
+    if(f===O.save)P.push(m);else if(f===O.restore)m=P.pop()||m;else if(f===O.transform)m=mul(m,a);
+    else if(f===O.paintFormXObjectBegin){P.push(m);if(a&&a[0])m=mul(m,a[0])}else if(f===O.paintFormXObjectEnd)m=P.pop()||m;
+    else if(f===O.constructPath){const p=[];let k=0,ok=true;a[0].forEach(op=>{if(op===O.moveTo||op===O.lineTo){const x=a[1][k++],y=a[1][k++];p.push([m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]])}else if(op!==O.closePath)ok=false});u=ok?p:null}
+    else if((f===O.stroke||f===O.closeStroke)&&u){if(u.length>=5)T.push(u);u=null}});
+  return T}
+function ctGraf(T,larg,N,C,mm,g){ // N horas desde a 1.ª; C[i].a = índice da 1.ª hora do período. Só aceita o gráfico se bater certo com a tabela
+  const out={mm:null,g:null,k:0},cheios=C.map((c,i)=>i).filter(i=>C[i].a>=0&&C[i].a+8<=N),quase=C.map((c,i)=>i).filter(i=>C[i].a+8>0&&C[i].a+8<=N);
+  // rajadas: a linha com N pontos cujos máximos por período seguem a tabela
+  T.filter(p=>p.length===N).forEach(p=>{for(const s of [1,-1]){const X=quase.map(i=>Math.max(...p.slice(Math.max(0,C[i].a),C[i].a+8).map(v=>s*v[1]))),Y=quase.map(i=>g[i]),n=X.length,mx=sum(X)/n,my=sum(Y)/n,v=sum(X.map(x=>(x-mx)**2));if(n<4||!v)return;
+    const b=sum(X.map((x,j)=>(x-mx)*(Y[j]-my)))/v,e=Math.max(...X.map((x,j)=>Math.abs(b*x+my-b*mx-Y[j])));if(b>0&&e<=1.5&&(!out.g||e<out.eg)){out.eg=e;out.g=p.map(q=>Math.max(0,b*(s*q[1]-mx)+my))}}});
+  // chuva: um traço só com retângulos fechados (5 pontos cada) assentes na mesma base
+  T.filter(p=>p.length%5===0).forEach(p=>{const B=[];for(let i=0;i<p.length;i+=5){const q=p.slice(i,i+5),xs=q.map(v=>v[0]),ys=q.map(v=>v[1]);B.push({x:(Math.min(...xs)+Math.max(...xs))/2,w:Math.max(...xs)-Math.min(...xs),b:Math.min(...ys),t:Math.max(...ys)})}
+    const e=larg/1031.76;if(B.some(b=>Math.abs(b.b-B[0].b)>.5||b.w>3*e||b.t-b.b<=0))return;B.sort((a,b)=>a.x-b.x);
+    let ps=null,er=1e9;for(let s=3.6*e;s<=3.8*e;s+=.002*e){const r=Math.max(...B.map(b=>{const z=(b.x-B[0].x)/s;return Math.abs(z-Math.round(z))}));if(r<er){er=r;ps=s}}if(er>.2)return;
+    const j0=Math.round((B[0].x-161.65*e)/ps);let mel=null;
+    for(let j=Math.max(0,j0-2);j<=j0+2;j++){const h=Array(N).fill(0);let fora=false;B.forEach(b=>{const i=j+Math.round((b.x-B[0].x)/ps);if(i>=N)fora=true;else h[i]=b.t-b.b});if(fora)continue;
+      const S=cheios.map(i=>sum(h.slice(C[i].a,C[i].a+8))),M=cheios.map(i=>mm[i]||0),d=sum(S.map(x=>x*x));if(!d)continue;const k=sum(S.map((x,i)=>x*M[i]))/d,er2=Math.max(...S.map((x,i)=>Math.abs(x*k-M[i])/Math.max(.2,.08*M[i])));
+      if(k>0&&er2<=1&&(!mel||Math.abs(j-j0)<Math.abs(mel.j-j0)||(Math.abs(j-j0)===Math.abs(mel.j-j0)&&er2<mel.er2)))mel={j,k,h,er2}}
+    if(mel){out.mm=mel.h;out.k=mel.k}});
+  return out}
+function ctPlano(L,texto,T,larg){ // T: traços dos gráficos (opcional); L: palavras da 1.ª página [{s,x (centro),y}]; devolve {H,emit,n,notas} ou lança erro com o motivo
+  const erro=m=>{throw new Error(m)},num=s=>/^\d+(?:[.,]\d+)?$/.test(s)?+s.replace(',','.'):null;
+  const cab=L.filter(t=>CT_INI[t.s.toLowerCase()]!=null),yc=cab.length&&med(cab.map(t=>t.y)),C=cab.filter(t=>Math.abs(t.y-yc)<5).sort((a,b)=>a.x-b.x).map(t=>({x:t.x,p:t.s.toLowerCase()}));
+  if(C.length<3)erro('não encontrei as colunas manhã, tarde e noite');
+  const em=texto.match(/(\d{1,2})\/(\d{1,2})\/(20\d\d)/);if(!em)erro('não encontrei a data de emissão');
+  const D=L.filter(t=>Math.abs(t.y-yc)<20).map(t=>({x:t.x,m:t.s.match(/^(\d{1,2})\/([a-zç]{3})\.?$/i)})).filter(t=>t.m&&CT_MES[t.m[2].toLowerCase()]).sort((a,b)=>a.x-b.x).map(t=>{const mes=CT_MES[t.m[2].toLowerCase()];
+    return`${+em[3]+(+em[2]===12&&mes===1?1:0)}-${String(mes).padStart(2,'0')}-${t.m[1].padStart(2,'0')}`});
+  let d=0;C.forEach((c,i)=>{if(i&&CT_INI[c.p]<=CT_INI[C[i-1].p])d++;c.d=D[d]});
+  if(!D.length||d!==D.length-1||D.some((x,i)=>i&&x!==addH(D[i-1]+'T00:00',24).slice(0,10)))erro('as datas não correspondem às colunas');
+  const passo=Math.min(...C.slice(1).map((c,i)=>c.x-C[i].x)),linha=(re,un)=>{ // valores da linha com este nome e esta unidade, por coluna
+    const u=L.filter(t=>t.s===un&&L.some(r=>re.test(r.s)&&Math.abs(r.y-t.y)<5&&r.x<t.x));if(!u.length)return null;const y=Math.max(...u.map(t=>t.y)),v=Array(C.length).fill(null); // a linha mais acima na página
+    L.forEach(t=>{const n=num(t.s);if(n==null||Math.abs(t.y-y)>=5||t.x<C[0].x-passo)return;let k=0;C.forEach((c,i)=>{if(Math.abs(c.x-t.x)<Math.abs(C[k].x-t.x))k=i});
+      if(Math.abs(C[k].x-t.x)>passo*.45||v[k]!=null)erro('um valor não corresponde a nenhuma coluna');v[k]=n});return v};
+  const mm=linha(/^Acumulada$/i,'mm/8h'),g=linha(/^Rajadas$/i,'km/h'),it=linha(/^Precipita/i,'mm/h');if(!mm)erro('não encontrei a linha "Precipitação Acumulada mm/8h"');if(!g||g.some(x=>x==null))erro('a linha das rajadas está incompleta');
+  if(mm.some(x=>x>250)||g.some(x=>x>250))erro('há valores fora do possível');
+  const H={},notas=[];
+  const h0=texto.match(/\b(\d{1,2}):00\s+\d{1,2}:00\s+\d{1,2}:00/),N=h0?D.length*24-+h0[1]:0;C.forEach((c,i)=>{c.a=D.indexOf(c.d)*24+CT_INI[c.p]-(h0?+h0[1]:0)}); // índice da 1.ª hora do período no gráfico
+  let G={mm:null,g:null};if(T&&N>24)try{G=ctGraf(T,larg||1031.76,N,C,mm,g)}catch(e){}
+  C.forEach((c,i)=>{ // a tabela dá o total de chuva; o gráfico diz como se reparte pelas horas
+    const tot=mm[i]||0,ix=[...Array(8)].map((_,h)=>c.a+h),b=ix.map(j=>G.mm&&j>=0&&j<N?G.mm[j]:null),nv=b.filter(x=>x==null).length,sb=sum(b.map(x=>x||0)),v=!G.mm||!tot||(!nv&&!sb)?b.map(()=>tot/8)
+      :!nv?b.map(x=>tot*x/sb):b.map(x=>x==null?Math.max(0,tot-sb*G.k)/nv:sb*G.k>tot?tot*x/sb:x*G.k);
+    ix.forEach((j,h)=>{H[ctChave(addH(c.d+'T00:00',CT_INI[c.p]+h))]=[+v[h].toFixed(3),G.g&&j>=0&&j<N?Math.round(G.g[j]):g[i]]})});
+  notas.push(G.mm?'Chuva: totais da tabela, repartidos pelas horas segundo o gráfico.':sum(mm.map(x=>x||0))?'Chuva: totais da tabela, repartidos por igual pelas 8 horas (não consegui ler as barras do gráfico).':'Sem chuva prevista na tabela.',G.g?'Rajadas: hora a hora, do gráfico.':'Rajadas: máximo de cada período de 8 h (não consegui ler a linha do gráfico).');
+  if(it&&mm.some((x,i)=>x!=null&&it[i]!=null&&x>it[i]*8+.15))notas.push('Atenção: há períodos em que o total não é compatível com a intensidade máxima indicada. Confirme com o fornecedor.');
+  if(it&&mm.some((x,i)=>x==null&&it[i]))notas.push('Atenção: há períodos com intensidade de chuva e sem total; contaram como 0 mm.');
+  return{H,graf:{chuva:!!G.mm,raj:!!G.g},n:C.length,notas,emit:`${em[1].padStart(2,'0')}/${em[2].padStart(2,'0')}/${em[3]}${h0?' '+h0[1].padStart(2,'0')+':00':''}`}}
 function ctParse(texto){
+  if(CT_PL.test(texto)){const P=CT.plano&&CT.plano.txt===texto.trim()?CT.plano.r:null; // tabela: só com o PDF se sabe a coluna de cada valor
+    return P?{H:{...P.H},n:P.n,notas:P.notas}:{H:null,n:0,notas:[]}}
   const hoje=localNaive(new Date()).slice(0,10),hr={},pr={},nr={},dy={},notas=new Set();let ctx=null,n=0;
   const put=(M,k,mm,g)=>{const e=M[k]||(M[k]={mm:null,g:null});if(mm!=null)e.mm=(e.mm||0)+mm;if(g!=null)e.g=Math.max(e.g||0,g)};
   const hk=(d,h)=>ctChave(addH(d+'T00:00',h));
@@ -4178,8 +4235,8 @@ function ctParse(texto){
   const H={};new Set([...Object.keys(hr),...Object.keys(pr),...Object.keys(nr),...Object.keys(dy)]).forEach(k=>{const a=hr[k]||pr[k]||nr[k]||dy[k],gs=[hr[k],pr[k],nr[k],dy[k]].map(x=>x&&x.g).filter(x=>x!=null);H[k]=[a.mm,gs.length?Math.max(...gs):null]});
   return{H,n,notas:[...notas]}}
 async function ctPdfJs(){if(window.pdfjsLib)return window.pdfjsLib;await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>ko(new Error('não foi possível carregar o leitor de PDF'));document.head.appendChild(s)});window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return window.pdfjsLib}
-async function ctLerPdf(f){const lib=await ctPdfJs(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;let t='';
-  for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();let ly=null,l='';c.items.forEach(it=>{const y=Math.round(it.transform[5]);if(ly!==null&&Math.abs(y-ly)>2){t+=l.trim()+'\n';l=''}l+=it.str+' ';ly=y});t+=l.trim()+'\n'}return t}
+async function ctLerPdf(f){const lib=await ctPdfJs(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;let t='';CT.pag=await doc.getPage(1);
+  for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();let ly=null,l='';if(i===1)CT.palavras=c.items.flatMap(it=>[...it.str.matchAll(/\S+/g)].map(m=>({s:m[0],x:it.transform[4]+it.width*(m.index+m[0].length/2)/it.str.length,y:it.transform[5]})));c.items.forEach(it=>{const y=Math.round(it.transform[5]);if(ly!==null&&Math.abs(y-ly)>2){t+=l.trim()+'\n';l=''}l+=it.str+' ';ly=y});t+=l.trim()+'\n'}return t}
 /* quadro */
 function ctQuadro(){
   const el=$('ctTab');if(!S.blocos||!S.blocos.length){el.textContent='A aguardar a previsão…';return}
@@ -4191,18 +4248,25 @@ function ctQuadro(){
   el.querySelectorAll('input').forEach(i=>i.onchange=()=>{const k=+i.dataset.k,hs=ctHoras(k),tr=i.closest('tr'),mm=tr.querySelector('[data-c="0"]').value.replace(',','.'),g=tr.querySelector('[data-c="1"]').value.replace(',','.');
     hs.forEach(h=>{if(mm===''&&g==='')delete CT.draft[h];else CT.draft[h]=[mm===''?null:+mm/hs.length,g===''?null:+g]});ctQuadro()});
   $('ctInfo').textContent=`${cob} de ${S.blocos.length} blocos com dados em 3 ou mais das 6 horas (só estes entram no cálculo; as horas sem dados contam como 0 mm).${CT.notas.length?' '+CT.notas.join(' '):''}`}
-function ctExtrair(){const r=ctParse($('ctTxt').value);CT.draft=r.H;CT.notas=r.notas;ctQuadro();$('ctMsg').style.color='';$('ctMsg').textContent=r.n?`Li ${r.n} linha(s) com valores. Confirme o quadro e carregue em Aplicar.`:($('ctTxt').value.trim()?'Não encontrei valores de chuva (mm) ou rajada (km/h) com data. Pode preencher o quadro à mão.':'')}
+function ctExtrair(){const r=ctParse($('ctTxt').value);if(!r.H){$('ctMsg').style.color='#fbbf24';$('ctMsg').textContent='Este texto é a tabela da Planoclima. Escolha o ficheiro em "Anexar PDF": só no PDF se sabe a que período pertence cada valor. O quadro não foi alterado.';return}
+  CT.draft=r.H;CT.notas=r.notas;ctQuadro();$('ctMsg').style.color='';$('ctMsg').textContent=r.n?`Li ${r.n} linha(s) com valores. Confirme o quadro e carregue em Aplicar.`:($('ctTxt').value.trim()?'Não encontrei valores de chuva (mm) ou rajada (km/h) com data. Pode preencher o quadro à mão.':'')}
 function ctAbrir(){const c=S.contr;$('ctOv').classList.add('on');
   if(c){$('ctNome').value=c.nome||'';$('ctEmit').value=c.emitida||'';$('ctPeso').value=String(c.peso||75);$('ctUsar').checked=c.usar!==false;$('ctDiv').checked=!!c.div;if(!$('ctTxt').value)$('ctTxt').value=c.texto||'';CT.draft={...(c.H||{})};CT.notas=[]}
   else if(!$('ctEmit').value){const a=new Date();$('ctEmit').value=new Intl.DateTimeFormat('pt-PT',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(a).replace(',','')}
   ctQuadro()}
+const ctConta=()=>!!(S.contr&&S.contr.usar&&S.blocos&&S.blocos.some((_,k)=>ctBloco(k))); // está mesmo a entrar no cálculo
 function ctMarca(){
-  const b=$('btnCt');if(b)b.textContent=S.contr&&S.contr.usar?'Previsão Contratada ✓':'Previsão Contratada';
-  const e=$('notaTab');if(e&&S.contr&&S.contr.usar&&e.textContent&&!e.querySelector('.ctm'))e.insertAdjacentHTML('beforeend',` <span class="ctm" style="color:#c4b5fd">Inclui previsão contratada (${esc(S.contr.nome||'')}, peso ${S.contr.peso} %).</span>`)}
+  const b=$('btnCt');if(b)b.textContent=ctConta()?'Previsão Contratada ✓':'Previsão Contratada';
+  const e=$('notaTab');if(e&&ctConta()&&e.textContent&&!e.querySelector('.ctm'))e.insertAdjacentHTML('beforeend',` <span class="ctm" style="color:#c4b5fd">Inclui previsão contratada (${esc(S.contr.nome||'')}, peso ${S.contr.peso} %).</span>`)}
 $('btnCt').onclick=ctAbrir;$('ctFecha').onclick=()=>$('ctOv').classList.remove('on');
 $('ctExtrai').onclick=ctExtrair;let ctT=null;$('ctTxt').oninput=()=>{clearTimeout(ctT);ctT=setTimeout(ctExtrair,500)};
 $('ctPdf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=$('ctMsg');m.style.color='';m.textContent='A ler o PDF…';
-  try{const t=await ctLerPdf(f);$('ctTxt').value=($('ctTxt').value.trim()?$('ctTxt').value.trim()+'\n':'')+t;CT.pdfNome=f.name;ctExtrair();if(!t.trim())m.textContent='O PDF não tem texto selecionável (pode ser uma imagem). Cole o texto do email ou preencha o quadro.'}
+  try{const t=await ctLerPdf(f);
+    if(CT_R24.test(t)&&!CT_PL.test(t)){m.style.color='#fbbf24';m.textContent='Este é o ficheiro "Indicadores de Risco 24h", que só tem totais por dia. Anexe a "Previsão Meteorológica Dedicada 8h". O quadro não foi alterado.';e.target.value='';return}
+    if(CT_PL.test(t)){let P,tr=null;try{tr=await ctTracos(CT.pag)}catch(x){}try{P=ctPlano(CT.palavras,t,tr,CT.pag.view[2]-CT.pag.view[0])}catch(x){m.style.color='#fca5a5';m.textContent='Não consegui ler a tabela da Planoclima: '+x.message+'. O quadro não foi alterado; pode preenchê-lo à mão.';e.target.value='';return}
+      $('ctTxt').value=t.trim();CT.plano={txt:t.trim(),r:P};CT.pdfNome=f.name;$('ctNome').value='Planoclima';$('ctEmit').value=P.emit;ctExtrair(); // substitui o texto anterior, para não misturar emissões
+      m.textContent=`Li ${P.n} períodos de 8 h, emissão de ${P.emit}${P.graf.chuva&&P.graf.raj?', com a chuva e as rajadas hora a hora do gráfico':P.graf.chuva?', com a chuva hora a hora do gráfico':P.graf.raj?', com as rajadas hora a hora do gráfico':''}. Confirme o quadro e carregue em Aplicar.`;e.target.value='';return}
+    $('ctTxt').value=($('ctTxt').value.trim()?$('ctTxt').value.trim()+'\n':'')+t;CT.pdfNome=f.name;ctExtrair();if(!t.trim())m.textContent='O PDF não tem texto selecionável (pode ser uma imagem). Cole o texto do email ou preencha o quadro.'}
   catch(err){m.style.color='#fca5a5';m.textContent='Não consegui ler o PDF: '+err.message+'. Cole o texto do email.'}e.target.value=''};
 /* Cópia para o Arquivo.gs (Apps Script): só os valores por hora, o fornecedor, a emissão e o peso. Uma falha aqui não afeta o painel. */
 async function ctArquiva(c){
@@ -4215,7 +4279,7 @@ $('ctAplica').onclick=()=>{
   S.contr={nome:$('ctNome').value.trim()||'Previsão dedicada',emitida:$('ctEmit').value.trim(),peso:+$('ctPeso').value,usar:$('ctUsar').checked,div:$('ctDiv').checked,texto:$('ctTxt').value,pdf:CT.pdfNome||'',H,aplicada:new Date().toISOString()};
   try{localStorage.setItem('smpc_contratada',JSON.stringify(S.contr))}catch(e){}
   calcular();desenharTudo();ctQuadro();const dep=S.calc&&S.calc[S.ponto]?S.calc[S.ponto].total48.cons:null;
-  $('ctMsg').style.color='#6ee7b7';$('ctMsg').textContent=S.contr.usar?`Previsões atualizadas com a previsão contratada.${ant!=null&&dep!=null?` Chuva em 48 h (consenso): ${ant.toFixed(0)} mm antes, ${dep.toFixed(0)} mm agora.`:''}`:'Guardada, mas desligada dos cálculos.';ctArquiva(S.contr)};
+  const cta=ctConta();$('ctMsg').style.color=S.contr.usar&&!cta?'#fbbf24':'#6ee7b7';$('ctMsg').textContent=S.contr.usar&&!cta?'Sem efeito: o quadro não tem valores para as próximas 72 h. As previsões continuam só com os modelos.':S.contr.usar?`Previsões atualizadas com a previsão contratada.${ant!=null&&dep!=null?` Chuva em 48 h (consenso): ${ant.toFixed(0)} mm antes, ${dep.toFixed(0)} mm agora.`:''}`:'Guardada, mas desligada dos cálculos.';ctArquiva(S.contr)};
 $('ctRemove').onclick=()=>{S.contr=null;CT.draft={};CT.notas=[];$('ctTxt').value='';try{localStorage.removeItem('smpc_contratada')}catch(e){}calcular();desenharTudo();ctQuadro();$('ctMsg').style.color='#6ee7b7';$('ctMsg').textContent='Previsão contratada removida; previsões recalculadas só com os modelos.';ctArquiva(null)};
 
 /* ---------- Mensagens curtas (SMS / WhatsApp) ---------- */

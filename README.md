@@ -33,6 +33,8 @@ Teste: `python3 testes/estacoes.py`.
 
 Ao aplicar a previsão contratada, o painel envia ao Apps Script (ação `arq_ct`, `Arquivo.gs`, fora deste repositório) os valores por hora de chuva e rajada, o fornecedor, a emissão e o peso. O texto e o PDF ficam no navegador. Sem o `Arquivo.gs`, o painel funciona na mesma e indica que não ficou guardada. Teste: `python3 testes/contratada.py`.
 
+O PDF "Previsão Meteorológica Dedicada 8h" (Planoclima) é lido pela posição dos valores na página (`ctPlano`): manhã 5-13h, tarde 13-21h, noite 21-5h. Os totais de chuva são os da tabela; as barras do gráfico dizem como se repartem pelas horas, e a linha das rajadas dá o valor de cada hora (`ctGraf`). Se o gráfico não bater certo com a tabela, a chuva é repartida por igual e a rajada é a máxima do período. Se a tabela mudar de formato, o painel recusa o ficheiro e não altera o quadro.
+
 ## Cabeçalho
 
 À vista ficam Relatório, Mensagens, POSIT, Equipas e Contactos. Os restantes estão no menu **Gestão**, que ganha um contorno amarelo quando há situações em acompanhamento com alertas.
