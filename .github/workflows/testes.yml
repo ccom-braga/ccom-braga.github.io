@@ -18,3 +18,4 @@ jobs:
       - run: python3 testes/contactos_email.py
       - run: python3 testes/estacoes.py
       - run: python3 testes/contratada.py
+      - run: python3 testes/versao.py
