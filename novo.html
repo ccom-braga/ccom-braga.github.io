@@ -620,6 +620,40 @@ main{padding:12px 16px 20px;gap:12px}
 .palco{gap:12px}
 ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#243b66;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
 
+
+/* ===== fase 1c: mais afastado do atual ===== */
+:root{--mc:#64748b;--raio:20px}
+main{padding:16px 22px 26px;gap:16px}
+.kpis{grid-template-columns:1.7fr 1fr 1fr 1fr;gap:16px}
+@media(max-width:1000px){.kpis{grid-template-columns:1fr 1fr}}
+.card,.kpi,#temaPainel,#temas button{border:1px solid #ffffff12;background:linear-gradient(160deg,#ffffff0d,#ffffff04),#0c1730cc;box-shadow:0 14px 34px -18px #000d,0 1px 0 #ffffff14 inset;border-radius:20px}
+.card{padding:18px 20px}
+.kpi{border-top:1px solid #ffffff12;min-height:132px;padding:16px 20px}
+.kpi::before{content:'';position:absolute;left:20px;top:0;width:46px;height:4px;border-radius:0 0 6px 6px;background:var(--ac,#38bdf8);box-shadow:0 0 18px var(--ac,#38bdf8)}
+.kpi:nth-child(1){background:radial-gradient(520px 200px at 0% 0%,color-mix(in srgb,var(--mc) 38%,transparent),transparent 70%),linear-gradient(160deg,#ffffff0d,#ffffff04),#0c1730;border-color:color-mix(in srgb,var(--mc) 55%,#ffffff12);--ac:var(--mc)}
+.kpi:nth-child(1) .v{font-size:46px;line-height:1.05;letter-spacing:-1px}
+.kpi:nth-child(1) .t{color:#d3e0f5}
+.kpi .v{font-variant-numeric:tabular-nums}
+.kpi::after{font-size:46px;opacity:.12}
+/* faixas de prontidão: cor do nível em toda a faixa */
+#faixaMun{margin:14px 22px 0;border:1px solid color-mix(in srgb,var(--mc) 50%,#ffffff12);border-left-width:1px;border-radius:20px;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 26%,#0c1730),#0c1730 62%);padding:14px 20px;gap:12px}
+#faixaAnepc{margin:12px 22px 0;border:1px solid #ffffff12;border-left-width:1px;border-radius:20px;background:linear-gradient(160deg,#ffffff0d,#ffffff04),#0c1730cc;padding:12px 20px}
+#faixaMun>span:first-child,#faixaAnepc>span:first-child{font-weight:700;letter-spacing:.2px}
+#faixaMun span[style*="border-radius:5px"]{border-radius:999px!important;padding:5px 16px!important;font-size:13px!important;font-weight:800}
+#faixaAnepc span[style*="border-radius"],#faixaAnepc [class*=pill]{border-radius:999px!important;padding:4px 14px!important}
+/* semáforo em mosaicos */
+.blocos{gap:10px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.bl{border-radius:14px!important;padding:10px 6px!important;background:#ffffff08!important;border:1px solid #ffffff14!important;border-top:4px solid currentColor!important}
+.bl .n{font-size:11px!important;letter-spacing:.2px;white-space:normal;word-break:break-word;line-height:1.15}
+.bl .mm{font-variant-numeric:tabular-nums}
+/* cabeçalho mais limpo */
+header{padding:14px 24px 10px}
+.estados span{background:#ffffff08;border-color:#ffffff14}
+/* temas laterais */
+#temas button{border-left:1px solid #ffffff12;padding:14px 28px 14px 16px}
+#temas button::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--ac,#38bdf8)}
+#mapa{border-radius:16px}
+
 /* telemóvel: o menu passa para a barra de baixo */
 @media(max-width:720px){
  body{padding-left:0;padding-bottom:62px}
@@ -6105,6 +6139,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
    sala.addEventListener('click',function(){document.body.classList.toggle('sala');try{localStorage.setItem('novo_sala',document.body.classList.contains('sala')?'1':'')}catch(e){}});
    rail.appendChild(sala);try{if(localStorage.getItem('novo_sala'))document.body.classList.add('sala')}catch(e){}
   }
+
+  var fm=document.getElementById('faixaMun');
+  if(fm){var sync=function(){var c=fm.style.getPropertyValue('--mc');if(c)document.documentElement.style.setProperty('--mc',c)};
+   sync();new MutationObserver(sync).observe(fm,{attributes:true,attributeFilter:['style']})}
   var ant={};
   var mo=new MutationObserver(function(ms){ms.forEach(function(m){var k=m.target.closest&&m.target.closest('.kpi');if(!k)return;var v=(m.target.textContent||'').trim();var id=k.id||k.textContent.slice(0,12);
     if(ant[id]!==undefined&&ant[id]!==v){k.classList.remove('novoFlash');void k.offsetWidth;k.classList.add('novoFlash')}ant[id]=v})});
