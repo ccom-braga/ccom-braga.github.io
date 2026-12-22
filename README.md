@@ -17,6 +17,18 @@ Sem dados, o painel nunca mostra verde.
 - Se os modelos falharem, ficam os últimos dados até 6 horas, com a indicação de que a atualização falhou. Depois disso, a faixa do Município fica a cinzento com o último nível recomendado, e o tema e o quadro dizem "Sem dados". O painel volta a tentar de 5 em 5 minutos.
 - O indicador **DADOS** vigia o Ifprotec, os avisos do IPMA, a previsão e os dados de incêndios. Fica vermelho e diz qual falta; ao passar o rato, mostra a hora de cada fonte.
 
+## Chuva medida (estações)
+
+O quadro **Chuva medida em Braga** lê de 10 em 10 minutos o ficheiro aberto do IPMA (`observations.json`, últimas 24 h, valores horários em UTC) para as estações `6212124` (Lomar, "Braga (CIM)") e `1210622` (Merelim). Mostra 1, 6 e 24 h, o que o modelo dava para as mesmas horas e a previsão seguinte.
+
+- Limiares em chuva medida em Lomar: 10/20/30 mm em 6 h e 30/50/70 mm em 24 h. Em Merelim contam 78 % (`CFG.EST`).
+- Abre um aviso quando a chuva medida atinge um nível (uma vez por nível e estação em 12 h). **Não altera a proposta de nível.**
+- Leituras com mais de 3 horas ficam esbatidas e não geram avisos; horas em falta são indicadas.
+
+Na **Prevenção de inundações**, os limiares do ficheiro privado estão em chuva medida e a previsão é comparada com 80 % deles (`CFG.LIM.fatorHist`), como no risco por freguesia.
+
+Teste: `python3 testes/estacoes.py`.
+
 ## Cabeçalho
 
 À vista ficam Relatório, Mensagens, POSIT, Equipas e Contactos. Os restantes estão no menu **Gestão**, que ganha um contorno amarelo quando há situações em acompanhamento com alertas.

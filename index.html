@@ -75,6 +75,7 @@ main{padding:8px 12px 14px;display:grid;gap:8px}
 #camPainel .ctl{flex-direction:column;align-items:flex-start;gap:4px;margin:0}#camPainel label{flex-wrap:wrap}#camPainel .camL{display:flex;gap:6px;align-items:center}#camPainel .vazio{font-size:12px}
 .pmMk{background:none;border:0}.pmMk span{position:absolute;transform:translate(-50%,-50%);min-width:16px;height:16px;padding:0 2px;border-radius:4px;border:1.5px solid #0b1220;box-shadow:0 0 0 1px #fff8;color:#fff;font:700 10px/16px system-ui,sans-serif;text-align:center}
 .pmLeg{display:inline-block;min-width:14px;height:14px;border-radius:3px;color:#fff;font:700 9px/14px system-ui,sans-serif;text-align:center}
+.estT td.nm,.estT td.nm *{white-space:normal}@media(max-width:600px){.estT td,.estT th{padding-left:3px;padding-right:3px}.estT td:last-child,.estT th:last-child{display:none}}
 .irAgora{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin-bottom:8px}
 .irAgora .ik{background:#0b1220;border:1px solid var(--linha);border-radius:8px;padding:6px 8px}.irAgora .ik small{display:block;font-size:12px;color:var(--suave);text-transform:uppercase;letter-spacing:.6px}.irAgora .ik b{font-size:18px}.irAgora .ik span{font-size:12px;color:var(--suave)}
 .irRcm{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px}.irRcm .rc{border-radius:7px;padding:5px 10px;font-weight:700;color:#0b1220}.irRcm .rl{color:var(--suave)}
@@ -612,6 +613,7 @@ body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not
     <span data-mod="ifprotec"><i class="dot load" id="e-ifp"></i>Ifprotec <b id="t-ifp">…</b></span>
     <span><i class="dot load" id="e-av"></i>Avisos IPMA <b id="t-av">…</b></span>
     <span><i class="dot load" id="e-mod"></i>Modelos <b id="t-mod">…</b></span>
+    <span><i class="dot load" id="e-est"></i>Estações <b id="t-est">…</b></span>
     <span><i class="dot load" id="e-sat"></i>Satélite <b id="t-sat">…</b></span>
     <span><i class="dot load" id="e-rio"></i>Caudais <b id="t-rio">…</b></span>
     <span><i class="dot load" id="e-hid"></i>Linhas de água <b id="t-hid">…</b></span>
@@ -771,12 +773,12 @@ body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not
     <h2>Fontes e limitações</h2>
     <p class="aviso-geral">
       <b>Incêndios rurais (vento, humidade, temperatura, pressão):</b> Open-Meteo, previsão determinística de melhor resolução disponível para o ponto (best match), atualizada a cada 30 min; o quadro mostra também o risco de incêndio rural (RCM) do IPMA para o concelho de Braga, hoje e amanhã (api.ipma.pt), que é o indicador oficial. <b>Previsão:</b> ensembles Open-Meteo (ECMWF IFS ENS e AIFS, GFS, ICON-EPS, UKMO, GEM). O consenso é a mediana das medianas dos 6 modelos; o intervalo é o mínimo e o máximo entre modelos; o cenário elevado é a mediana dos P90.
-      <b>Avisos:</b> IPMA (api.ipma.pt), área BRG.
+      <b>Avisos:</b> IPMA (api.ipma.pt), área BRG. <b>Chuva medida:</b> estações Braga (CIM), em Lomar, e Braga, Merelim, dados abertos do IPMA.
       <b>Radar:</b> composição de radares (RainViewer), estimativa da precipitação, não substitui o radar do IPMA nem mede a chuva no local; fora do limite de zoom 7 a imagem é ampliada.<br>
       <b>Satélite:</b> EUMETSAT View (Meteosat Terceira Geração, FCI e LI), imagem real, não é previsão.
       <b>Ocorrências:</b> plataforma Ifprotec (leitura), através de intermediário próprio; apoio à consciência situacional, não substitui o sistema de despacho.
       <b>ARPSI e cheias históricas:</b> APA, Diretiva 2007/60/CE (3.º ciclo, proposta em consulta pública), incorporados como cópia de 18/11/2026. <b>Linhas de água:</b> OpenStreetMap (Overpass). <b>Freguesias:</b> geoapi.pt.
-      <b>Limitações:</b> a grelha dos modelos é de cerca de 25 km, pelo que os vales do concelho não se distinguem bem; o satélite não mede a precipitação à superfície; os caudais são modelados e não substituem as estações hidrométricas (SNIRH); não há observações de pluviómetros neste painel.
+      <b>Limitações:</b> a grelha dos modelos é de cerca de 25 km, pelo que os vales do concelho não se distinguem bem; o satélite não mede a precipitação à superfície; os caudais são modelados e não substituem as estações hidrométricas (SNIRH); a chuva medida vem só de duas estações (Lomar e Merelim), de hora a hora.
     </p>
   </section>
 </main>
@@ -1155,6 +1157,9 @@ const CFG={
   // Ocorrência significativa: mais de SIG.meios meios (veículos). O critério das entidades (SIG.entidades) só se aplica se o histórico
   // trouxer o n.º de entidades; a API do Ifprotec não o dá (só a entidade que regista), por isso hoje vale só o critério dos meios.
   SIG:{meios:2,entidades:1},
+  // Estações de Braga na rede aberta do IPMA. Limiares em chuva MEDIDA em Lomar (Vigilância/Alerta/Prontidão), calibrados com 2021-26; 'fator' ajusta-os a cada estação.
+  EST:{url:'https://api.ipma.pt/open-data/observation/meteorology/stations/observations.json',maxH:3,lim:{h6:[10,20,30],h24:[30,50,70]},
+    est:[{id:'6212124',nome:'Lomar',dono:'CIM Cávado',fator:1},{id:'1210622',nome:'Merelim',dono:'IPMA',fator:.78}]},
   SIS:{raio:100,alertaMag:3,url:'https://api.ipma.pt/open-data/observation/seismic/7.json'}, // sismos: IPMA, continente (últimos 30 dias)
   RP_PERFIS:['CORMPC','SMPC'], // quem vê os botões Semanal e Período (o Apps Script também limita o histórico a estes perfis)
 
@@ -1989,6 +1994,10 @@ const TEMAS={geral:'Geral',cheias:'Precipitação, Vento e Vaga de Frio',incendi
   para('geral',$('cardProp'));para('geral',card('section.grid .card[data-mod="avisos"]:not(#cardSis)'));para('geral',$('cardSis'));
   // as barragens ficam logo a seguir ao caudal modelado (mesma coluna, sem espaço vazio entre os dois)
   ['semaforo','previsao:not(#cardIR):not(#cardVig)','caudal','freguesias'].forEach(m=>{para('cheias',card(`section.grid .card[data-mod="${m.split(':')[0]}"]${m.includes(':')?':'+m.split(':').slice(1).join(':'):''}`));if(m==='caudal')para('cheias',$('cardBarr'))});
+  {const c=document.createElement('div');c.className='card';c.id='cardEst';c.dataset.mod='previsao';
+   c.innerHTML='<h2>Chuva medida em Braga <span class="nota">estações de Lomar e Merelim · rede do IPMA · valores horários</span></h2><div id="estRes" class="aviso-geral" style="margin-bottom:6px">A carregar…</div><div style="overflow:auto"><table id="estTab" class="barrT estT"></table></div>'+
+     '<p class="aviso-geral" style="margin-top:6px">Limiares em chuva medida em Lomar: 10, 20 e 30 mm em 6 h; 30, 50 e 70 mm em 24 h (Vigilância, Alerta e Prontidão). Em Merelim contam 78 % desses valores, porque a estação regista menos chuva. As leituras chegam com cerca de meia hora de atraso e o vento é o médio, sem rajada. Este quadro avisa, mas não altera a proposta de nível.</p>';
+   para('cheias',c)}
   para('cheias',$('cardPrev'));
   {const c=document.createElement('div');c.className='card';c.id='cardGelo';c.dataset.mod='previsao';
    c.innerHTML='<h2>Gelo nas vias · pontos críticos <span class="nota">previsão no ponto, três noites</span> <span style="float:right"><button type="button" id="gjAbre" hidden style="font-size:12px">✉ Enviar aviso às Juntas</button> <button type="button" id="geEdita" hidden style="font-size:12px">Editar pontos</button></span></h2><div id="geloTab"><div class="vazio">A carregar…</div></div>'+
@@ -2795,6 +2804,50 @@ function desenharIfp(){
     L.circleMarker([o.lat,o.lon],{radius:rel?9:7,color:rel?'#f97316':'#0b1220',weight:rel?3:2,fillColor:corEnt(o.entidadeNome),fillOpacity:enc?.45:.95,pane:'agua'})
      .bindTooltip(`<b>${esc(o.natureza||'')}</b>${rel?' · <b style="color:#f97316">relevante</b>':''}${ocFora(o)?' · <b style="color:#f87171">fora do concelho</b>':''}${vitTxt(ocVit(o))?' · <b style="color:#f87171">'+esc(vitTxt(ocVit(o)))+'</b>':''}<br>${esc(o.entidadeNome||'')}${o.estado?' · '+esc(o.estado):''}<br>${esc(freguesiaDe(o))}${o.data?'<br>'+psDM(o.data)+' '+psHM(o.data):''}`).addTo(gIfp)});
 }
+/* ============ Chuva medida: estações de Braga na rede aberta do IPMA (valores horários, últimas 24 h) ============
+   Lomar ("Braga (CIM)") é a estação com que os limiares foram calibrados; Merelim regista cerca de 78 % da chuva de Lomar nos dias
+   com inundação, por isso os seus limiares são reduzidos na mesma proporção. É informação e aviso: não altera a proposta de nível. */
+const EST={d:null,falhou:false};
+function estLe(j){ // {id: [{t (hora local), mm, tp, hr, v}]}, por ordem
+  const T=Object.keys(j||{}).sort(),n=v=>v==null||!isFinite(v)||+v<=-90?null:+v;
+  return Object.fromEntries(CFG.EST.est.map(e=>[e.id,T.map(t=>{const x=(j[t]||{})[e.id]||{};
+    return{t:localNaive(new Date(t.slice(0,16)+':00Z')).slice(0,16),ms:Date.parse(t.slice(0,16)+':00Z'),mm:n(x.precAcumulada),tp:n(x.temperatura),hr:n(x.humidade),v:n(x.intensidadeVentoKM)}})]))}
+function estResumo(e){ // somas até à última hora com chuva medida; 'f' = horas em falta na janela
+  const L=((EST.d||{})[e.id]||[]),V=L.filter(x=>x.mm!=null);if(!V.length)return null;const u=V[V.length-1];
+  const s=h=>{const w=V.filter(x=>x.ms>u.ms-h*36e5);return{mm:sum(w.map(x=>x.mm)),f:h-w.length}};
+  const r={e,u,h1:s(1),h6:s(6),h24:s(24),velha:Date.now()-u.ms>CFG.EST.maxH*36e5},M=CFG.EST.lim,k=e.fator;
+  r.n6=lvl(r.h6.mm,...M.h6.map(v=>v*k));r.n24=lvl(r.h24.mm,...M.h24.map(v=>v*k));r.n=Math.max(r.n6,r.n24);return r}
+function estModelo(ms){ // o que o modelo deu para as mesmas horas, no centro de Braga
+  const h=IR.d&&IR.ponto==='Braga (centro)'&&IR.d.hourly;if(!h||!h.precipitation)return null;const i=h.time.indexOf(localNaive(new Date(ms)).slice(0,13)+':00');if(i<23)return null;
+  const s=n=>{const v=h.precipitation.slice(i-n+1,i+1);return v.some(x=>x==null)?null:sum(v)};return{h1:s(1),h6:s(6),h24:s(24)}}
+async function carregarEst(){
+  if(EST.lido&&Date.now()-EST.lido<60e3)return;EST.lido=Date.now();
+  const c=new AbortController(),to=setTimeout(()=>c.abort(),40000);
+  try{const r=await fetch(CFG.EST.url,{signal:c.signal,cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status); // 'no-cache': só volta a descarregar se o IPMA tiver publicado dados novos
+    const d=estLe(await r.json());if(!Object.values(d).some(L=>L.some(x=>x.mm!=null)))throw new Error('sem leituras');EST.d=d;EST.falhou=false;
+    const R=CFG.EST.est.map(estResumo),ok=R.filter(x=>x&&!x.velha);
+    estado('est',ok.length===R.length?'ok':ok.length?'load':'err',ok.length?`${ok.length}/${R.length} · ${ok[0].u.t.slice(11,16)}`:'leituras antigas');
+  }catch(e){EST.falhou=true;estado('est','err','erro')}finally{clearTimeout(to)}
+  desenharEst();desenharKpis();verificarEst()}
+function desenharEst(){
+  const e=$('estTab');if(!e)return;const res=$('estRes');
+  if(!EST.d){e.innerHTML='';res.innerHTML=EST.falhou?'<span style="color:#fca5a5">⚠ Sem ligação às estações do IPMA. Nova tentativa em 10 minutos.</span>':'A carregar…';return}
+  const f=(v,c=1)=>v==null?'–':v.toLocaleString('pt-PT',{minimumFractionDigits:c,maximumFractionDigits:c}),R=CFG.EST.est.map(estResumo);
+  const cel=(x,n)=>`<td>${n==null?'':`<span class="pt" style="background:${PN[n][1]}"></span>`}<b>${f(x.mm)}</b>${x.f?`<small style="display:block;color:#fbbf24">faltam ${x.f} h</small>`:''}</td>`;
+  const ref=R.find(x=>x&&!x.velha),mo=ref&&estModelo(ref.u.ms),C=S.calc&&S.calc['Braga (centro)'];
+  const pf=C&&!S.modFalha?{h6:valChuva(C.blocos[0]),h24:sum(C.blocos.slice(0,4).map(valChuva))}:null;
+  e.innerHTML='<tr><th>Chuva (mm)</th><th>1 h</th><th>6 h</th><th>24 h</th><th>Temp. · HR · vento</th></tr>'+
+    CFG.EST.est.map((s,i)=>{const r=R[i];if(!r)return `<tr><td class="nm"><b>${esc(s.nome)}</b><small>sem leituras</small></td><td>–</td><td>–</td><td>–</td><td>–</td></tr>`;
+      return `<tr${r.velha?' style="opacity:.55"':''}><td class="nm"><b>${esc(s.nome)}</b><small>${esc(s.dono)} · medida até ${r.u.t.slice(8,10)}/${r.u.t.slice(5,7)} ${r.u.t.slice(11,16)}${r.velha?' · LEITURA ANTIGA':''}</small></td>${cel(r.h1)}${cel(r.h6,r.velha?null:r.n6)}${cel(r.h24,r.velha?null:r.n24)}<td>${f(r.u.tp)} °C · ${f(r.u.hr,0)} % · ${f(r.u.v,0)} km/h</td></tr>`}).join('')+
+    (mo?`<tr><td class="nm"><b>Modelo, mesmas horas</b><small>valor do modelo em Braga (centro)</small></td><td>${f(mo.h1)}</td><td>${f(mo.h6)}</td><td>${f(mo.h24)}</td><td></td></tr>`:'')+
+    (pf?`<tr><td class="nm"><b>Previsto a seguir</b><small>${S.cen==='p90'?'cenário elevado (P90)':'consenso dos modelos'}, a partir de agora</small></td><td></td><td>${f(pf.h6)}</td><td>${f(pf.h24)}</td><td></td></tr>`:'');
+  const a=R.filter(x=>x&&!x.velha&&x.n>0).sort((x,y)=>y.n-x.n)[0];
+  res.innerHTML=(EST.falhou?'<span style="color:#fca5a5">⚠ A última atualização falhou; valores da leitura anterior.</span> ':'')+(!ref?'<b>Sem leituras recentes.</b>':a?`${pnChip(a.n,1)} A chuva medida em <b>${esc(a.e.nome)}</b> já atingiu o limiar de ${PN[a.n][0]}.`:'Chuva medida abaixo dos limiares.')}
+function verificarEst(){ // aviso quando a chuva medida sobe de nível (cada nível, uma vez em 12 h por estação)
+  if(!temAcesso('previsao')||EST.falhou)return;let g={};try{g=JSON.parse(localStorage.getItem('smpc_alerta_est')||'{}')}catch(e){}const ag=Date.now();
+  CFG.EST.est.map(estResumo).filter(r=>r&&!r.velha&&r.n>0).forEach(r=>{const a=g[r.e.id];if(a&&ag-a.t<12*36e5&&a.n>=r.n)return;g[r.e.id]={n:r.n,t:ag};
+    mostrarAlerta('Chuva medida',`<b>Chuva medida em ${esc(r.e.nome)}: limiar de ${PN[r.n][0]}</b><br>${r.h6.mm.toFixed(1)} mm em 6 h · ${r.h24.mm.toFixed(1)} mm em 24 h, até às ${r.u.t.slice(11,16)}`)});
+  try{localStorage.setItem('smpc_alerta_est',JSON.stringify(g))}catch(e){}}
 /* ============ Barragens do Cávado (SVARH, APA), lidas pelo Apps Script (Svarh.gs) ============ */
 const BARR={d:null,erro:'',lido:0};
 async function barrCarregar(){
@@ -2878,7 +2931,7 @@ async function carregarRio(){
 /* ============================== DESENHO ============================== */
 function corNivel(n){return PN[n][1]}
 function dataAtual(){return S.calc&&S.calc[S.ponto]?S.calc[S.ponto]:null}
-function desenharTudo(){try{munMarca()}catch(e){}desenharChuva();desenharBlocos();desenharGraficos();desenharTabela();desenharRisco();desenharKpis();desenharAvisos();desenharPrev();verificarProntidao();ctMarca();anMarca();try{desenharProp()}catch(e){}}
+function desenharTudo(){try{desenharEst()}catch(e){}try{munMarca()}catch(e){}desenharChuva();desenharBlocos();desenharGraficos();desenharTabela();desenharRisco();desenharKpis();desenharAvisos();desenharPrev();verificarProntidao();ctMarca();anMarca();try{desenharProp()}catch(e){}}
 function temaNiveis(){ // 0 Monitorização, 1 Vigilância, 2 Alerta, 3 Prontidão — pior das próximas 72 h
   const mx=f=>{const v=[0,1,2].map(w=>{try{const r=f(w);return r?r.n:null}catch(e){return null}}).filter(x=>x!=null);return v.length?Math.max(...v):null}; // null = sem dados
   return{cheias:mx(propChuva),incendios:mx(propInc)};
@@ -2897,8 +2950,9 @@ function desenharKpis(){
   const av=avisosRel(),avT=av.filter(a=>/precipita|vento|trovoada/i.test(a.tipo||''));
   if(C){const X=C.blocos,a24=sum(X.slice(0,4).map(valChuva)),rmax=Math.max(...X.slice(0,8).map(x=>x.raj90));
     let cau='';if(S.rio&&S.rio.daily){const r=S.rio.daily.river_discharge;cau=` · caudal pico <b>${Math.max(...r).toFixed(1)}</b> m³/s`}
+    const eR=CFG.EST.est.map(estResumo).find(x=>x&&!x.velha),med6=eR?`medido em ${esc(eR.e.nome)}: <b>${eR.h6.mm.toFixed(1)}</b> mm em 6 h, <b>${eR.h24.mm.toFixed(1)}</b> em 24 h · `:'';
     const T4=X.slice(0,4),tmn=Math.min(...T4.map(x=>x.tmin).filter(v=>v!=null)),tmx=Math.max(...T4.map(x=>x.tmax).filter(v=>v!=null)),tOk=isFinite(tmn)&&isFinite(tmx);
-    h+=cel('Precipitação, Vento e Vaga de Frio',`${a24.toFixed(0)} mm <span style="font-size:13px">em 24 h</span>`,`${tOk?`T mín. <b${tmn<=0?' style="color:#60a5fa"':''}>${tmn.toFixed(0)}</b> °C · T máx. <b>${tmx.toFixed(0)}</b> °C (24 h) · `:''}rajada máx. <b>${rmax.toFixed(0)}</b> km/h (48 h) · chuva 48 h <b>${(S.cen==='p90'?C.total48.p90:C.total48.cons).toFixed(0)}</b> mm${cau} · avisos chuva/vento/trovoada: <b>${avT.length}</b>`,'','cheias',N.cheias,true);
+    h+=cel('Precipitação, Vento e Vaga de Frio',`${a24.toFixed(0)} mm <span style="font-size:13px">em 24 h</span>`,`${med6}${tOk?`T mín. <b${tmn<=0?' style="color:#60a5fa"':''}>${tmn.toFixed(0)}</b> °C · T máx. <b>${tmx.toFixed(0)}</b> °C (24 h) · `:''}rajada máx. <b>${rmax.toFixed(0)}</b> km/h (48 h) · chuva 48 h <b>${(S.cen==='p90'?C.total48.p90:C.total48.cons).toFixed(0)}</b> mm${cau} · avisos chuva/vento/trovoada: <b>${avT.length}</b>`,'','cheias',N.cheias,true);
   } else h+=cel('Precipitação, Vento e Vaga de Frio',S.modFalha?'Sem dados':'…',S.modFalha?'previsão indisponível · avisos IPMA de chuva, vento ou trovoada: <b>'+(semFonte('av')?'sem dados':avT.length)+'</b>':'a carregar modelos','','cheias',null,S.modFalha);
   {const r=IR.rcm||[],nm=v=>RCM_NIV[v]?RCM_NIV[v][0]:'–',x=IR.r24;
    h+=cel('Incêndios Rurais e Onda de Calor',`<span style="font-size:17px">${r[0]?'Risco '+nm(r[0]):'Risco …'}</span>`,
@@ -3075,9 +3129,13 @@ function verificarProntidao(){
 const NIVP=PN.map(p=>p[0]),CORP=PN.map(p=>p[1]); // a mesma escala de quatro níveis do resto do painel
 S.prev=null;S.prevJan=0;
 function carregarPrev(){try{const t=localStorage.getItem('smpc_prev');if(t)S.prev=JSON.parse(t)}catch(e){}}
+// Os limiares do ficheiro estão em chuva MEDIDA; o modelo dá cerca de 78 % dela, por isso a previsão compara-se com 80 % (CFG.LIM.fatorHist), como no risco por freguesia.
+const mmPt=v=>v.toLocaleString('pt-PT',{maximumFractionDigits:1});
+const prevLim=v=>Math.round(v*CFG.LIM.fatorHist*10)/10;
+function prevNiveis(){const N=S.prev?.niveis||{atencao:15,alerta:30,critico:50};return{atencao:prevLim(N.atencao),alerta:prevLim(N.alerta),critico:prevLim(N.critico)}}
 function janelasPrev(){const C=dataAtual();if(!C)return null;const X=C.blocos;
   return[[0,4,'Próximas 24 h'],[4,8,'24 a 48 h'],[8,12,'48 a 72 h']].filter(([a,b])=>X.slice(a,b).length).map(([a,b,n])=>{const v=X.slice(a,b).map(valChuva);const mm=sum(v),m6=Math.max(...v);
-    const N=S.prev?.niveis||{atencao:15,alerta:30,critico:50};let nv=mm>=N.critico?3:mm>=N.alerta?2:mm>=N.atencao?1:0;if(m6>=30&&nv<2)nv=2;return{n,mm,m6,nv}})}
+    const N=prevNiveis(),nv0=lvl(mm,N.atencao,N.alerta,N.critico),nv=m6>=prevLim(30)?Math.max(nv0,2):nv0;return{n,mm,m6,nv}})}
 function aguaPrev(){ // distância de cada local à linha de água mais próxima (OpenStreetMap, as mesmas do mapa)
   if(!S.prev||!S.agua||S.prev._ag===S.agua)return;const k=111320,kx=k*Math.cos(41.55*Math.PI/180);
   for(const l of S.prev.locais){let best=1e9,bw=null;
@@ -3095,15 +3153,15 @@ function desenharPrev(){
   el.innerHTML=J.map((j,i)=>`<button data-i="${i}" style="border:2px solid ${CORP[j.nv]};background:${i===S.prevJan?CORP[j.nv]+'44':'transparent'};color:inherit;border-radius:8px;padding:4px 10px;cursor:pointer"><b>${j.n}</b>: ${j.mm.toFixed(0)} mm · ${NIVP[j.nv]}</button>`).join('');
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.prevJan=+b.dataset.i;desenharPrev()});
   if(!S.prev){li.innerHTML='<div class="vazio">Carregue o ficheiro prevencao_inundacoes.json (fica só neste navegador).</div>';return}
-  const w=J[S.prevJan],N=S.prev.niveis;
-  const ativos=S.prev.locais.map(l=>({l,lim:l.limiar||N.alerta})).map(o=>({...o,on:w.mm>=o.lim||(w.nv>=3&&o.l.dias>=3)}));
+  const w=J[S.prevJan],N=prevNiveis(),NM=S.prev.niveis;
+  const ativos=S.prev.locais.map(l=>({l,lim:l.limiar?prevLim(l.limiar):N.alerta})).map(o=>({...o,on:w.mm>=o.lim||(w.nv>=3&&o.l.dias>=3)}));
   ativos.forEach(o=>{if(!$('chkPrev').checked)return;
     L.circleMarker([o.l.lat,o.l.lon],{radius:o.on?6+Math.min(6,o.l.dias/4):3,color:o.on?CORP[Math.max(1,w.nv)]:'#64748b',weight:2,fillColor:o.on?CORP[Math.max(1,w.nv)]:'#64748b',fillOpacity:o.on?.7:.3})
-      .bindPopup(`<b>${esc(o.l.morada||o.l.freguesia)}</b><br>${esc(o.l.freguesia)}<br>${o.l.dias} dias com inundação (2022-26)<br>${o.l.dagua!=null?esc(txtAgua(o.l))+'<br>':''}Limiar do local: ${o.l.limiar?o.l.limiar+' mm/dia':'sem limiar próprio (usa Alerta '+N.alerta+' mm)'}${o.l.nota?'<br><i>'+esc(o.l.nota)+'</i>':''}`).addTo(gPrev)});
+      .bindPopup(`<b>${esc(o.l.morada||o.l.freguesia)}</b><br>${esc(o.l.freguesia)}<br>${o.l.dias} dias com inundação (2022-26)<br>${o.l.dagua!=null?esc(txtAgua(o.l))+'<br>':''}Limiar do local: ${o.l.limiar?o.l.limiar+' mm/dia medidos ('+mmPt(o.lim)+' previstos)':'sem limiar próprio (usa Alerta: '+NM.alerta+' mm medidos, '+mmPt(N.alerta)+' previstos)'}${o.l.nota?'<br><i>'+esc(o.l.nota)+'</i>':''}`).addTo(gPrev)});
   const on=ativos.filter(o=>o.on).sort((a,b)=>b.l.dias-a.l.dias);
-  li.innerHTML=`<div style="margin-bottom:4px"><b>${NIVP[w.nv]}</b> (${w.n}: ${w.mm.toFixed(0)} mm, máx. ${w.m6.toFixed(0)} mm em 6 h). Níveis: Vigilância ≥ ${N.atencao}, Alerta ≥ ${N.alerta}, Prontidão ≥ ${N.critico} mm.</div>`+
-   (w.nv===0?'<div class="vazio">Nenhum local atinge o limiar.</div>':`<div>${on.length} local(is) a vigiar/limpar:</div><ol style="margin:4px 0 0 18px;padding:0">${on.slice(0,12).map(o=>`<li>${esc(o.l.morada||'(sem morada)')} · ${esc(o.l.freguesia)} · ${o.l.dias} dias${o.l.limiar?' · limiar '+o.l.limiar+' mm':''}${o.l.dagua!=null?' · '+(o.l.dagua<=50?'<b>':'')+txtAgua(o.l)+(o.l.dagua<=50?'</b>':''):''}</li>`).join('')}</ol>${on.length>12?'<div class="nota">+'+(on.length-12)+' no mapa</div>':''}`)+
-   '<div class="nota" style="margin-top:4px">Limiares calculados com chuva observada; a previsão tem erro. Indicador de apoio, não substitui avaliação do SMPC.</div>'}
+  li.innerHTML=`<div style="margin-bottom:4px"><b>${NIVP[w.nv]}</b> (${w.n}: ${w.mm.toFixed(0)} mm, máx. ${w.m6.toFixed(0)} mm em 6 h). Níveis: Vigilância ≥ ${mmPt(N.atencao)}, Alerta ≥ ${mmPt(N.alerta)}, Prontidão ≥ ${mmPt(N.critico)} mm de chuva prevista (${NM.atencao}, ${NM.alerta} e ${NM.critico} mm em chuva medida).</div>`+
+   (w.nv===0?'<div class="vazio">Nenhum local atinge o limiar.</div>':`<div>${on.length} local(is) a vigiar/limpar:</div><ol style="margin:4px 0 0 18px;padding:0">${on.slice(0,12).map(o=>`<li>${esc(o.l.morada||'(sem morada)')} · ${esc(o.l.freguesia)} · ${o.l.dias} dias${o.l.limiar?' · limiar '+mmPt(o.lim)+' mm previstos':''}${o.l.dagua!=null?' · '+(o.l.dagua<=50?'<b>':'')+txtAgua(o.l)+(o.l.dagua<=50?'</b>':''):''}</li>`).join('')}</ol>${on.length>12?'<div class="nota">+'+(on.length-12)+' no mapa</div>':''}`)+
+   '<div class="nota" style="margin-top:4px">Limiares calculados com chuva medida e reduzidos a 80 %, porque o modelo dá em média menos chuva do que a que cai. Indicador de apoio, não substitui avaliação do SMPC.</div>'}
 $('filePrev').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.locais)||!j.niveis)throw new Error('formato inválido');S.prev=j;try{localStorage.setItem('smpc_prev',JSON.stringify(j))}catch(_){}desenharPrev()}catch(err){alert('Ficheiro inválido: '+err.message)}e.target.value=''};
 $('btnPrevLimpa').onclick=()=>{S.prev=null;try{localStorage.removeItem('smpc_prev')}catch(_){}desenharPrev()};
 $('chkPrev').onchange=()=>$('chkPrev').checked?gPrev.addTo(mapa):mapa.removeLayer(gPrev);
@@ -3115,7 +3173,7 @@ desenharPrev();
 if(!EQ_TERRENO0){ // no modo terreno (conta das equipas, no telemóvel) não se carrega nada disto
 criarSat();
 carregarFreguesias().then(()=>{carregarAgua();try{eqDesenhar();eqDesenharMapa()}catch(e){}});
-ifpVistaIni();carregarIfp();carregarAvisos();carregarModelos();barrCarregar();setInterval(barrCarregar,10*60e3);sisCarregar();setInterval(()=>sisCarregar(),15*60e3);carregarRio();carregarIR();setInterval(carregarIR,1800*1000);carregarRCM();setInterval(carregarRCM,3600*1000);
+ifpVistaIni();carregarIfp();carregarAvisos();carregarModelos();barrCarregar();setInterval(barrCarregar,10*60e3);sisCarregar();setInterval(()=>sisCarregar(),15*60e3);carregarRio();carregarEst();setInterval(carregarEst,600*1000);carregarIR();setInterval(carregarIR,1800*1000);carregarRCM();setInterval(carregarRCM,3600*1000);
 setInterval(carregarIfp,CFG.ATUALIZAR.ifp*1000);
 setInterval(carregarAvisos,CFG.ATUALIZAR.av*1000);
 setInterval(carregarModelos,CFG.ATUALIZAR.mod*1000);
