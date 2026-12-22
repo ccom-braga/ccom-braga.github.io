@@ -88,10 +88,10 @@ with sync_playwright() as p:
     ag2=ag[:11]+'00:00';h0=D.datetime.now()-D.timedelta(hours=4);f=lambda d:d.strftime('%Y-%m-%dT%H:%M')
     DB['meios'][0].update(chegada=f(h0),valor_hora='60');DB['meios'][1].update(chegada=f(h0),desmob=f(h0+D.timedelta(hours=2)),valor_hora='40')
     DB['combustivel'].append({'id':'c1','op':'op1','hora':f(h0),'gasoleo':100,'valor':'150'})
-    DB['refeicoes'].append({'id':'r1','op':'op1','hora':f(h0),'tipo':'Almoço','n':9,'valor':'90'});DB['refeicoes'].append({'id':'r2','op':'op1','hora':f(h0),'tipo':'Reforço 3','n':4,'valor':'12'})
+    DB['refeicoes'].append({'id':'r1','op':'op1','hora':f(h0),'tipo':'Almoço','n':9,'valor':'90'});DB['refeicoes'].append({'id':'r2','op':'op1','hora':f(h0),'tipo':'Reforço 2','n':4,'valor':'12'})
     DB['pedidos'][0]['estado']='Entregue';DB['pedidos'].append({'id':'p9','op':'op1','tipo':'Máquinas','estado':'Pedido','hora':f(h0),'pedido_por':'COS Teste','criado_por':'COS Teste'});DB['v']+=1
     smpc.evaluate("lgCarregar(true)");smpc.wait_for_timeout(1500);smpc.evaluate("$('alertaOk')&&$('alertaOk').click();lgAbrir('ped','op1')");smpc.wait_for_timeout(600)
-    sit=smpc.inner_text('#lgsSit').lower();conf('pedidos' in sit and 'alimentações servidas' in sit and 'reforço 3' in sit and 'meios diferenciados' in sit,'cabeçalho com ponto de situação ('+sit.replace(chr(10),' ')[:140]+')')
+    sit=smpc.inner_text('#lgsSit').lower();conf('pedidos' in sit and 'alimentações servidas' in sit and 'reforço 2' in sit and 'meios diferenciados' in sit,'cabeçalho com ponto de situação ('+sit.replace(chr(10),' ')[:140]+')')
     conf('RESOLVIDO' in smpc.inner_text('#lgsCorpo'),'pedido entregue continua em Pedidos SMPC com "resolvido"')
     smpc.screenshot(path=SAI+'/5_pedidos_resolvido.png')
     tabs=smpc.inner_text('#lgsTabs');conf('Monitorização e Controlo' in tabs and 'Diário' not in tabs,'separador renomeado para Monitorização e Controlo')
