@@ -17,7 +17,7 @@
  *     Os outros separadores (Leia-me, A confirmar, Alterações…) não são tocados.
  * Outros separadores e colunas a mais são ignorados.
  *
- * O painel mostra as alterações em até 5 minutos (ou logo, executando limparCacheContactos()).
+ * Edições na folha aparecem no painel logo que este é aberto ou atualizado (a cache segue a data de alteração da folha).
  * Depois de colar este ficheiro: Implementar > Gerir implementações > Editar > Nova versão.
  * Ações: ct_lista (todos os perfis, só os grupos que o perfil vê) e ct_adiciona (administrador, CORMPC e SMPC).
  */
@@ -123,8 +123,13 @@ function ctDados_() {
 }
 
 /** Lê a lista e devolve { grupos: [{ nome, perfis:[], contactos:[] }], url, lido } (com cache de 5 minutos). */
+/** Marca da última alteração do ficheiro: a cache só vale enquanto a lista não for editada (à mão ou pelo painel). */
+function ctMarca_() {
+  const id = ctFolhaId_();
+  return String((id ? DriveApp.getFileById(id) : ctFicheiro_()).getLastUpdated().getTime());
+}
 function ctLer_() {
-  const c = CacheService.getScriptCache(), v = c.get(CT_CFG.CACHE_K);
+  const c = CacheService.getScriptCache(), chave = CT_CFG.CACHE_K + '_' + ctMarca_(), v = c.get(chave);
   if (v) return JSON.parse(v);
   const D = ctDados_();
   if (!D.Contactos) throw new Error('A lista não tem o separador "Contactos".');
@@ -146,7 +151,7 @@ function ctLer_() {
     contactos: grupos[g].sort((a, b) => a.ord - b.ord)
   })).sort((a, b) => a.ord - b.ord);
   const out = { grupos: lista, url: D.url, lido: new Date().toISOString(), alterado: D.alterado.toISOString() };
-  try { c.put(CT_CFG.CACHE_K, JSON.stringify(out), CT_CFG.CACHE_S); } catch (e) { /* lista grande: sem cache */ }
+  try { c.put(chave, JSON.stringify(out), CT_CFG.CACHE_S); } catch (e) { /* lista grande: sem cache */ }
   return out;
 }
 
@@ -231,7 +236,7 @@ function ctAdiciona_(o, a) {
 }
 
 /** Executar depois de alterar a lista à mão, para o painel mostrar já a lista nova. */
-function limparCacheContactos() { CacheService.getScriptCache().remove(CT_CFG.CACHE_K); }
+function limparCacheContactos() { CacheService.getScriptCache().remove(CT_CFG.CACHE_K + '_' + ctMarca_()); }
 
 /** Executar no editor para confirmar que a lista é lida: escreve no registo os grupos e o número de contactos. */
 function verificarContactos() {
