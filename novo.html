@@ -654,6 +654,27 @@ header{padding:14px 24px 10px}
 #temas button::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--ac,#38bdf8)}
 #mapa{border-radius:16px}
 
+
+/* ===== ícones em vetor + zoom ao passar o rato ===== */
+#btnRel{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z%22/%3E%3Cpath d=%22M14 2v6h6M8 13h8M8 17h8M8 9h2%22/%3E%3C/svg%3E")}
+#btnPos{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z%22/%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%223%22/%3E%3C/svg%3E")}
+#btnBf{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 3v18h18%22/%3E%3Cpath d=%22M8 17v-6M13 17V6M18 17v-4%22/%3E%3C/svg%3E")}
+#btnProg{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5%22/%3E%3Cpath d=%22M16 2v4M8 2v4M3 10h5%22/%3E%3Ccircle cx=%2217.5%22 cy=%2217.5%22 r=%224.5%22/%3E%3Cpath d=%22M17.5 15.5v2l1 1%22/%3E%3C/svg%3E")}
+#btnPer{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2218%22 rx=%222%22/%3E%3Cpath d=%22M16 2v4M8 2v4M3 10h18%22/%3E%3C/svg%3E")}
+#btnVp{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%228%22 y=%222%22 width=%228%22 height=%224%22 rx=%221%22/%3E%3Cpath d=%22M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2%22/%3E%3Cpath d=%22M9 13h6M9 17h4%22/%3E%3C/svg%3E")}
+#btnEq{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%229%22 cy=%227%22 r=%224%22/%3E%3Cpath d=%22M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8%22/%3E%3C/svg%3E")}
+#btnLog{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 17h4V5H2v12h3%22/%3E%3Cpath d=%22M14 8h4l4 4v5h-3%22/%3E%3Ccircle cx=%227.5%22 cy=%2217.5%22 r=%222.5%22/%3E%3Ccircle cx=%2217.5%22 cy=%2217.5%22 r=%222.5%22/%3E%3C/svg%3E")}
+#btnGest{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3Cpath d=%22M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1%22/%3E%3C/svg%3E")}
+#novoSala{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%223%22 width=%2220%22 height=%2214%22 rx=%222%22/%3E%3Cpath d=%22M8 21h8M12 17v4%22/%3E%3C/svg%3E")}
+.hbtns .btnRel::before,#novoSala::before{content:''!important;display:block;width:24px;height:24px;margin:10px auto;line-height:0;font-size:0;
+ background:linear-gradient(145deg,#bfe3ff,#4aa8ff 60%,#2dd4bf);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;
+ transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .2s;transform-origin:center}
+#novoSala::before{margin:10px auto}
+.hbtns .btnRel:hover::before,.hbtns .btnRel:focus-visible::before,#novoSala:hover::before{transform:scale(1.38);filter:drop-shadow(0 0 6px #38bdf8aa) brightness(1.15)}
+#btnGest:hover::before{transform:scale(1.38) rotate(60deg)}
+.hbtns .btnRel:active::before{transform:scale(1.15)}
+#gestMenu .btnRel::before{display:none!important}
+
 /* telemóvel: o menu passa para a barra de baixo */
 @media(max-width:720px){
  body{padding-left:0;padding-bottom:62px}
@@ -6134,7 +6155,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
    rail.addEventListener('focusin',function(e){var b=e.target.closest('.btnRel');if(b&&!b.closest('#gestMenu'))mostra(b)});
    rail.addEventListener('focusout',esconde);
    rail.addEventListener('click',esconde,true);
-   var sala=document.createElement('button');sala.id='novoSala';sala.type='button';sala.textContent='🖥️';sala.setAttribute('aria-label','Modo sala');
+   var sala=document.createElement('button');sala.id='novoSala';sala.type='button';sala.textContent='';sala.setAttribute('aria-label','Modo sala');
    sala.addEventListener('mouseenter',function(){mostra(Object.assign(sala,{}));tip.textContent='Modo sala (letra maior)'});sala.addEventListener('mouseleave',esconde);
    sala.addEventListener('click',function(){document.body.classList.toggle('sala');try{localStorage.setItem('novo_sala',document.body.classList.contains('sala')?'1':'')}catch(e){}});
    rail.appendChild(sala);try{if(localStorage.getItem('novo_sala'))document.body.classList.add('sala')}catch(e){}
