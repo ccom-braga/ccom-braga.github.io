@@ -40,9 +40,13 @@ with sync_playwright() as p:
           pal('Precipitação',40,466);pal('Acumulada',90,466);pal('mm/8h',150,466);pal('8,0',X(1)+1,466);pal('1,6',X(5)-1,466);
           const T='Previsão Meteorológica Dedicada 8h 13:00 16:00 19:00 31/12/2026',r=ctPlano(L,T),q=(d,a,b)=>{let s=0;for(let h=a;h<b;h++)s+=(r.H[addH(d+'T00:00',h)]||[0])[0];return +s.toFixed(2)};
           const falha=M=>{try{ctPlano(M,T);return ''}catch(e){return e.message}};
-          return{n:Object.keys(r.H).length,noite:q('2026-12-31',22,30),dia1:q('2027-01-01',0,24),manha2:q('2027-01-02',6,14),raj:r.H['2027-01-01T06:00'][1],emit:r.emit,
+          const N=59,ch=Array(N).fill(0);ch[9]=1;ch[10]=3;ch[41]=.8;const al=20,bar=ch.flatMap((v,i)=>{const x=161.65+3.7*i-.7,y=215+al*v;return v?[[x,y],[x+1.4,y],[x+1.4,215],[x,215],[x,y]]:[]});
+          const rv=[30,40,50,60,70,80,90,20],raj=Array.from({length:N},(_,i)=>[158+3.7*i,100+rv[Math.min(7,Math.floor(i/8))]-(i%8===2?0:7)]),z=ctPlano(L,T,[bar,raj],1031.76),hz=k=>z.H[k],mau=ctPlano(L,T,[bar.map(p=>[p[0]+37,p[1]]),raj.map((p,i)=>[p[0],100+(i*37)%50])],1031.76);
+          return{graf:z.graf,h22:hz('2026-12-31T22:00'),h23:hz('2026-12-31T23:00'),h0:hz('2027-01-01T00:00'),raj15:hz('2026-12-31T15:00')[1],raj16:hz('2026-12-31T16:00')[1],mau:mau.graf,mauH:mau.H['2026-12-31T22:00'][0],n:Object.keys(r.H).length,noite:q('2026-12-31',21,29),dia1:q('2027-01-01',0,24),manha2:q('2027-01-02',5,13),raj:r.H['2027-01-01T05:00'][1],emit:r.emit,
             fora:falha(L.concat([{s:'9,9',x:X(2)+15,y:466}])),semDia:falha(L.filter(t=>t.s!=='1/jan')),semMm:falha(L.filter(t=>t.s!=='mm/8h'))}}''')
-        conf(pl['n']==64 and pl['noite']==8 and pl['dia1']==6 and pl['manha2']==1.6 and pl['raj']==50 and pl['emit']=='31/12/2026 13:00',pag+f': tabela de 8 h, com células vazias e passagem de ano')
+        conf(pl['n']==64 and pl['noite']==8 and pl['dia1']==5 and pl['manha2']==1.6 and pl['raj']==50 and pl['emit']=='31/12/2026 13:00',pag+f': tabela de 8 h, com células vazias e passagem de ano')
+        conf(pl['graf']=={'chuva':True,'raj':True} and pl['h22'][0]==2 and pl['h23'][0]==6 and pl['h0'][0]==0 and pl['raj15']==30 and pl['raj16']==23,pag+': gráfico reparte a chuva pelas horas e dá a rajada de cada hora')
+        conf(pl['mau']=={'chuva':False,'raj':False} and pl['mauH']==1,pag+': gráfico que não bate com a tabela é ignorado')
         conf(all(pl[k] for k in('fora','semDia','semMm')),pag+': tabela com formato diferente é recusada')
         x=g.evaluate("(()=>{const a=Object.keys(CT.draft).length;$('ctTxt').value='Previsão Meteorológica Dedicada 8h tarde noite';ctExtrair();return [a,Object.keys(CT.draft).length,$('ctMsg').textContent]})()");conf(x[0]==x[1]>0 and 'Anexar PDF' in x[2],pag+': texto da tabela colado pede o PDF e não apaga o quadro')
         aplica({'ok':False,'erro':'Ação desconhecida.'});conf('Previsões atualizadas' in msg() and 'Não ficou guardada' in msg(),pag+': servidor sem o Arquivo.gs não afeta o painel')
