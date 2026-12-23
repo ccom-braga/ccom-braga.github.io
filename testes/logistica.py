@@ -35,7 +35,7 @@ def rota(r):
                     if y['id']==x['id']:DB[t][i]=dict(y,**x)
             DB['v']+=1;return ok({'ok':True,'id':x['id']})
         if a=='log_tarifas_meios':
-            CFG['tarifasMeios']=o['tarifas'];DB['v']+=1;return ok({'ok':True,'v':str(DB['v'])})
+            CFG['tarifasMeios']=o['tarifas'];CFG['precoComb']=o.get('preco_comb');DB['v']+=1;return ok({'ok':True,'v':str(DB['v'])})
         if a=='log_tarifas':
             CFG['tarifas']=o['tarifas'];DB['v']+=1;return ok({'ok':True,'v':str(DB['v'])})
         return ok({'ok':True})
@@ -119,17 +119,20 @@ with sync_playwright() as p:
     conf(smpc.input_value('#lgf_valor_hora')=='72.5','escolher o tipo preenche o valor/hora (editável)')
     smpc.evaluate("LG.ed={};lgDesenha()");smpc.wait_for_timeout(300)
     smpc.evaluate("LG.tab='meios';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true")
-    smpc.fill('#lgTarL_S .lgTfT','VFCI (Bombeiros)');smpc.fill('#lgTarL_S .lgTfV[data-k=veic]','30');smpc.fill('#lgTarL_S .lgTfV[data-k=elem]','12');smpc.click('#lgTarGrava_S');smpc.wait_for_timeout(1200)
-    conf(CFG.get('tarifasMeios')==[{'tipo':'VFCI (Bombeiros)','veic':'30','elem':'12'}],'tarifas por tipo de meio de socorro guardadas')
+    smpc.fill('#lgTarL_S .lgTfT','VFCI (Bombeiros)');smpc.fill('#lgTarL_S .lgTfV[data-k=veic]','30');smpc.fill('#lgTarL_S .lgTfV[data-k=elem]','12');smpc.fill('#lgTarL_S .lgTfV[data-k=cons]','11');smpc.fill('#lgTarL_S .lgTfV[data-k=consk]','32');smpc.fill('#lgPrecoComb','1.905');smpc.click('#lgTarGrava_S');smpc.wait_for_timeout(1200)
+    conf(CFG.get('tarifasMeios')==[{'tipo':'VFCI (Bombeiros)','veic':'30','elem':'12','cons':'11','consk':'32'}] and CFG.get('precoComb')=='1.905','tarifas por tipo de meio (com consumos) e preço do combustível guardados')
     smpc.evaluate("LG.ed.meios='novo';lgDesenha()");smpc.wait_for_timeout(400);smpc.select_option('#lgf__tarifa','VFCI (Bombeiros)')
-    conf(smpc.input_value('#lgf_valor_hora')=='30' and smpc.input_value('#lgf_valor_hora_elem')=='12','tipo de meio preenche valor/hora do veículo e por elemento')
+    conf(smpc.input_value('#lgf_valor_hora')=='30' and smpc.input_value('#lgf_valor_hora_elem')=='12' and smpc.input_value('#lgf_consumo')=='11','tipo de meio preenche valor/hora do veículo, por elemento e consumo')
     smpc.evaluate("LG.ed={};LG.ed.meios='novo';lgDesenha()");smpc.wait_for_timeout(300);smpc.type('#lgf_meio','VFCI 04');smpc.wait_for_timeout(200)
     conf(smpc.input_value('#lgf_valor_hora')=='30' and smpc.input_value('#lgf_valor_hora_elem')=='12' and smpc.input_value('#lgf__tarifa')=='VFCI (Bombeiros)','escrever o veículo (VFCI 04) sugere a tarifa e preenche os valores')
     smpc.screenshot(path=SAI+'/9_tarifas_meios.png')
-    m0=DB['meios'][0];m0.update(valor_hora='30',valor_hora_elem='12',elementos='5',chegada=f(h0),desmob='');DB['v']+=1
+    smpc.evaluate("LG.ed={};LG.tab='meios';lgDesenha();document.querySelector('.lgVrBox').open=true");smpc.wait_for_timeout(400);smpc.eval_on_selector('.lgVrBox','e=>e.scrollIntoView()');smpc.screenshot(path=SAI+'/10_tarifas_meios_editor.png')
+    m0=DB['meios'][0];m0.update(valor_hora='30',valor_hora_elem='12',consumo='11',elementos='5',chegada=f(h0),desmob='');DB['v']+=1
     smpc.evaluate("LG.v='';lgCarregar(true)");smpc.wait_for_timeout(2800);smpc.evaluate("LG.tab='dia';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400)
     cu2=smpc.inner_text('#lgsCorpo').replace('\xa0',' ')
     conf(any(360<=v<=365 for v in tot(cu2)) and any(932<=v<=945 for v in tot(cu2)),'custo do meio de socorro = (30 + 12×5) × 4 h = 360 € e total da operação 932 €')
+    import re as _re;me=_re.search(r'estimado pelos consumos.*?(\d+) L ≈ ([\d.,\s]+)€ a 1,905',cu2,_re.S)
+    conf(bool(me) and 43<=int(me.group(1))<=46 and 'não entra no total' in cu2,'combustível estimado pelo consumo (≈44 L) mostrado à parte e fora do total')
     smpc.evaluate("LG.ed={};lgDesenha()")
     smpc.evaluate("lgOk('Pedido: Entregue.')");smpc.wait_for_timeout(500);bx=smpc.eval_on_selector('#lgOkW','e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight]}')
     conf(abs(bx[0]-bx[2]/2)<6 and abs(bx[1]-bx[3]/2)<6,'janela de confirmação ao centro do ecrã');smpc.screenshot(path=SAI+'/7_confirmacao_centro.png')
