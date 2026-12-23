@@ -108,7 +108,8 @@ with sync_playwright() as p:
     conf('horas' in smpc.inner_text('#lgsCorpo').lower() and '320,00' in smpc.inner_text('#lgsCorpo').replace('\xa0',' '),'Outros meios com horas e custo das máquinas')
     smpc.evaluate("LG.tab='meios';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400)
     conf('€/h' not in smpc.inner_text('#lgsCorpo') and 'valor / hora' not in smpc.inner_text('#lgsCorpo').lower(),'Quadro de meios sem valores nem tarifas')
-    smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true");smpc.fill('.lgTfT','Retroescavadora');smpc.fill('.lgTfV','55');smpc.click('#lgTarMais')
+    smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true");smpc.wait_for_timeout(200);conf(len(smpc.query_selector_all('#lgTarL .lgTfR'))==12 and smpc.input_value('#lgTarL .lgTfV')=='45','12 tarifas base já criadas (retroescavadora c/ balde 45 €/h)');smpc.screenshot(path=SAI+'/8_tarifas.png');
+    CFG['tarifas']=[];DB['v']+=1;smpc.evaluate("LG.v='';lgCarregar(true)");smpc.wait_for_timeout(1500);smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true");smpc.fill('.lgTfT','Retroescavadora');smpc.fill('.lgTfV','55');smpc.click('#lgTarMais')
     smpc.fill('.lgTfR:nth-child(2) .lgTfT','Giratória');smpc.fill('.lgTfR:nth-child(2) .lgTfV','72,5'.replace(',','.'));smpc.click('#lgTarGrava');smpc.wait_for_timeout(1200)
     conf([t['tipo'] for t in CFG.get('tarifas',[])]==['Retroescavadora','Giratória'],'tarifas por tipo de máquina guardadas')
     smpc.evaluate("LG.tab='out';LG.ed.out='novo';lgDesenha()");smpc.wait_for_timeout(400);smpc.select_option('#lgf__tarifa','Giratória')
