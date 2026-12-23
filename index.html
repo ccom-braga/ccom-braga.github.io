@@ -5405,7 +5405,7 @@ async function lgGravar(tabela,r,msg){r.op=r.op||LG.op;
   try{const j=await authPost({acao:'log_gravar',t:AUTH.s.t,tabela,r});
     if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível gravar.',2);return null}
     lgMsg((msg||'Guardado.')+(j.email?' O SMPC foi avisado por email.':''),0,1);LG.v='';await lgCarregar(true);
-    if(tabela==='Meios'&&r.valor_hora){const m=lgL('meios').find(x=>x.id===j.id);if(m&&m.valor_hora==null)lgMsg('Atenção: o servidor ainda não guarda o valor/hora dos meios (falta atualizar o Logistica.gs).',2)}
+    if(tabela==='OutrosMeios'&&r.valor_hora){const m=lgL('outros').find(x=>x.id===j.id);if(m&&m.valor_hora==null)lgMsg('Atenção: o servidor ainda não guarda o valor/hora dos meios (falta atualizar o Logistica.gs).',2)}
     return j.id}
   catch(e){lgMsg('Sem ligação ao servidor. Tente de novo.',2);return null}}
 async function lgApagar(tabela,id,txt){if(!await pergunta(txt||'Apagar este registo?',{sim:'Apagar',perigo:true}))return false;
@@ -5489,16 +5489,16 @@ function lgTarLiga(){const L=$('lgTarL');if(!L||!$('lgTarGrava'))return;const no
 function lgTabMeios(op){const ag=lgAg(),todos=lgDaOp('meios'),L=todos.filter(m=>!(m.desmob&&m.desmob<=ag)).sort((a,b)=>String(a.entidade).localeCompare(String(b.entidade),'pt')||String(a.chegada).localeCompare(String(b.chegada))),
     D=todos.filter(m=>m.desmob&&m.desmob<=ag).sort((a,b)=>String(b.desmob).localeCompare(String(a.desmob)));
   const C=[{k:'entidade',l:'Meio / entidade',list:'lgdEnt'},{k:'meio',l:'Veículo / equipa',ph:'Ex.: VFCI 04'},{k:'matricula',l:'Matrícula'},{k:'elementos',l:'N.º de elementos',t:'n'},
-    {k:'chegada',l:'Chegada (hora de mobilização)',t:'dh',def:lgAg},{k:'destino',l:'Destino / setor'},{k:'desmob',l:'Desmobilização',t:'dh'},{k:'desmob_obs',l:'Observações da desmobilização'}].concat(lgPede()?[]:[{k:'_tarifa',l:'Tarifa por tipo de máquina (preenche o valor/hora)',t:'sel',vazio:'— escolher —',op:LG_TAR().map(t=>[t.tipo,t.tipo+' · '+lgEur(t.valor)+'/h'])},{k:'valor_hora',l:'Valor / hora (€)',t:'n'}]).concat([{k:'obs',l:'Observações',w:2}]);
+    {k:'chegada',l:'Chegada',t:'dh',def:lgAg},{k:'destino',l:'Destino / setor'},{k:'desmob',l:'Desmobilização',t:'dh'},{k:'desmob_obs',l:'Observações da desmobilização'}].concat([{k:'obs',l:'Observações',w:2}]);
   const vc=!lgPede(),pres=lgPresentes(op.id),tot=L.reduce((s,m)=>s+lgNum(m.elementos),0),dm=LG.dm&&todos.find(x=>x.id===LG.dm);
   $('lgsCorpo').innerHTML=lgListas()+(dm?`<fieldset class="lgDisp" id="lgDmBox"><legend>Desmobilizar ${esc(dm.meio||'')} · ${esc(dm.entidade||'')}</legend><div class="fg">
       <label>Hora de desmobilização<input type="datetime-local" id="lgDmH" value="${esc(lgAg())}"></label><label class="w2">Observações (motivo, destino, rendição…)<input id="lgDmO" placeholder="Ex.: regressa ao quartel; rendido pelo VFCI 07"></label></div>
       <div class="rb"><button type="button" id="lgDmOk">Desmobilizar</button><button type="button" class="sec" id="lgDmCanc">Cancelar</button></div></fieldset>`:'')+
     lgBloco({tab:'meios',nome:'meio',lista:`Meios no teatro de operações (${L.length})`,L,Lall:todos,C,
-    cols:[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Destino',m=>esc(m.destino||'')],['Desmob.',m=>m.desmob?`<small>prevista ${esc(lgH(m.desmob))}</small>`:(lgEscreve()?`<button type="button" class="lk" data-dm="${esc(m.id)}">desmobilizar</button>`:'')]].concat(vc?[['€/h',m=>m.valor_hora?lgEur(m.valor_hora):'<small style="color:#fbbf24">sem valor</small>','num'],['Horas',m=>lgFmtH(lgHorasMeio(m)),'num'],['Custo até agora',m=>m.valor_hora?lgEur(lgCustoMeio(m)):'','num']]:[]),
-    foot:[['No TO agora'],[''],[String(pres),'num'],['de '+tot+' registados'],[''],['']].concat(vc?[[''],[''],[lgEur(todos.reduce((a,m)=>a+lgCustoMeio(m),0))+' (todos)','num']]:[]),
+    cols:[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Destino',m=>esc(m.destino||'')],['Desmob.',m=>m.desmob?`<small>prevista ${esc(lgH(m.desmob))}</small>`:(lgEscreve()?`<button type="button" class="lk" data-dm="${esc(m.id)}">desmobilizar</button>`:'')]],
+    foot:[['No TO agora'],[''],[String(pres),'num'],['de '+tot+' registados'],[''],['']],
     topo:`${lgEscreve()?`<div class="rb"><button type="button" class="sec" id="lgImpBtn">📄 Importar lista de meios (PDF da CSREPC)</button><input type="file" id="lgImpF" accept=".pdf,application/pdf" hidden><span class="rn">Lê o PDF no próprio navegador; confirme antes de gravar.</span></div>`:''}<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`})+
-    `<fieldset><legend>Meios desmobilizados (${D.length} · ${D.reduce((s,m)=>s+lgNum(m.elementos),0)} elementos)</legend>${lgTabela(D,[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Desmobilização',m=>esc(lgH(m.desmob))]].concat(vc?[['Horas',m=>lgFmtH(lgHorasMeio(m)),'num'],['€/h',m=>m.valor_hora?lgEur(m.valor_hora):'','num'],['Custo',m=>m.valor_hora?lgEur(lgCustoMeio(m)):'','num']]:[]).concat([['Observações',m=>esc(m.desmob_obs||'')],['',m=>lgEscreve()?`<button type="button" class="lk" data-rp="${esc(m.id)}">repor no TO</button>`:'']]),LG.ed.meios)}</fieldset>`+(vc?lgTarHtml():'');
+    `<fieldset><legend>Meios desmobilizados (${D.length} · ${D.reduce((s,m)=>s+lgNum(m.elementos),0)} elementos)</legend>${lgTabela(D,[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Desmobilização',m=>esc(lgH(m.desmob))]].concat([['Observações',m=>esc(m.desmob_obs||'')],['',m=>lgEscreve()?`<button type="button" class="lk" data-rp="${esc(m.id)}">repor no TO</button>`:'']]),LG.ed.meios)}</fieldset>`;
   if(LG.imp)$('lgsCorpo').insertAdjacentHTML('afterbegin',lgImpDesenha(op));lgImpLiga(op);
   if($('lgImpBtn')){$('lgImpBtn').onclick=()=>$('lgImpF').click();$('lgImpF').onchange=async()=>{const f=$('lgImpF').files[0];if(!f)return;lgMsg('A ler o PDF…');
     try{const r=await lgLerMeiosPdf(f);if(!r.meios.length){lgMsg('Não encontrei a lista de meios neste PDF (colunas Ent. Detentora, Meio e Guarnição).',1);return}
@@ -5506,8 +5506,7 @@ function lgTabMeios(op){const ag=lgAg(),todos=lgDaOp('meios'),L=todos.filter(m=>
   if(dm){$('lgDmCanc').onclick=()=>{LG.dm=null;lgDesenha()};$('lgDmO').focus();
     $('lgDmOk').onclick=async()=>{const h=$('lgDmH').value;if(!h){lgMsg('Indique a hora de desmobilização.',1);return}if(dm.chegada&&h<String(dm.chegada).slice(0,16)){lgMsg('A desmobilização não pode ser antes da chegada.',1);return}
       const id=await lgGravar('Meios',Object.assign({},dm,{desmob:h,desmob_obs:$('lgDmO').value.trim()}),'Meio desmobilizado.');if(id){LG.dm=null;lgDesenha()}}}
-  lgTarLiga();
-  lgLigaBloco({tab:'meios',tabela:'Meios',C,antes:r=>{delete r._tarifa},liga:()=>{if($('lgf__tarifa'))$('lgf__tarifa').onchange=()=>{const t=LG_TAR().find(x=>x.tipo===$('lgf__tarifa').value);if(t)$('lgf_valor_hora').value=t.valor;};$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{LG.dm=b.dataset.dm;lgDesenha();$('lgsCorpo').scrollTop=0});
+  lgLigaBloco({tab:'meios',tabela:'Meios',C,liga:()=>{$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{LG.dm=b.dataset.dm;lgDesenha();$('lgsCorpo').scrollTop=0});
     $('lgsCorpo').querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{const m=todos.find(x=>x.id===b.dataset.rp);if(m&&await pergunta(`Repor ${m.meio||'o meio'} (${m.entidade||''}) no teatro de operações?`,{sim:'Repor'}))await lgGravar('Meios',Object.assign({},m,{desmob:'',desmob_obs:''}),'Meio reposto no TO.')})}})}
 
 /* Lista de meios da CSREPC (PDF com colunas Ent. Detentora | Meio | Guarnição): devolve [{entidade,meio,elementos}] e o total do PDF */
@@ -5758,17 +5757,18 @@ function lgTabComb(op){const L=lgDaOp('combustivel').sort((a,b)=>String(b.hora).
 
 /* ---------- Outros meios ---------- */
 function lgTabOut(op){const L=lgDaOp('outros').sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),pre=lgPre('out'),c=lgCfg();
-  const C=[{k:'hora',l:'Data e hora',t:'dh',def:lgAg},{k:'categoria',l:'Categoria (Anexo 1 da Diretiva)',t:'sel',op:c.catOutros||['Outras despesas']},{k:'entidade',l:'Entidade (a quem se destinou)',list:'lgdEnt'},
+  const C=[{k:'hora',l:'Data e hora (mobilização)',t:'dh',def:lgAg},{k:'desmob',l:'Desmobilização',t:'dh'},{k:'categoria',l:'Categoria (Anexo 1 da Diretiva)',t:'sel',op:c.catOutros||['Outras despesas']},{k:'entidade',l:'Entidade (a quem se destinou)',list:'lgdEnt'},
     {k:'material',l:'Descrição',w:2,ph:'Ex.: máquina de rasto com manobrador, gerador, reparação de pneu'},{k:'tipo',l:'Tipo (veículo / equipamento)',ph:'Ex.: VFCI, gerador 5 kW'},{k:'matricula',l:'Matrícula (veículos)'},
     {k:'quantidade',l:'Quantidade',t:'n'},{k:'unidade',l:'Unidade',ph:'h, un, L, dias'},{k:'fornecedor',l:'Fornecedor',list:'lgdForn'},
-    {k:'doc_tipo',l:'Documento',t:'sel',op:c.docTipos||[],vazio:'—'},{k:'doc_num',l:'N.º do documento'},{k:'valor',l:'Valor (€)',t:'n'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes()},{k:'obs',l:'Observações',w:2}];
-  const tv=L.reduce((s,x)=>s+lgNum(x.valor),0);
+    {k:'doc_tipo',l:'Documento',t:'sel',op:c.docTipos||[],vazio:'—'},{k:'doc_num',l:'N.º do documento'},{k:'_tarifa',l:'Tarifa por tipo de máquina (preenche o valor/hora)',t:'sel',vazio:'— escolher —',op:LG_TAR().map(t=>[t.tipo,t.tipo+' · '+lgEur(t.valor)+'/h'])},{k:'valor_hora',l:'Valor / hora (€) — máquinas e camiões',t:'n'},{k:'valor',l:'Valor fixo (€)',t:'n'},{k:'pedido',l:'Pedido associado',t:'sel',op:lgPedOpcoes()},{k:'obs',l:'Observações',w:2}];
+  const tv=L.reduce((s,x)=>s+lgValOut(x),0);
   $('lgsCorpo').innerHTML=lgListas()+lgBloco({tab:'out',nome:'outros meios',lista:'Outros meios e despesas (INSTROP: Anexo C · Diretiva: Anexo 1)',L,C,
-    cols:[['Data',x=>esc(lgH(x.hora))],['Categoria',x=>esc(x.categoria||'')],['Entidade',x=>esc(x.entidade||'')],['Descrição',x=>esc(x.material||'')+(x.quantidade?` <small>${esc(x.quantidade)} ${esc(x.unidade||'')}</small>`:'')],['Fornecedor',x=>esc(x.fornecedor||'')],['Documento',x=>esc([x.doc_tipo,x.doc_num].filter(Boolean).join(' '))],['Valor',x=>lgEur(x.valor),'num']],
-    foot:[['Total'],[''],[''],[''],[''],[''],[lgEur(tv),'num']],
+    cols:[['Data',x=>esc(lgH(x.hora))],['Categoria',x=>esc(x.categoria||'')],['Entidade',x=>esc(x.entidade||'')],['Descrição',x=>esc(x.material||'')+(x.quantidade?` <small>${esc(x.quantidade)} ${esc(x.unidade||'')}</small>`:'')],['Fornecedor',x=>esc(x.fornecedor||'')],['Documento',x=>esc([x.doc_tipo,x.doc_num].filter(Boolean).join(' '))],['Horas',x=>lgNum(x.valor_hora)?lgFmtH(lgHorasOut(x))+(x.desmob&&x.desmob<=lgAg()?'':' <small>no TO</small>'):'','num'],['Valor',x=>lgEur(lgValOut(x)),'num']],
+    foot:[['Total'],[''],[''],[''],[''],[''],[''],[lgEur(tv),'num']],
     topo:'<p class="rn">O Anexo 1 da Diretiva (despesas extraordinárias) agrupa veículos (tipo, matrícula, entidade, n.º do documento, orçamento ou fatura, valor) e equipamentos (tipo, entidade, n.º do documento, valor).</p>'});
   if(pre&&!LG.ed.out){$('lgf_pedido').value=pre.pedido;$('lgf_material').value=[pre.p.tipo,pre.p.quantidade,pre.p.descricao].filter(Boolean).join(' · ');if(pre.p.tipo==='Água')$('lgf_categoria').value='Água';if(pre.p.tipo==='Máquinas')$('lgf_categoria').value='Máquinas com manobrador'}
-  lgLigaBloco({tab:'out',tabela:'OutrosMeios',C})}
+  $('lgsCorpo').insertAdjacentHTML('beforeend',lgTarHtml());lgTarLiga();
+  lgLigaBloco({tab:'out',tabela:'OutrosMeios',C,antes:r=>{delete r._tarifa},liga:()=>{if($('lgf__tarifa'))$('lgf__tarifa').onchange=()=>{const t=LG_TAR().find(x=>x.tipo===$('lgf__tarifa').value);if(t)$('lgf_valor_hora').value=t.valor}}})}
 
 /* ---------- Fornecedores (Anexo A) ---------- */
 function lgTabForn(op){const F=lgL('fornecedores'),c=lgCfg(),ed=LG.ed.forn,r=ed&&ed!=='novo'?F.find(x=>x.id===ed):null,gere=lgGere(),ts=lgHoraRef(op);
@@ -5811,34 +5811,36 @@ function lgTabForn(op){const F=lgL('fornecedores'),c=lgCfg(),ed=LG.ed.forn,r=ed&
 const lgMs=t=>{const d=t?new Date(String(t).slice(0,16)):null;return d&&!isNaN(d)?d.getTime():null};
 /* horas de mobilização: da chegada à desmobilização (ou até agora, se ainda está no TO ou se a desmobilização é futura) */
 function lgHorasMeio(m){const a=lgMs(m.chegada);if(a==null)return 0;const agora=lgMs(lgAg()),d=lgMs(m.desmob),b=d!=null&&d<agora?d:agora;return Math.max(0,(b-a)/36e5)}
-const lgCustoMeio=m=>lgNum(m.valor_hora)*lgHorasMeio(m);
+const lgHorasOut=x=>lgHorasMeio({chegada:x.hora,desmob:x.desmob});
+const lgValOut=x=>lgNum(x.valor)+(lgNum(x.valor_hora)?lgNum(x.valor_hora)*lgHorasOut(x):0);
+const lgEMaq=x=>/máquina/i.test(x.categoria||'')||lgNum(x.valor_hora)>0;
 const lgFmtH=h=>{if(!h)return '0 h';const t=Math.round(h*60);return Math.floor(t/60)+' h'+(t%60?' '+String(t%60).padStart(2,'0')+' min':'')};
-function lgCustos(opId){const M=lgDaOp('meios',opId),sem=M.filter(m=>!lgNum(m.valor_hora)).length,
-  c={meios:M.reduce((a,m)=>a+lgCustoMeio(m),0),comb:lgDaOp('combustivel',opId).reduce((a,x)=>a+lgNum(x.valor),0),ali:lgDaOp('refeicoes',opId).reduce((a,x)=>a+lgNum(x.valor),0),out:lgDaOp('outros',opId).reduce((a,x)=>a+lgNum(x.valor),0),semValor:sem,nMeios:M.length};
-  c.total=c.meios+c.comb+c.ali+c.out;return c}
+function lgCustos(opId){const O=lgDaOp('outros',opId),MQ=O.filter(lgEMaq),sem=MQ.filter(x=>!lgNum(x.valor_hora)).length,
+  c={comb:lgDaOp('combustivel',opId).reduce((a,x)=>a+lgNum(x.valor),0),ali:lgDaOp('refeicoes',opId).reduce((a,x)=>a+lgNum(x.valor),0),maq:MQ.reduce((a,x)=>a+lgValOut(x),0),out:O.filter(x=>!lgEMaq(x)).reduce((a,x)=>a+lgValOut(x),0),semValor:sem,nMaq:MQ.length};
+  c.total=c.maq+c.comb+c.ali+c.out;return c}
 const LG_REF_TIPOS=['Pequeno-almoço','Almoço','Jantar','Reforço 1','Reforço 2'];
-function lgSitHtml(op){if(!op)return '';const P=lgDaOp('pedidos',op.id),ag=lgAg(),ME=lgDaOp('meios',op.id),
+function lgSitHtml(op){if(!op)return '';const P=lgDaOp('pedidos',op.id),ag=lgAg(),ME=lgDaOp('outros',op.id).filter(lgEMaq),
   feitos=P.length,res=P.filter(p=>p.estado==='Entregue').length,anul=P.filter(p=>['Recusado','Cancelado'].includes(p.estado)).length,espera=feitos-res-anul;
   const R=lgDaOp('refeicoes',op.id),por={};R.forEach(x=>{por[x.tipo]=(por[x.tipo]||0)+lgNum(x.n)});
   const tipos=LG_REF_TIPOS.concat(Object.keys(por).filter(t=>!LG_REF_TIPOS.includes(t)&&por[t]));
   const pedMeios=P.filter(p=>p.tipo==='Máquinas'&&!['Recusado','Cancelado'].includes(p.estado)).length,
-    pres=ME.filter(m=>(!m.chegada||m.chegada<=ag)&&(!m.desmob||m.desmob>ag)).length,des=ME.filter(m=>m.desmob&&m.desmob<=ag).length;
+    pres=ME.filter(m=>(!m.hora||m.hora<=ag)&&(!m.desmob||m.desmob>ag)).length,des=ME.filter(m=>m.desmob&&m.desmob<=ag).length;
   const kv=(n,l,c)=>`<div${c?` class="${c}"`:''}><b>${n}</b><span>${l}</span></div>`;
   let h=`<div class="sg"><h5>Pedidos</h5><div class="kv">${kv(feitos,'feitos')}${kv(espera,'em espera','es')}${kv(res,'resolvidos','ok')}${anul?kv(anul,'recusados / cancelados'):''}</div></div>
     <div class="sg" style="flex:2 1 380px"><h5>Alimentações servidas</h5><div class="kv">${tipos.map(t=>kv(por[t]||0,esc(t))).join('')}</div></div>
     <div class="sg"><h5>Meios diferenciados</h5><div class="kv">${kv(pedMeios,'pedidos')}${kv(pres,'presentes na operação','ok')}${kv(des,'desmobilizados')}</div></div>`;
-  if(!lgPede()){const c=lgCustos(op.id);h+=`<div class="sg"><h5>Custo da operação</h5><div class="kv">${kv(lgEur(c.total)||'0,00 €','até agora')}</div>${c.semValor?`<span class="rn" style="color:#fbbf24">${c.semValor} meio(s) sem valor/hora</span>`:''}</div>`}
+  if(!lgPede()){const c=lgCustos(op.id);h+=`<div class="sg"><h5>Custo da operação</h5><div class="kv">${kv(lgEur(c.total)||'0,00 €','até agora')}</div>${c.semValor?`<span class="rn" style="color:#fbbf24">${c.semValor} máquina(s) sem valor/hora</span>`:''}</div>`}
   return h}
-function lgCustosHtml(op){const c=lgCustos(op.id),M=lgDaOp('meios',op.id).slice().sort((a,b)=>lgCustoMeio(b)-lgCustoMeio(a));
+function lgCustosHtml(op){const c=lgCustos(op.id),M=lgDaOp('outros',op.id).filter(lgEMaq).sort((a,b)=>lgValOut(b)-lgValOut(a));
   return `<fieldset><legend>Custos reais da operação (até ${esc(lgH(lgAg()))})</legend>
     <table class="lgCusto"><thead><tr><th>Rubrica</th><th class="num">Valor</th></tr></thead><tbody>
-    <tr><td>Meios mobilizados (valor/hora × horas entre mobilização e desmobilização)</td><td class="num">${lgEur(c.meios)||'0,00 €'}</td></tr>
-    <tr><td>Combustível</td><td class="num">${lgEur(c.comb)||'0,00 €'}</td></tr><tr><td>Alimentação</td><td class="num">${lgEur(c.ali)||'0,00 €'}</td></tr><tr><td>Outros meios e despesas</td><td class="num">${lgEur(c.out)||'0,00 €'}</td></tr>
+    <tr><td>Máquinas e camiões (valor/hora × horas entre mobilização e desmobilização)</td><td class="num">${lgEur(c.maq)||'0,00 €'}</td></tr>
+    <tr><td>Combustível</td><td class="num">${lgEur(c.comb)||'0,00 €'}</td></tr><tr><td>Alimentação</td><td class="num">${lgEur(c.ali)||'0,00 €'}</td></tr><tr><td>Outras despesas</td><td class="num">${lgEur(c.out)||'0,00 €'}</td></tr>
     </tbody><tfoot><tr><th>Total</th><th class="num">${lgEur(c.total)||'0,00 €'}</th></tr></tfoot></table>
-    ${c.semValor?`<p class="rn" style="color:#fbbf24">${c.semValor} de ${c.nMeios} meios sem valor/hora: o custo dos meios está por baixo. Preencha-o no Quadro de meios.</p>`:''}
-    <details><summary class="rn" style="cursor:pointer">Custo por meio</summary><table class="lgCusto"><thead><tr><th>Meio / entidade</th><th>Mobilização</th><th>Desmobilização</th><th class="num">Horas</th><th class="num">€/h</th><th class="num">Custo</th></tr></thead><tbody>
-    ${M.map(m=>`<tr><td>${esc((m.meio||'')+' · '+(m.entidade||''))}</td><td>${esc(lgH(m.chegada))}</td><td>${m.desmob&&m.desmob<=lgAg()?esc(lgH(m.desmob)):'<small>no TO</small>'}</td><td class="num">${esc(lgFmtH(lgHorasMeio(m)))}</td><td class="num">${m.valor_hora?lgEur(m.valor_hora):'—'}</td><td class="num">${m.valor_hora?lgEur(lgCustoMeio(m)):'—'}</td></tr>`).join('')||'<tr><td colspan="6">Sem meios.</td></tr>'}</tbody></table></details>
-    <p class="rn">As horas contam da hora de chegada (mobilização) até à hora de desmobilização; enquanto o meio está no TO, até agora. O combustível, a alimentação e os outros meios entram pelos valores registados em cada separador.</p></fieldset>`}
+    ${c.semValor?`<p class="rn" style="color:#fbbf24">${c.semValor} de ${c.nMaq} máquinas sem valor/hora: o custo está por baixo. Preencha-o em Outros meios.</p>`:''}
+    <details><summary class="rn" style="cursor:pointer">Custo por máquina</summary><table class="lgCusto"><thead><tr><th>Máquina / entidade</th><th>Mobilização</th><th>Desmobilização</th><th class="num">Horas</th><th class="num">€/h</th><th class="num">Custo</th></tr></thead><tbody>
+    ${M.map(x=>`<tr><td>${esc((x.material||x.tipo||'')+' · '+(x.entidade||x.fornecedor||''))}</td><td>${esc(lgH(x.hora))}</td><td>${x.desmob&&x.desmob<=lgAg()?esc(lgH(x.desmob)):'<small>no TO</small>'}</td><td class="num">${lgNum(x.valor_hora)?esc(lgFmtH(lgHorasOut(x))):'—'}</td><td class="num">${x.valor_hora?lgEur(x.valor_hora):'—'}</td><td class="num">${lgEur(lgValOut(x))||'—'}</td></tr>`).join('')||'<tr><td colspan="6">Sem máquinas registadas em Outros meios.</td></tr>'}</tbody></table></details>
+    <p class="rn">As horas contam da hora de mobilização até à hora de desmobilização; enquanto a máquina está no TO, até agora. O combustível, a alimentação e as outras despesas entram pelos valores registados em cada separador.</p></fieldset>`}
 function lgTabDia(op){const D=lgDaOp('diario').sort((a,b)=>String(b.data).localeCompare(String(a.data))),P=lgDaOp('pedidos').slice().sort((a,b)=>String(b.hora).localeCompare(String(a.hora))),ed=LG.ed.dia,r=ed?P.find(x=>x.id===ed):null,C=lgCamposPed(r);
   const pedHtml=r?`<fieldset><legend>Pedido n.º ${lgNumPed(r)} · só consulta</legend><div class="fg">${lgCampos(C,r,true)}</div>${lgEntregaTxt(r)?`<div class="lgEnt">${lgEntregaTxt(r)}</div>`:''}${r.meios?`<p class="rn">Para ${String(r.meios).split(',').filter(Boolean).length} meio(s): ${esc(lgMeiosNomes(r.meios))}</p>`:''}<div class="rb"><button type="button" class="sec" id="lgDiFecha">Fechar</button></div></fieldset>`:'';
   const pedLista=`<fieldset><legend>Todos os pedidos da operação (${P.length}) · carregue num pedido para o ver</legend>${P.map(p=>`<div class="lgPd${p.prioridade==='Urgente'?' urg':''}${LG_FIM.includes(p.estado)?' fim':''}${p.estado==='Entregue'?' res':''}${p.id===ed?' ed':''}" data-id="${esc(p.id)}"><div class="t"><b><span class="num">n.º ${lgNumPed(p)}</span>${esc(p.tipo)}${p.quantidade?' · '+esc(p.quantidade):''}</b><span><span class="lgEst ${esc(String(p.estado).split(' ')[0])}">${esc(p.estado)}</span>${p.estado==='Entregue'?'<span class="lgRes">✓ RESOLVIDO</span>':''}</span></div><small>${esc(lgH(p.hora))} · ${esc(p.pedido_por||'')}${p.entrega_hora?' · entregue/levantado às '+esc(lgH(p.entrega_hora)):''}</small></div>`).join('')||'<p class="rn">Ainda não há pedidos.</p>'}</fieldset>`;
