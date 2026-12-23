@@ -732,6 +732,34 @@ header{z-index:3000}
 #loginOv{background:radial-gradient(900px 500px at 70% 0%,#15407a66,transparent 60%),#050912!important}
 @media(prefers-reduced-motion:reduce){[id$=Box]{animation:none!important}}
 </style>
+<style id="estadoFontes">
+.pilFontes{display:none}
+#fontesSheet{position:fixed;inset:0;z-index:10050;display:none;align-items:flex-end;justify-content:center;background:rgba(3,7,16,.6);backdrop-filter:blur(4px)}
+#fontesSheet.on{display:flex}
+#fontesSheet .fsBox{width:min(520px,100%);max-height:82dvh;overflow:auto;background:linear-gradient(160deg,#ffffff0d,#ffffff04),#0b1429;border:1px solid #ffffff1c;border-radius:22px 22px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px -20px #000;animation:fsSobe .25s ease both}
+@keyframes fsSobe{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+#fontesSheet h3{margin:0 0 2px;font-size:16px;color:#f1f5f9;display:flex;justify-content:space-between;align-items:center}
+#fontesSheet h3 button{width:34px;height:34px;border-radius:50%;border:1px solid #ffffff18;background:#ffffff10;color:#e2e8f0;font-size:18px;cursor:pointer}
+#fontesSheet .fsRes{font-size:13px;color:#94a3b8;margin:0 0 10px}
+#fontesSheet .fsL{display:grid;gap:8px}
+#fontesSheet .fsR{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;align-items:center;padding:10px 12px;border:1px solid #ffffff14;border-radius:14px;background:#ffffff08}
+#fontesSheet .fsR .dot{width:10px;height:10px}
+#fontesSheet .fsR b{color:#f1f5f9;font-size:14px}
+#fontesSheet .fsR span{font-size:13px;color:#cbd5e1;text-align:right}
+#fontesSheet .fsR small{grid-column:2/-1;font-size:12px;color:#94a3b8}
+#fontesSheet .fsR.err{border-color:#ef444477;background:#ef44441a}#fontesSheet .fsR.atr{border-color:#f59e0b77;background:#f59e0b14}
+#fontesSheet .fsB{display:flex;gap:8px;margin-top:12px}
+#fontesSheet .fsB button{flex:1;padding:11px;border-radius:12px;border:0;background:linear-gradient(180deg,#2f6bff,#1d4ed8);color:#fff;font-size:14px;cursor:pointer}
+.pilFontes.pulsa{animation:fsPulso 1s ease 2}
+@keyframes fsPulso{0%{box-shadow:0 0 0 0 #ef4444aa}100%{box-shadow:0 0 0 14px #ef444400}}
+#fsAviso{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:10060;background:#7f1d1d;color:#fff;border:1px solid #ef4444;border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 10px 30px -10px #000;display:none}#fsAviso.on{display:block}
+@media(max-width:720px){
+ .estados>span:not(#pilUser){display:none!important}
+ .pilFontes{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12px;color:#e2e8f0;background:#0f1c36;border:1px solid #233a66;border-radius:999px;padding:5px 12px;cursor:pointer;flex:0 0 auto}
+ .pilFontes b{font-weight:700}
+ .estados{justify-content:space-between}
+}
+</style>
 </head>
 <body>
 <div id="loginOv" role="dialog" aria-modal="true" aria-labelledby="lgTit"><form id="loginBox" autocomplete="on">
@@ -813,6 +841,7 @@ header{z-index:3000}
     </div>
   </div>
   <div class="estados">
+    <button type="button" id="pilFontes" class="pilFontes" aria-haspopup="dialog" title="Estado das fontes de dados"><i class="dot load"></i><b>fontes…</b></button>
     <span data-mod="ifprotec"><i class="dot load" id="e-ifp"></i>Ifprotec <b id="t-ifp">…</b></span>
     <span><i class="dot load" id="e-av"></i>Avisos IPMA <b id="t-av">…</b></span>
     <span><i class="dot load" id="e-mod"></i>Modelos <b id="t-mod">…</b></span>
@@ -1413,7 +1442,29 @@ function pilDadosMarca(){const L=fontesFalhas(),f=L.filter(x=>x.falha),e=L.some(
   d.className='dot '+(f.length?'err':e?'load':'ok');
   $('pilDadosV').textContent=f.length?'sem '+f[0].nome+(f.length>1?' +'+(f.length-1):''):S.ult?fmtHM(S.ult):'--:--';
   $('pilDados').title=L.map(x=>x.nome+': '+(x.falha?'sem dados'+(x.ok?' desde '+fmtDH(new Date(x.ok)):''):x.ok?'atualizado às '+fmtHM(new Date(x.ok)):'a carregar')).join('\n')}
-function estado(id,cls,txt){fonteMarca(id,cls);if(cls==='ok')S.ult=new Date();$('e-'+id).className='dot '+cls;$('t-'+id).textContent=txt||''}
+function estado(id,cls,txt){const ant=FONTES[id]&&FONTES[id].cls;fonteMarca(id,cls);if(cls==='ok')S.ult=new Date();$('e-'+id).className='dot '+cls;$('t-'+id).textContent=txt||'';try{fontesResumo(cls==='err'&&ant!=='err'?id:null)}catch(e){}}
+/* estado das fontes num só indicador (telemóvel): resumo na pastilha e folha com uma linha por fonte */
+const FT_NOMES={ifp:'Ifprotec',av:'Avisos IPMA',mod:'Modelos',est:'Estações',sat:'Satélite',rio:'Caudais',hid:'Linhas de água'};
+const FT_LIM={ifp:10,av:40,mod:150,est:45,rio:45}; // minutos sem leitura bem-sucedida a partir dos quais a fonte conta como atrasada
+function fontesLinhas(){return Object.keys(FT_NOMES).map(id=>{const d=$('e-'+id);if(!d)return null;if(id==='ifp'&&!(CFG.IFPROTEC&&temAcesso('ifprotec')))return null;
+  const cls=d.className.replace('dot','').trim(),m=idadeMin(id),lim=FT_LIM[id],txt=$('t-'+id).textContent;
+  let est=cls==='err'?'err':cls==='load'?'load':'ok',nota=txt;
+  if(est==='ok'&&m!=null&&lim&&m>lim){est='atr';nota='sem leitura há '+(m<90?Math.round(m)+' min':Math.round(m/60)+' h')}
+  if(est==='err')nota=(txt||'falhou')+(FONTES[id]&&FONTES[id].ok?' · última boa às '+fmtHM(new Date(FONTES[id].ok)):'');
+  if(id==='sat'&&/desligado/.test(txt))est='off';
+  return{id,nome:FT_NOMES[id],est,nota,hora:FONTES[id]&&FONTES[id].ok?fmtHM(new Date(FONTES[id].ok)):''}}).filter(Boolean)}
+function fontesResumo(nova){const p=$('pilFontes');if(!p)return;const L=fontesLinhas(),bad=L.filter(x=>x.est==='err'),atr=L.filter(x=>x.est==='atr'),car=L.filter(x=>x.est==='load'),valid=L.filter(x=>x.est!=='off'),ok=valid.filter(x=>x.est==='ok').length;
+  p.querySelector('.dot').className='dot '+(bad.length?'err':(atr.length||car.length)?'load':'ok');
+  p.querySelector('b').textContent=bad.length?'sem '+bad[0].nome+(bad.length>1?' +'+(bad.length-1):''):atr.length?atr[0].nome+' atrasado':car.length?'a carregar…':ok+'/'+valid.length+' fontes'+(S.ult?' · '+fmtHM(S.ult):'');
+  if(nova&&L.some(x=>x.id===nova)&&matchMedia('(max-width:720px)').matches){p.classList.remove('pulsa');void p.offsetWidth;p.classList.add('pulsa');let a=$('fsAviso');if(!a){a=document.createElement('div');a.id='fsAviso';a.setAttribute('role','alert');document.body.appendChild(a)}a.textContent=(FT_NOMES[nova]||nova)+' sem resposta'+(FONTES[nova]&&FONTES[nova].ok?' desde as '+fmtHM(new Date(FONTES[nova].ok)):'');a.classList.add('on');clearTimeout(a._t);a._t=setTimeout(()=>a.classList.remove('on'),6000)}
+  if($('fontesSheet')&&$('fontesSheet').classList.contains('on'))fontesFolha()}
+function fontesFolha(){let f=$('fontesSheet');if(!f){f=document.createElement('div');f.id='fontesSheet';f.setAttribute('role','dialog');f.setAttribute('aria-modal','true');f.setAttribute('aria-label','Estado das fontes de dados');document.body.appendChild(f);
+    f.addEventListener('click',e=>{if(e.target===f||e.target.closest('[data-fs=fecha]'))f.classList.remove('on');else if(e.target.closest('[data-fs=atual]')){const b=e.target.closest('button');b.textContent='A atualizar…';b.disabled=true;[carregarIfp,carregarAvisos,carregarModelos,carregarEst,carregarRio,carregarAgua].forEach(fn=>{try{Promise.resolve(fn()).catch(()=>{})}catch(x){}});setTimeout(()=>{b.disabled=false;b.textContent='Atualizar agora';fontesResumo(null)},4000)}})}
+  const L=fontesLinhas(),bad=L.filter(x=>x.est==='err').length,atr=L.filter(x=>x.est==='atr').length,ok=L.filter(x=>x.est==='ok').length,tot=L.filter(x=>x.est!=='off').length;
+  const nome={ok:'atualizado',err:'falhou',atr:'atrasado',load:'a carregar',off:'desligado'};
+  f.innerHTML=`<div class="fsBox"><h3>Estado das fontes <button type="button" data-fs="fecha" aria-label="Fechar">×</button></h3><p class="fsRes">${bad?`<b style="color:#f87171">${bad} com falha</b> · `:''}${atr?`<b style="color:#fbbf24">${atr} atrasada${atr>1?'s':''}</b> · `:''}${ok} de ${tot} em dia${S.ult?' · última leitura às '+fmtHM(S.ult):''}</p><div class="fsL">${L.map(x=>`<div class="fsR ${x.est}"><i class="dot ${x.est==='ok'?'ok':x.est==='err'?'err':x.est==='off'?'':'load'}"></i><b>${x.nome}</b><span>${nome[x.est]}${x.hora&&x.est!=='err'&&x.est!=='off'?' · '+x.hora:''}</span>${x.nota&&!/^\d\d:\d\d$/.test(x.nota)&&!(x.est==='off'&&/desligado/.test(x.nota))?`<small>${esc(x.nota)}</small>`:''}</div>`).join('')}</div><div class="fsB"><button type="button" data-fs="atual">Atualizar agora</button></div></div>`;f.classList.add('on')}
+document.addEventListener('click',e=>{if(e.target.closest('#pilFontes'))fontesFolha()});
+setInterval(()=>{try{fontesResumo(null)}catch(e){}},30000);
 async function getJSON0(url,ms=40000){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 /* Open-Meteo com cache partilhada no Apps Script (OpenMeteo.gs): a quota gratuita é contada por endereço de internet
    e a rede da Câmara sai toda pelo mesmo. 1) procura a resposta na cache do servidor; 2) se não houver, pede
@@ -6414,7 +6465,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
 <script>
 /* Versão do painel: igual à do sw.js (o teste testes/versao.py confirma). Quem tem o painel aberto é avisado quando sai uma versão nova; nada se recarrega sozinho,
    para não perder o que estiver a ser escrito. */
-const VERSAO=91;
+const VERSAO=92;
 (()=>{const s=document.getElementById('versaoTxt');if(s)s.textContent='v'+VERSAO;let ult=0;
   const mostra=n=>{let b=document.getElementById('novaVersao');if(!b){b=document.createElement('div');b.id='novaVersao';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;border:1px solid #60a5fa;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px';
