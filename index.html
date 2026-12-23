@@ -533,6 +533,201 @@ body.terreno #eqOv{background:#0f172a}body.terreno #eqBox{width:100vw;height:100
 body.soLog>*:not(#lgsOv):not(#loginOv):not(#usrOv):not(#pqOv):not(#alertaOv):not(#lgOkW):not(script){display:none!important}
 @media(max-width:700px){#lgsBox .g2{grid-template-columns:1fr}#lgsBox .fg{grid-template-columns:1fr 1fr}#lgsBox .fg .w2{grid-column:1/-1}#lgsBox table{font-size:12px}#lgsBox .hd select{max-width:100%}}
 #anBox{width:min(1180px,97vw)}#anBox .rg{grid-template-columns:minmax(0,500px) minmax(0,1fr)}@media(max-width:800px){#anBox .rg{grid-template-columns:1fr}}</style>
+
+<style id="novoVisual">
+/* ===== NOVO VISUAL (fase 1) — só aspeto; a lógica e os dados não mudam ===== */
+:root{--fundo:#060a12;--card:#0f1930;--card2:#0b1325;--linha:#1b2a48;--raio:14px;--sombra:0 1px 0 #ffffff08 inset,0 8px 24px -12px #000c}
+body{padding-left:68px;background:radial-gradient(1100px 520px at 78% -8%,#12305a55,transparent 60%),radial-gradient(800px 480px at 0% 100%,#0e2a4a40,transparent 60%),var(--fundo);background-attachment:fixed}
+body.sala main,body.sala header{zoom:1.14}
+/* cabeçalho */
+header{background:linear-gradient(180deg,#0e1a31ee,#0a1223ee);border-bottom:1px solid #22345a;padding:8px 16px;position:relative;z-index:3000}
+header::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,#38bdf866,transparent)}
+.hleft>div:first-child{display:flex;align-items:center;gap:12px}
+#novoLogo{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:12px;padding:5px 9px;box-shadow:0 4px 18px -6px #38bdf855;height:46px}
+#novoLogo img{height:36px;width:auto;display:block}
+header h1{font-size:15px;letter-spacing:.3px}
+/* menu lateral: os botões que estavam no cabeçalho */
+.hbtns{position:fixed!important;left:0;top:0;bottom:0;width:68px;z-index:3000;flex-direction:column!important;flex-wrap:nowrap!important;align-items:center;gap:6px!important;padding:12px 0!important;border:0!important;border-right:1px solid #22345a!important;background:linear-gradient(180deg,#0d1730,#080e1d);overflow:visible}
+.hbtns::before{content:'';width:34px;height:3px;border-radius:3px;background:linear-gradient(90deg,#38bdf8,#10b981);margin-bottom:8px}
+.hbtns .btnRel,.hbtns .gest>.btnRel{flex:0 0 auto!important;min-width:0!important;width:46px;height:46px;padding:0!important;border-radius:13px;font-size:0!important;line-height:0;background:#13213f;border:1px solid #243a66;position:relative;transition:transform .15s,background .15s,border-color .15s,box-shadow .15s}
+.hbtns .btnRel::before{font-size:20px;line-height:46px;display:block;text-align:center}
+.hbtns .btnRel:hover,.hbtns .btnRel:focus-visible{background:#1c3566;border-color:var(--azul);transform:translateX(2px);box-shadow:0 0 0 3px #38bdf822;outline:0}
+.hbtns .gest{flex:0 0 auto;min-width:0}
+#btnRel::before{content:'📄'}#btnPos::before{content:'📍'}#btnBf::before{content:'📊'}#btnProg::before{content:'🗓️'}#btnPer::before{content:'📅'}#btnVp::before{content:'📝'}#btnEq::before{content:'👥'}#btnLog::before{content:'🚚'}#btnGest::before{content:'⚙️'}
+.hbtns .btnRel:not(#btnRel):not(#btnPos):not(#btnBf):not(#btnProg):not(#btnPer):not(#btnVp):not(#btnEq):not(#btnLog):not(#btnGest)::before{content:'•'}
+#gestMenu{left:calc(100% + 10px)!important;right:auto!important;top:0!important;min-width:240px}
+#gestMenu .btnRel{width:auto;height:auto;font-size:12px!important;line-height:1.3;padding:9px 12px!important;text-align:left;border-radius:9px}
+#gestMenu .btnRel::before{content:none!important}
+#novoSala{margin-top:auto;font-size:18px;width:46px;height:46px;border-radius:13px;border:1px solid #243a66;background:#13213f;color:var(--texto);cursor:pointer}
+#novoSala:hover{border-color:var(--azul)}body.sala #novoSala{background:#1d4ed8}
+#novoTip{position:fixed;z-index:9000;pointer-events:none;background:#0b1220;color:#f8fafc;border:1px solid #38bdf8;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;box-shadow:0 8px 24px #000a;opacity:0;transform:translateX(-4px);transition:opacity .12s,transform .12s;white-space:nowrap}
+#novoTip.on{opacity:1;transform:none}
+/* quadros */
+.card,.kpi,#temas button,#temaPainel{border-radius:var(--raio);background:linear-gradient(180deg,#12203e,var(--card));box-shadow:var(--sombra)}
+.card{padding:10px 12px;animation:novoEntra .35s ease both}
+.card h2{color:#9fb3d3;letter-spacing:1px}
+.kpi{padding:8px 11px;transition:transform .15s,border-color .15s;border-top:2px solid #2b4a80}
+.kpi:hover{transform:translateY(-2px);border-color:var(--azul)}
+.kpi .v{font-size:21px;letter-spacing:-.3px}
+.kpi.novoFlash{animation:novoFlash .9s ease}
+#temas button{transition:transform .15s,border-color .15s,background .15s}#temas button:hover{transform:translateX(-2px)}
+#temas button.on{background:linear-gradient(180deg,#123766,#0f2744)}
+@keyframes novoEntra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes novoFlash{0%{box-shadow:0 0 0 0 #38bdf8aa}100%{box-shadow:0 0 0 14px #38bdf800}}
+@media(prefers-reduced-motion:reduce){.card,.kpi.novoFlash{animation:none}}
+
+/* ===== fase 1b: aspeto geral ===== */
+body{background:radial-gradient(1200px 600px at 85% -10%,#15407a60,transparent 60%),radial-gradient(900px 500px at -5% 105%,#0b3a3a55,transparent 60%),linear-gradient(#060a12,#050912);background-attachment:fixed}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(#ffffff06 1px,transparent 1px),linear-gradient(90deg,#ffffff06 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 0%,transparent 75%)}
+main,header,#faixaMun,#faixaAnepc,#faixaAvisos{position:relative;z-index:1}
+/* cabeçalho */
+header{background:linear-gradient(180deg,#0f1d38f2,#0a1426f2);border-bottom:0;padding:12px 20px 8px}
+header h1{font-size:17px;font-weight:800;letter-spacing:.2px;background:linear-gradient(90deg,#fff,#a9c7f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1 small{-webkit-text-fill-color:#8ea6cc}
+.hora .hh,#relPainel .hh{font-size:40px!important;text-shadow:0 0 28px #38bdf855}
+.cal{background:linear-gradient(160deg,#2563eb,#1e40af)!important;box-shadow:0 6px 18px -6px #2563ebaa}
+.pil{background:#0f1c36;border-color:#233a66;transition:border-color .15s,transform .15s}.pil:hover{border-color:var(--azul);transform:translateY(-1px)}
+.estados{padding-top:6px}
+.estados span{background:#0d1a33;border:1px solid #1d2f55;border-radius:999px;padding:2px 10px}
+/* faixas de prontidão como cartões */
+#faixaMun,#faixaAnepc{margin:12px 16px 0;border:1px solid #223a68;border-left:6px solid var(--mc,#64748b);border-radius:14px;background:linear-gradient(90deg,#12203e,#0d1730);box-shadow:var(--sombra);padding:10px 16px}
+#faixaMun .nivel,#faixaMun button,#faixaMun span[class*=niv],#faixaMun b{border-radius:999px}
+#faixaAnepc{border-left-color:#475569}
+/* indicadores */
+main{padding:12px 16px 20px;gap:12px}
+.kpis{gap:12px}
+.kpi{position:relative;overflow:hidden;padding:12px 16px 12px;min-height:118px;border:1px solid #223a68;border-top:3px solid var(--ac,#38bdf8);background:linear-gradient(160deg,#14264a,#0e1a33 70%)}
+.kpi::after{position:absolute;right:12px;bottom:6px;font-size:34px;opacity:.16;pointer-events:none;filter:saturate(1.4)}
+.kpi:nth-child(1){--ac:#10b981}.kpi:nth-child(1)::after{content:'🛡️'}
+.kpi:nth-child(2){--ac:#fb923c}.kpi:nth-child(2)::after{content:'🚨'}
+.kpi:nth-child(3){--ac:#38bdf8}.kpi:nth-child(3)::after{content:'🌧️'}
+.kpi:nth-child(4){--ac:#f43f5e}.kpi:nth-child(4)::after{content:'🔥'}
+.kpi .t{color:#a9bde0;font-size:11.5px;letter-spacing:1.1px}
+.kpi .v{font-size:30px;margin:4px 0 3px;letter-spacing:-.6px}
+.kpi .s{line-height:1.35;color:#9db2d6}
+.kpi:nth-child(n){animation:novoEntra .5s ease both}.kpi:nth-child(2){animation-delay:.06s}.kpi:nth-child(3){animation-delay:.12s}.kpi:nth-child(4){animation-delay:.18s}
+/* títulos dos quadros */
+.card h2{font-size:12px;color:#b6c8e6;position:relative;padding-left:12px}
+.card h2::before{content:'';position:absolute;left:0;top:50%;width:4px;height:14px;margin-top:-7px;border-radius:3px;background:linear-gradient(#38bdf8,#10b981)}
+.card{border-color:#223a68;padding:14px 16px}
+/* mapa */
+#mapa{border-radius:12px;border:1px solid #2a4577;box-shadow:0 0 0 4px #0b152b,0 10px 30px -10px #000c}
+.leaflet-control-zoom a{border-radius:9px!important}
+#mapaBtns button{border-radius:10px;background:#0f1c36ee;backdrop-filter:blur(6px);border-color:#2a4577}
+/* temas à direita */
+#temas{gap:10px}
+#temas button{padding:12px 26px 12px 14px;border:1px solid #223a68;border-left:4px solid var(--ac,#38bdf8);border-radius:14px;font-size:13.5px}
+#temas button:nth-child(1){--ac:#94a3b8}#temas button:nth-child(2){--ac:#38bdf8}#temas button:nth-child(3){--ac:#fb923c}#temas button:nth-child(4){--ac:#a78bfa}
+#temas button small{line-height:1.35;color:#9db2d6}
+#temas button:hover{transform:translateX(-3px);box-shadow:0 8px 22px -10px var(--ac)}
+#temas button.on{box-shadow:0 0 0 1px var(--ac),0 8px 22px -10px var(--ac)}
+#temaPainel{border-color:#223a68;overflow:hidden}
+.palco{gap:12px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#243b66;border-radius:8px}::-webkit-scrollbar-track{background:transparent}
+
+
+/* ===== fase 1c: mais afastado do atual ===== */
+:root{--mc:#64748b;--raio:20px}
+main{padding:16px 22px 26px;gap:16px}
+.kpis{grid-template-columns:1.7fr 1fr 1fr 1fr;gap:16px}
+@media(max-width:1000px){.kpis{grid-template-columns:1fr 1fr}}
+.card,.kpi,#temaPainel,#temas button{border:1px solid #ffffff12;background:linear-gradient(160deg,#ffffff0d,#ffffff04),#0c1730cc;box-shadow:0 14px 34px -18px #000d,0 1px 0 #ffffff14 inset;border-radius:20px}
+.card{padding:18px 20px}
+.kpi{border-top:1px solid #ffffff12;min-height:132px;padding:16px 20px}
+.kpi::before{content:'';position:absolute;left:20px;top:0;width:46px;height:4px;border-radius:0 0 6px 6px;background:var(--ac,#38bdf8);box-shadow:0 0 18px var(--ac,#38bdf8)}
+.kpi:nth-child(1){background:radial-gradient(520px 200px at 0% 0%,color-mix(in srgb,var(--mc) 38%,transparent),transparent 70%),linear-gradient(160deg,#ffffff0d,#ffffff04),#0c1730;border-color:color-mix(in srgb,var(--mc) 55%,#ffffff12);--ac:var(--mc)}
+.kpi:nth-child(1) .v{font-size:46px;line-height:1.05;letter-spacing:-1px}
+.kpi:nth-child(1) .t{color:#d3e0f5}
+.kpi .v{font-variant-numeric:tabular-nums}
+.kpi::after{font-size:46px;opacity:.12}
+/* faixas de prontidão: cor do nível em toda a faixa */
+#faixaMun{margin:14px 22px 0;border:1px solid color-mix(in srgb,var(--mc) 50%,#ffffff12);border-left-width:1px;border-radius:20px;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 26%,#0c1730),#0c1730 62%);padding:14px 20px;gap:12px}
+#faixaAnepc{margin:12px 22px 0;border:1px solid #ffffff12;border-left-width:1px;border-radius:20px;background:linear-gradient(160deg,#ffffff0d,#ffffff04),#0c1730cc;padding:12px 20px}
+#faixaMun>span:first-child,#faixaAnepc>span:first-child{font-weight:700;letter-spacing:.2px}
+#faixaMun span[style*="border-radius:5px"]{border-radius:999px!important;padding:5px 16px!important;font-size:13px!important;font-weight:800}
+#faixaAnepc span[style*="border-radius"],#faixaAnepc [class*=pill]{border-radius:999px!important;padding:4px 14px!important}
+/* semáforo em mosaicos */
+.blocos{gap:10px;grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.bl{border-radius:14px!important;padding:10px 6px!important;background:#ffffff08!important;border:1px solid #ffffff14!important;border-top:4px solid currentColor!important}
+.bl .n{font-size:11px!important;letter-spacing:.2px;white-space:normal;word-break:break-word;line-height:1.15}
+.bl .mm{font-variant-numeric:tabular-nums}
+/* cabeçalho mais limpo */
+header{padding:14px 24px 10px}
+.estados span{background:#ffffff08;border-color:#ffffff14}
+/* temas laterais */
+#temas button{border-left:1px solid #ffffff12;padding:14px 28px 14px 16px}
+#temas button::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--ac,#38bdf8)}
+#mapa{border-radius:16px}
+
+
+/* ===== ícones em vetor + zoom ao passar o rato ===== */
+#btnRel{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z%22/%3E%3Cpath d=%22M14 2v6h6M8 13h8M8 17h8M8 9h2%22/%3E%3C/svg%3E")}
+#btnPos{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z%22/%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%223%22/%3E%3C/svg%3E")}
+#btnBf{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 3v18h18%22/%3E%3Cpath d=%22M8 17v-6M13 17V6M18 17v-4%22/%3E%3C/svg%3E")}
+#btnProg{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5%22/%3E%3Cpath d=%22M16 2v4M8 2v4M3 10h5%22/%3E%3Ccircle cx=%2217.5%22 cy=%2217.5%22 r=%224.5%22/%3E%3Cpath d=%22M17.5 15.5v2l1 1%22/%3E%3C/svg%3E")}
+#btnPer{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2218%22 rx=%222%22/%3E%3Cpath d=%22M16 2v4M8 2v4M3 10h18%22/%3E%3C/svg%3E")}
+#btnVp{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%228%22 y=%222%22 width=%228%22 height=%224%22 rx=%221%22/%3E%3Cpath d=%22M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2%22/%3E%3Cpath d=%22M9 13h6M9 17h4%22/%3E%3C/svg%3E")}
+#btnEq{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2%22/%3E%3Ccircle cx=%229%22 cy=%227%22 r=%224%22/%3E%3Cpath d=%22M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8%22/%3E%3C/svg%3E")}
+#btnLog{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 17h4V5H2v12h3%22/%3E%3Cpath d=%22M14 8h4l4 4v5h-3%22/%3E%3Ccircle cx=%227.5%22 cy=%2217.5%22 r=%222.5%22/%3E%3Ccircle cx=%2217.5%22 cy=%2217.5%22 r=%222.5%22/%3E%3C/svg%3E")}
+#btnGest{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3Cpath d=%22M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1%22/%3E%3C/svg%3E")}
+#novoSala{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%222%22 y=%223%22 width=%2220%22 height=%2214%22 rx=%222%22/%3E%3Cpath d=%22M8 21h8M12 17v4%22/%3E%3C/svg%3E")}
+.hbtns .btnRel::before,#novoSala::before{content:''!important;display:block;width:24px;height:24px;margin:10px auto;line-height:0;font-size:0;
+ background:linear-gradient(145deg,#bfe3ff,#4aa8ff 60%,#2dd4bf);-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;
+ transition:transform .22s cubic-bezier(.34,1.56,.64,1),filter .2s;transform-origin:center}
+#novoSala::before{margin:10px auto}
+.hbtns .btnRel:hover::before,.hbtns .btnRel:focus-visible::before,#novoSala:hover::before{transform:scale(1.38);filter:drop-shadow(0 0 6px #38bdf8aa) brightness(1.15)}
+#btnGest:hover::before{transform:scale(1.38) rotate(60deg)}
+.hbtns .btnRel:active::before{transform:scale(1.15)}
+#gestMenu .btnRel::before{display:none!important}
+
+/* o cabeçalho (e o menu que vive nele) tem de ficar acima dos cartões do painel: a regra mais acima punha-o a z-index 1, igual ao main, e no telemóvel os cartões tapavam a barra de baixo */
+header{z-index:3000}
+/* telemóvel: o menu passa para a barra de baixo */
+@media(max-width:720px){
+ body{padding-left:0;padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+ .hbtns{top:auto!important;width:auto;height:calc(58px + env(safe-area-inset-bottom));right:0;flex-direction:row!important;overflow-x:auto;overflow-y:visible;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important;border-right:0!important;border-top:1px solid #22345a!important;justify-content:flex-start}
+ .hbtns::before{display:none}#novoSala{margin:0 0 0 auto;flex:0 0 auto}
+ #gestMenu{position:fixed!important;left:auto!important;right:8px!important;top:auto!important;bottom:calc(66px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 16px)}
+ #novoLogo{height:34px;padding:4px 7px;flex:0 0 auto}#novoLogo img{height:26px}
+ .hleft>div:first-child{min-width:0;gap:8px}header h1{display:none}
+}
+</style>
+
+<style id="novoJanelas">
+/* ===== novo visual nas janelas (relatórios, contactos, equipas, logística, etc.) ===== */
+[id$=Ov]:not(#lgsOv):not(#loginOv){backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:radial-gradient(900px 500px at 80% 0%,#15407a55,transparent 60%),rgba(3,7,16,.78)!important}
+[id$=Box]:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox,#usrBox,#pqBox,#alertaBox,#loginBox){
+ background:linear-gradient(160deg,#ffffff0d,#ffffff04),#0b1429!important;border:1px solid #ffffff1c!important;border-radius:20px!important;box-shadow:0 30px 80px -20px #000d,0 1px 0 #ffffff14 inset!important;animation:novoEntra .3s ease both}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox) .rh{padding:14px 20px!important;border-bottom:1px solid #ffffff14!important;background:linear-gradient(90deg,#14264a88,transparent 70%)}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox) .rh h3{font-size:16px!important;font-weight:800;letter-spacing:.2px;padding-left:12px;position:relative;background:linear-gradient(90deg,#fff,#a9c7f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox) .rh h3::before{content:'';position:absolute;left:0;top:50%;width:4px;height:16px;margin-top:-8px;border-radius:3px;background:linear-gradient(#38bdf8,#10b981)}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox) .rh button[id$=Fecha]{width:34px;height:34px;border-radius:50%!important;background:#ffffff10!important;border:1px solid #ffffff18!important;padding:0!important;font-size:18px;line-height:1;transition:transform .15s,background .15s}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox) .rh button[id$=Fecha]:hover{background:#d6202755!important;transform:rotate(90deg)}
+/* campos e botões */
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox,#usrBox,#loginBox) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea,select){background:#ffffff0a!important;border:1px solid #ffffff1c!important;border-radius:10px!important;transition:border-color .15s,box-shadow .15s}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox,#usrBox,#loginBox) :is(input,textarea,select):focus{outline:0;border-color:#38bdf8!important;box-shadow:0 0 0 3px #38bdf833}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox,#usrBox,#loginBox) button:not([id$=Fecha]):not(.sec):not(.lk){background:linear-gradient(180deg,#2f6bff,#1d4ed8);border-radius:10px;box-shadow:0 6px 16px -8px #2563eb;transition:transform .12s,filter .12s}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox,#usrBox,#loginBox) button:not([id$=Fecha]):hover{transform:translateY(-1px);filter:brightness(1.1)}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox) button.sec{background:#ffffff10;border:1px solid #ffffff1c;border-radius:10px}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox) fieldset{border:1px solid #ffffff14!important;border-radius:14px!important;background:#ffffff06}
+:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox) :is(.rc,.rg>div:first-child){border-color:#ffffff12!important}
+/* logística em ecrã inteiro: cabeçalho e cartões no novo estilo */
+#lgsOv,#lgsBox{background:radial-gradient(1100px 600px at 85% -10%,#15407a55,transparent 60%),radial-gradient(900px 500px at -5% 105%,#0b3a3a44,transparent 60%),#060a12!important}
+#lgsBox .lgCab{background:linear-gradient(90deg,#14264aee,#0a1426f2 70%)!important;border-bottom:1px solid #ffffff1a!important;padding:12px 22px!important;box-shadow:0 10px 30px -18px #000}
+#lgsBox .lgLog{border-radius:14px!important}
+#lgsBox .lgTt h3{background:linear-gradient(90deg,#fff,#a9c7f5);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lgsBox :is(fieldset,.lgPd,.lgCard,.lgBl,.lgCol,table){border-radius:16px}
+#lgsBox fieldset{border:1px solid #ffffff14!important;background:linear-gradient(160deg,#ffffff0d,#ffffff04)!important;box-shadow:0 14px 34px -20px #000d}
+#lgsBox :is(input:not([type=checkbox]):not([type=radio]),textarea,select){background:#ffffff0a!important;border:1px solid #ffffff1c!important;border-radius:10px!important}
+#lgsBox :is(input,textarea,select):focus{outline:0;border-color:#38bdf8!important;box-shadow:0 0 0 3px #38bdf833}
+#lgsBox button:not(.sec):not(.lgTab):not([role=tab]){border-radius:10px}
+#lgsBox #lgsTabs{gap:6px;padding:8px 14px;border-bottom:1px solid #ffffff14}
+#lgsBox #lgsTabs button{border-radius:999px!important;border:1px solid #ffffff1c!important;background:#ffffff08!important;padding:6px 16px}
+#lgsBox #lgsTabs button.on,#lgsBox #lgsTabs button[aria-selected=true]{background:linear-gradient(180deg,#2f6bff,#1d4ed8)!important;border-color:transparent!important;box-shadow:0 6px 16px -8px #2563eb}
+/* acesso/login */
+#loginOv{background:radial-gradient(900px 500px at 70% 0%,#15407a66,transparent 60%),#050912!important}
+@media(prefers-reduced-motion:reduce){[id$=Box]{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="loginOv" role="dialog" aria-modal="true" aria-labelledby="lgTit"><form id="loginBox" autocomplete="on">
@@ -6215,7 +6410,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
 <script>
 /* Versão do painel: igual à do sw.js (o teste testes/versao.py confirma). Quem tem o painel aberto é avisado quando sai uma versão nova; nada se recarrega sozinho,
    para não perder o que estiver a ser escrito. */
-const VERSAO=89;
+const VERSAO=90;
 (()=>{const s=document.getElementById('versaoTxt');if(s)s.textContent='v'+VERSAO;let ult=0;
   const mostra=n=>{let b=document.getElementById('novaVersao');if(!b){b=document.createElement('div');b.id='novaVersao';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;border:1px solid #60a5fa;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px';
@@ -6226,6 +6421,41 @@ const VERSAO=89;
     try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;const m=(await r.text()).match(/ccom-v(\d+)/);if(m&&+m[1]>VERSAO)mostra(+m[1])}catch(e){}};
   window.addEventListener('load',()=>{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});setTimeout(ve,5000)});
   setInterval(ve,600e3);document.addEventListener('visibilitychange',ve)})();
+</script>
+
+<script id="novoVisualJs">
+(function(){
+ try{
+  var h1=document.querySelector('header h1');
+  if(h1&&h1.parentNode){var d=document.createElement('div');d.id='novoLogo';var im=new Image();im.alt='Braga · Proteção Civil';
+   try{im.src=LOGOS_B64}catch(e){}d.appendChild(im);h1.parentNode.insertBefore(d,h1)}
+  var rail=document.querySelector('.hbtns');
+  var tip=document.createElement('div');tip.id='novoTip';document.body.appendChild(tip);
+  var nome=function(b){var t=(b.textContent||'').replace(/[▾▼]/g,'').trim();if(!t)t=(b.getAttribute('title')||'').split(/[:.(]/)[0];return t};
+  var mostra=function(b){var r=b.getBoundingClientRect(),mob=window.innerWidth<=720;tip.textContent=nome(b);
+   if(mob){tip.style.left=Math.max(6,r.left)+'px';tip.style.top=(r.top-38)+'px'}else{tip.style.left=(r.right+10)+'px';tip.style.top=(r.top+r.height/2-16)+'px'}tip.classList.add('on')};
+  var esconde=function(){tip.classList.remove('on')};
+  if(rail){
+   rail.addEventListener('mouseover',function(e){var b=e.target.closest&&e.target.closest('.btnRel');if(b&&rail.contains(b)&&!b.closest('#gestMenu'))mostra(b);else esconde()});
+   rail.addEventListener('mouseleave',esconde);
+   rail.addEventListener('focusin',function(e){var b=e.target.closest('.btnRel');if(b&&!b.closest('#gestMenu'))mostra(b)});
+   rail.addEventListener('focusout',esconde);
+   rail.addEventListener('click',esconde,true);
+   var sala=document.createElement('button');sala.id='novoSala';sala.type='button';sala.textContent='';sala.setAttribute('aria-label','Modo sala');
+   sala.addEventListener('mouseenter',function(){mostra(Object.assign(sala,{}));tip.textContent='Modo sala (letra maior)'});sala.addEventListener('mouseleave',esconde);
+   sala.addEventListener('click',function(){document.body.classList.toggle('sala');try{localStorage.setItem('novo_sala',document.body.classList.contains('sala')?'1':'')}catch(e){}});
+   rail.appendChild(sala);try{if(localStorage.getItem('novo_sala'))document.body.classList.add('sala')}catch(e){}
+  }
+
+  var fm=document.getElementById('faixaMun');
+  if(fm){var sync=function(){var c=fm.style.getPropertyValue('--mc');if(c)document.documentElement.style.setProperty('--mc',c)};
+   sync();new MutationObserver(sync).observe(fm,{attributes:true,attributeFilter:['style']})}
+  var ant={};
+  var mo=new MutationObserver(function(ms){ms.forEach(function(m){var k=m.target.closest&&m.target.closest('.kpi');if(!k)return;var v=(m.target.textContent||'').trim();var id=k.id||k.textContent.slice(0,12);
+    if(ant[id]!==undefined&&ant[id]!==v){k.classList.remove('novoFlash');void k.offsetWidth;k.classList.add('novoFlash')}ant[id]=v})});
+  var kp=document.getElementById('kpis');if(kp)mo.observe(kp,{childList:true,subtree:true,characterData:true});
+ }catch(e){console.warn('novo visual',e)}
+})();
 </script>
 </body>
 </html>

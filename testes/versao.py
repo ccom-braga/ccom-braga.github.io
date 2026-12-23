@@ -7,7 +7,7 @@ N=int(re.search(r"ccom-v(\d+)",le('sw.js')).group(1));erros=[]
 def conf(c,t):
     print(('ok    ' if c else 'FALHA ')+t)
     if not c:erros.append(t)
-for f in ('index.html','novo.html'):conf(int(re.search(r'const VERSAO=(\d+)',le(f)).group(1))==N,f'{f}: mesma versão do sw.js (v{N})')
+for f in ('index.html',):conf(int(re.search(r'const VERSAO=(\d+)',le(f)).group(1))==N,f'{f}: mesma versão do sw.js (v{N})')
 E={'v':N}
 class H(http.server.SimpleHTTPRequestHandler): # como o GitHub Pages: a página pode ser reutilizada durante 10 minutos
     def __init__(s,*a,**k):super().__init__(*a,directory=RAIZ,**k)
@@ -20,7 +20,7 @@ class H(http.server.SimpleHTTPRequestHandler): # como o GitHub Pages: a página 
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=srv.serve_forever,daemon=True).start();B=f'http://localhost:{srv.server_port}/'
 with sync_playwright() as p:
     ch=shutil.which('google-chrome');b=p.chromium.launch(**({'executable_path':ch} if ch else {}),args=['--no-sandbox'])
-    for f in ('index.html','novo.html'):
+    for f in ('index.html',):
         for w,h in ((1440,900),(390,844)):
             E['v']=N;T=f+(' telemóvel' if w<500 else '');c=b.new_context(viewport={'width':w,'height':h},locale='pt-PT');g=c.new_page();g.goto(B+f,wait_until='load');g.wait_for_timeout(7000)
             v=lambda x=g:x.evaluate('VERSAO');av=lambda:g.locator('#novaVersao').count();conf(v()==N and av()==0,T+': sem versão nova, sem aviso')

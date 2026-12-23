@@ -37,7 +37,7 @@ O PDF "Previsão Meteorológica Dedicada 8h" (Planoclima) é lido pela posição
 
 ## Versões
 
-Ao publicar, subir o número em `sw.js` (`ccom-vN`) e em `VERSAO` no `index.html` e no `novo.html` (`testes/versao.py` falha se forem diferentes). O painel aberto verifica de 10 em 10 minutos e ao voltar ao separador; se houver versão nova, mostra um aviso com o botão "Atualizar". Nunca se recarrega sozinho.
+Ao publicar, subir o número em `sw.js` (`ccom-vN`) e em `VERSAO` no `index.html` (`testes/versao.py` falha se forem diferentes). O painel aberto verifica de 10 em 10 minutos e ao voltar ao separador; se houver versão nova, mostra um aviso com o botão "Atualizar". Nunca se recarrega sozinho.
 
 ## Cabeçalho
 
