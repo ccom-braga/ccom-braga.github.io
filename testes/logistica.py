@@ -102,12 +102,13 @@ with sync_playwright() as p:
     smpc.evaluate("LG.tab='dia';LG.ed={};lgDesenha()");smpc.wait_for_timeout(500)
     cu=smpc.inner_text('#lgsCorpo');conf('Custos reais' in cu,'custos reais na Monitorização e Controlo')
     # 4 h x 60 + 2 h x 40 = 320; combustível 150; alimentação 102 -> 572
-    conf('572,00' in smpc.inner_text('#lgsSit').replace('\xa0',' ') or '572,00' in cu.replace('\xa0',' '),'custo total = 572,00 € (meios por horas de mobilização + combustível + alimentação)')
+    tot=lambda x:[float(v.replace('.','').replace(',','.')) for v in __import__('re').findall(r'(\d[\d.]*,\d\d) €',x.replace('\xa0',' '))]
+    conf(any(572<=v<=580 for v in tot(smpc.inner_text('#lgsSit')+cu)),'custo total ≈ 572 € (máquinas por horas de mobilização + combustível + alimentação; tolera a passagem de minuto)')
     smpc.click('#lgsCorpo .lgPd');smpc.wait_for_timeout(500)
     conf('só consulta' in smpc.inner_text('#lgsCorpo') and smpc.query_selector('#lgPdGrava') is None and smpc.is_disabled('#lgf_tipo'),'pedido aberto só para consulta, sem edição')
     smpc.screenshot(path=SAI+'/6_monitorizacao.png',full_page=True)
     smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(500)
-    conf('horas' in smpc.inner_text('#lgsCorpo').lower() and '320,00' in smpc.inner_text('#lgsCorpo').replace('\xa0',' '),'Outros meios com horas e custo das máquinas')
+    conf('horas' in smpc.inner_text('#lgsCorpo').lower() and any(320<=v<=324 for v in tot(smpc.inner_text('#lgsCorpo'))),'Outros meios com horas e custo das máquinas')
     smpc.evaluate("LG.tab='meios';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400)
     conf('tarifas por tipo de meio' in smpc.inner_text('#lgsCorpo').lower(),'Quadro de meios com tarifas por tipo de meio')
     smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true");smpc.wait_for_timeout(200);conf(len(smpc.query_selector_all('#lgTarL_M .lgTfR'))==12 and smpc.input_value('#lgTarL_M .lgTfV')=='45','12 tarifas base já criadas (retroescavadora c/ balde 45 €/h)');smpc.screenshot(path=SAI+'/8_tarifas.png');
@@ -128,7 +129,7 @@ with sync_playwright() as p:
     m0=DB['meios'][0];m0.update(valor_hora='30',valor_hora_elem='12',elementos='5',chegada=f(h0),desmob='');DB['v']+=1
     smpc.evaluate("LG.v='';lgCarregar(true)");smpc.wait_for_timeout(2800);smpc.evaluate("LG.tab='dia';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400)
     cu2=smpc.inner_text('#lgsCorpo').replace('\xa0',' ')
-    conf('360,00' in cu2 and '932,00' in cu2,'custo do meio de socorro = (30 + 12×5) × 4 h = 360 € e total da operação 932 €')
+    conf(any(360<=v<=365 for v in tot(cu2)) and any(932<=v<=945 for v in tot(cu2)),'custo do meio de socorro = (30 + 12×5) × 4 h = 360 € e total da operação 932 €')
     smpc.evaluate("LG.ed={};lgDesenha()")
     smpc.evaluate("lgOk('Pedido: Entregue.')");smpc.wait_for_timeout(500);bx=smpc.eval_on_selector('#lgOkW','e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight]}')
     conf(abs(bx[0]-bx[2]/2)<6 and abs(bx[1]-bx[3]/2)<6,'janela de confirmação ao centro do ecrã');smpc.screenshot(path=SAI+'/7_confirmacao_centro.png')
