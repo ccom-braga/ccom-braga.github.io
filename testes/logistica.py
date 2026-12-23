@@ -34,6 +34,8 @@ def rota(r):
                 for i,y in enumerate(DB[t]):
                     if y['id']==x['id']:DB[t][i]=dict(y,**x)
             DB['v']+=1;return ok({'ok':True,'id':x['id']})
+        if a=='log_tarifas':
+            CFG['tarifas']=o['tarifas'];DB['v']+=1;return ok({'ok':True,'v':str(DB['v'])})
         return ok({'ok':True})
     if 'script.google' in u:return ok({'ocorrencias':[],'total':0})
     return r.abort()
@@ -104,6 +106,12 @@ with sync_playwright() as p:
     smpc.screenshot(path=SAI+'/6_monitorizacao.png',full_page=True)
     smpc.evaluate("LG.tab='meios';LG.ed={};lgDesenha()");smpc.wait_for_timeout(500)
     conf('valor / hora' in smpc.inner_text('#lgsCorpo').lower() and 'custo' in smpc.inner_text('#lgsCorpo').lower(),'Quadro de meios com valor/hora e custo')
+    smpc.evaluate("document.querySelector('.lgVrBox').open=true");smpc.fill('.lgTfT','Retroescavadora');smpc.fill('.lgTfV','55');smpc.click('#lgTarMais')
+    smpc.fill('.lgTfR:nth-child(2) .lgTfT','Giratória');smpc.fill('.lgTfR:nth-child(2) .lgTfV','72,5'.replace(',','.'));smpc.click('#lgTarGrava');smpc.wait_for_timeout(1200)
+    conf([t['tipo'] for t in CFG.get('tarifas',[])]==['Retroescavadora','Giratória'],'tarifas por tipo de máquina guardadas')
+    smpc.evaluate("LG.ed.meios='novo';lgDesenha()");smpc.wait_for_timeout(400);smpc.select_option('#lgf__tarifa','Giratória')
+    conf(smpc.input_value('#lgf_valor_hora')=='72.5','escolher o tipo preenche o valor/hora (editável)')
+    smpc.evaluate("LG.ed={};lgDesenha()");smpc.wait_for_timeout(300)
     smpc.evaluate("lgOk('Pedido: Entregue.')");smpc.wait_for_timeout(500);bx=smpc.eval_on_selector('#lgOkW','e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight]}')
     conf(abs(bx[0]-bx[2]/2)<6 and abs(bx[1]-bx[3]/2)<6,'janela de confirmação ao centro do ecrã');smpc.screenshot(path=SAI+'/7_confirmacao_centro.png')
     cos.evaluate("lgCarregar(true)");cos.wait_for_timeout(1200);cos.evaluate("$('alertaOk')&&$('alertaOk').click();lgAbrir('op','op1')");cos.wait_for_timeout(500)
