@@ -34,6 +34,8 @@ def rota(r):
                 for i,y in enumerate(DB[t]):
                     if y['id']==x['id']:DB[t][i]=dict(y,**x)
             DB['v']+=1;return ok({'ok':True,'id':x['id']})
+        if a=='log_tarifas_meios':
+            CFG['tarifasMeios']=o['tarifas'];DB['v']+=1;return ok({'ok':True,'v':str(DB['v'])})
         if a=='log_tarifas':
             CFG['tarifas']=o['tarifas'];DB['v']+=1;return ok({'ok':True,'v':str(DB['v'])})
         return ok({'ok':True})
@@ -107,13 +109,25 @@ with sync_playwright() as p:
     smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(500)
     conf('horas' in smpc.inner_text('#lgsCorpo').lower() and '320,00' in smpc.inner_text('#lgsCorpo').replace('\xa0',' '),'Outros meios com horas e custo das máquinas')
     smpc.evaluate("LG.tab='meios';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400)
-    conf('€/h' not in smpc.inner_text('#lgsCorpo') and 'valor / hora' not in smpc.inner_text('#lgsCorpo').lower(),'Quadro de meios sem valores nem tarifas')
-    smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true");smpc.fill('.lgTfT','Retroescavadora');smpc.fill('.lgTfV','55');smpc.click('#lgTarMais')
-    smpc.fill('.lgTfR:nth-child(2) .lgTfT','Giratória');smpc.fill('.lgTfR:nth-child(2) .lgTfV','72,5'.replace(',','.'));smpc.click('#lgTarGrava');smpc.wait_for_timeout(1200)
+    conf('tarifas por tipo de meio' in smpc.inner_text('#lgsCorpo').lower(),'Quadro de meios com tarifas por tipo de meio')
+    smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true");smpc.wait_for_timeout(200);conf(len(smpc.query_selector_all('#lgTarL_M .lgTfR'))==12 and smpc.input_value('#lgTarL_M .lgTfV')=='45','12 tarifas base já criadas (retroescavadora c/ balde 45 €/h)');smpc.screenshot(path=SAI+'/8_tarifas.png');
+    CFG['tarifas']=[];DB['v']+=1;smpc.evaluate("LG.v='';lgCarregar(true)");smpc.wait_for_timeout(1500);smpc.evaluate("LG.tab='out';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true");smpc.fill('.lgTfT','Retroescavadora');smpc.fill('.lgTfV','55');smpc.click('#lgTarMais_M')
+    smpc.fill('.lgTfR:nth-child(2) .lgTfT','Giratória');smpc.fill('.lgTfR:nth-child(2) .lgTfV','72,5'.replace(',','.'));smpc.click('#lgTarGrava_M');smpc.wait_for_timeout(1200)
     conf([t['tipo'] for t in CFG.get('tarifas',[])]==['Retroescavadora','Giratória'],'tarifas por tipo de máquina guardadas')
     smpc.evaluate("LG.tab='out';LG.ed.out='novo';lgDesenha()");smpc.wait_for_timeout(400);smpc.select_option('#lgf__tarifa','Giratória')
     conf(smpc.input_value('#lgf_valor_hora')=='72.5','escolher o tipo preenche o valor/hora (editável)')
     smpc.evaluate("LG.ed={};lgDesenha()");smpc.wait_for_timeout(300)
+    smpc.evaluate("LG.tab='meios';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.evaluate("document.querySelector('.lgVrBox').open=true")
+    smpc.fill('#lgTarL_S .lgTfT','VFCI (Bombeiros)');smpc.fill('#lgTarL_S .lgTfV[data-k=veic]','30');smpc.fill('#lgTarL_S .lgTfV[data-k=elem]','12');smpc.click('#lgTarGrava_S');smpc.wait_for_timeout(1200)
+    conf(CFG.get('tarifasMeios')==[{'tipo':'VFCI (Bombeiros)','veic':'30','elem':'12'}],'tarifas por tipo de meio de socorro guardadas')
+    smpc.evaluate("LG.ed.meios='novo';lgDesenha()");smpc.wait_for_timeout(400);smpc.select_option('#lgf__tarifa','VFCI (Bombeiros)')
+    conf(smpc.input_value('#lgf_valor_hora')=='30' and smpc.input_value('#lgf_valor_hora_elem')=='12','tipo de meio preenche valor/hora do veículo e por elemento')
+    smpc.screenshot(path=SAI+'/9_tarifas_meios.png')
+    m0=DB['meios'][0];m0.update(valor_hora='30',valor_hora_elem='12',elementos='5',chegada=f(h0),desmob='');DB['v']+=1
+    smpc.evaluate("LG.v='';lgCarregar(true)");smpc.wait_for_timeout(1500);smpc.evaluate("LG.tab='dia';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400)
+    cu2=smpc.inner_text('#lgsCorpo').replace('\xa0',' ')
+    conf('360,00' in cu2 and '932,00' in cu2,'custo do meio de socorro = (30 + 12×5) × 4 h = 360 € e total da operação 932 €')
+    smpc.evaluate("LG.ed={};lgDesenha()")
     smpc.evaluate("lgOk('Pedido: Entregue.')");smpc.wait_for_timeout(500);bx=smpc.eval_on_selector('#lgOkW','e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight]}')
     conf(abs(bx[0]-bx[2]/2)<6 and abs(bx[1]-bx[3]/2)<6,'janela de confirmação ao centro do ecrã');smpc.screenshot(path=SAI+'/7_confirmacao_centro.png')
     cos.evaluate("lgCarregar(true)");cos.wait_for_timeout(1200);cos.evaluate("$('alertaOk')&&$('alertaOk').click();lgAbrir('op','op1')");cos.wait_for_timeout(500)
