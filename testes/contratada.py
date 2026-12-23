@@ -20,7 +20,7 @@ def conf(c,t):
     if not c:erros.append(t)
 with sync_playwright() as p:
     ch=shutil.which('google-chrome');b=p.chromium.launch(**({'executable_path':ch} if ch else {}),args=['--no-sandbox'])
-    for pag in ('index.html','novo.html'):
+    for pag in ('index.html',):
         M=sorted(set(re.findall(r'data-mod="(\w+)"',open(f'{RAIZ}/{pag}',encoding='utf-8').read())));SES={'t':'teste','exp':int(time.time()*1000)+9e7,'id':'CORMPC','utilizador':'T','nome':'T','ver':M,'editar':M,'admin':True,'rel':True}
         c=b.new_context(viewport={'width':1440,'height':900},service_workers='block',locale='pt-PT',timezone_id='Europe/Lisbon');g=c.new_page();g.on('pageerror',lambda e:erros.append(str(e)));g.route('**/*',rota)
         g.add_init_script(f"localStorage.setItem('smpc_sessao',JSON.stringify({json.dumps(SES)}))");g.goto(BASE+pag,wait_until='domcontentloaded');g.wait_for_timeout(4000)

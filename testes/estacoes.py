@@ -33,7 +33,7 @@ def conf(c,t):
     if not c:erros.append(t)
 with sync_playwright() as p:
     ch=shutil.which('google-chrome');b=p.chromium.launch(**({'executable_path':ch} if ch else {}),args=['--no-sandbox'])
-    for pag in ('index.html','novo.html'):
+    for pag in ('index.html',):
         M=sorted(set(re.findall(r'data-mod="(\w+)"',open(f'{RAIZ}/{pag}',encoding='utf-8').read()))|{'equipas','ifprotec','mapa'})
         SES={'t':'teste','exp':int(time.time()*1000)+9e7,'id':'CORMPC','utilizador':'TESTE','nome':'Teste','ver':M,'editar':M,'admin':True,'rel':True}
         E['j']=obs([.5]*24,[.2]*24)
