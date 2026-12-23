@@ -640,6 +640,10 @@ main{padding:16px 22px 26px;gap:16px}
 .kpi:nth-child(1) .t{color:#d3e0f5}
 .kpi .v{font-variant-numeric:tabular-nums}
 .kpi::after{font-size:46px;opacity:.12}
+/* o nível do Município (Monitorização, Vigilância…) tem de caber sempre no cartão */
+.kpi:nth-child(1) .v{font-size:clamp(24px,6.2vw,46px);overflow-wrap:anywhere;hyphens:manual}
+@media(max-width:1000px){.kpi:nth-child(1){grid-column:1/-1}.kpi:nth-child(1) .v{font-size:clamp(28px,9vw,46px)}}
+@media(max-width:720px){.kpi{padding:12px 14px;min-height:96px}.kpi .v{font-size:22px!important;overflow-wrap:anywhere}.kpi:nth-child(1) .v{font-size:clamp(28px,9vw,40px)!important}}
 /* faixas de prontidão: cor do nível em toda a faixa */
 #faixaMun{margin:14px 22px 0;border:1px solid color-mix(in srgb,var(--mc) 50%,#ffffff12);border-left-width:1px;border-radius:20px;background:linear-gradient(90deg,color-mix(in srgb,var(--mc) 26%,#0c1730),#0c1730 62%);padding:14px 20px;gap:12px}
 #faixaAnepc{margin:12px 22px 0;border:1px solid #ffffff12;border-left-width:1px;border-radius:20px;background:linear-gradient(160deg,#ffffff0d,#ffffff04),#0c1730cc;padding:12px 20px}
@@ -6410,7 +6414,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
 <script>
 /* Versão do painel: igual à do sw.js (o teste testes/versao.py confirma). Quem tem o painel aberto é avisado quando sai uma versão nova; nada se recarrega sozinho,
    para não perder o que estiver a ser escrito. */
-const VERSAO=90;
+const VERSAO=91;
 (()=>{const s=document.getElementById('versaoTxt');if(s)s.textContent='v'+VERSAO;let ult=0;
   const mostra=n=>{let b=document.getElementById('novaVersao');if(!b){b=document.createElement('div');b.id='novaVersao';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;border:1px solid #60a5fa;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px';
