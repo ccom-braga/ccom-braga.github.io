@@ -122,9 +122,11 @@ with sync_playwright() as p:
     conf(CFG.get('tarifasMeios')==[{'tipo':'VFCI (Bombeiros)','veic':'30','elem':'12'}],'tarifas por tipo de meio de socorro guardadas')
     smpc.evaluate("LG.ed.meios='novo';lgDesenha()");smpc.wait_for_timeout(400);smpc.select_option('#lgf__tarifa','VFCI (Bombeiros)')
     conf(smpc.input_value('#lgf_valor_hora')=='30' and smpc.input_value('#lgf_valor_hora_elem')=='12','tipo de meio preenche valor/hora do veículo e por elemento')
+    smpc.evaluate("LG.ed={};LG.ed.meios='novo';lgDesenha()");smpc.wait_for_timeout(300);smpc.type('#lgf_meio','VFCI 04');smpc.wait_for_timeout(200)
+    conf(smpc.input_value('#lgf_valor_hora')=='30' and smpc.input_value('#lgf_valor_hora_elem')=='12' and smpc.input_value('#lgf__tarifa')=='VFCI (Bombeiros)','escrever o veículo (VFCI 04) sugere a tarifa e preenche os valores')
     smpc.screenshot(path=SAI+'/9_tarifas_meios.png')
     m0=DB['meios'][0];m0.update(valor_hora='30',valor_hora_elem='12',elementos='5',chegada=f(h0),desmob='');DB['v']+=1
-    smpc.evaluate("LG.v='';lgCarregar(true)");smpc.wait_for_timeout(1500);smpc.evaluate("LG.tab='dia';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400)
+    smpc.evaluate("LG.v='';lgCarregar(true)");smpc.wait_for_timeout(2800);smpc.evaluate("LG.tab='dia';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400)
     cu2=smpc.inner_text('#lgsCorpo').replace('\xa0',' ')
     conf('360,00' in cu2 and '932,00' in cu2,'custo do meio de socorro = (30 + 12×5) × 4 h = 360 € e total da operação 932 €')
     smpc.evaluate("LG.ed={};lgDesenha()")
