@@ -5397,7 +5397,7 @@ function lgCampos(C,r,ro,px){px=px||'lgf_';return C.map(c=>{let v=r&&r[c.k]!=nul
   else inp=`<input id="${id}" type="${c.t==='dh'?'datetime-local':c.t==='n'?'number':'text'}"${c.t==='n'?` step="any"${c.neg?'':' min="0"'} inputmode="decimal"`:''} value="${esc(c.t==='dh'?String(v).slice(0,16):v)}"${c.ph?` placeholder="${esc(c.ph)}"`:''}${c.list?` list="${c.list}"`:''}${dis}>`;
   return `<label class="w${c.w||1}">${esc(c.l)}${inp}</label>`}).join('')}
 function lgLer(C,px){px=px||'lgf_';const r={};C.forEach(c=>{const e=$(px+c.k);if(e)r[c.k]=e.value.trim()});return r}
-function lgListas(){const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'),ent=[...new Set(lgL('meios').map(m=>m.entidade).concat(lgL('combustivel').map(c=>c.corporacao)).filter(Boolean))].sort(),ar=lgDaOp('areas').map(a=>(a.nome||a.tipo));
+function lgListas(){const forn=lgL('fornecedores').filter(f=>f.ativo!=='nao'),ent=[...new Set(lgL('meios').map(m=>m.entidade).concat(lgL('combustivel').map(c=>c.corporacao),lgL('baseMeios').map(b=>b.entidade)).filter(Boolean))].sort(),ar=lgDaOp('areas').map(a=>(a.nome||a.tipo));
   return `<datalist id="lgdForn">${forn.map(f=>`<option value="${esc(f.nome)}">${esc(f.categoria)}${f.preco?' · '+esc(f.preco):''}</option>`).join('')}</datalist>`+
     `<datalist id="lgdEnt">${['Batalhão de Sapadores Bombeiros de Braga','Bombeiros Voluntários de Braga','SMPC Braga','GNR','PSP','Cruz Vermelha Portuguesa','CNE','Sapadores Florestais','AFOCELCA'].concat(ent).filter((x,i,a)=>a.indexOf(x)===i).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`+
     `<datalist id="lgdArea">${ar.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`}
@@ -5507,9 +5507,11 @@ function lgTabMeios(op){const ag=lgAg(),todos=lgDaOp('meios'),L=todos.filter(m=>
     lgBloco({tab:'meios',nome:'meio',lista:`Meios no teatro de operações (${L.length})`,L,Lall:todos,C,
     cols:[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Destino',m=>esc(m.destino||'')],['Desmob.',m=>m.desmob?`<small>prevista ${esc(lgH(m.desmob))}</small>`:(lgEscreve()?`<button type="button" class="lk" data-dm="${esc(m.id)}">desmobilizar</button>`:'')]].concat(vc?[['€/h',m=>lgTaxaMeio(m)?lgEur(lgTaxaMeio(m)):'<small style="color:#fbbf24">sem valor</small>','num'],['Horas',m=>lgFmtH(lgHorasMeio(m)),'num'],['Custo até agora',m=>lgTaxaMeio(m)?lgEur(lgCustoMeio(m)):'','num']]:[]),
     foot:[['No TO agora'],[''],[String(pres),'num'],['de '+tot+' registados'],[''],['']].concat(vc?[[''],[''],[lgEur(todos.reduce((a,m)=>a+lgCustoMeio(m),0))+' (todos)','num']]:[]),
-    topo:`${lgEscreve()?`<div class="rb"><button type="button" class="sec" id="lgImpBtn">📄 Importar lista de meios (PDF da CSREPC)</button><input type="file" id="lgImpF" accept=".pdf,application/pdf" hidden><span class="rn">Lê o PDF no próprio navegador; confirme antes de gravar.</span></div>`:''}<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`})+
+    topo:`${lgEscreve()?`<div class="rb"><button type="button" class="sec" id="lgImpBtn">📄 Importar lista de meios (PDF da CSREPC)</button><input type="file" id="lgImpF" accept=".pdf,application/pdf" hidden><span class="rn">Lê o PDF no próprio navegador; confirme antes de gravar.</span>${lgL('baseMeios').length?`<button type="button" class="sec" id="lgCatBtn">➕ Acrescentar da lista de meios (${lgL('baseMeios').length})</button>`:''}</div>`:''}<p class="rn">Os operacionais presentes (chegados e não desmobilizados) servem para calcular as refeições e decidir a responsabilidade logística (36 operacionais).</p>`})+
     `<fieldset><legend>Meios desmobilizados (${D.length} · ${D.reduce((s,m)=>s+lgNum(m.elementos),0)} elementos)</legend>${lgTabela(D,[['Meio / entidade',m=>esc(m.entidade||'')],['Veículo',m=>esc(m.meio||'')+(m.matricula?` <small>${esc(m.matricula)}</small>`:'')],['Elem.',m=>esc(m.elementos||''),'num'],['Chegada',m=>esc(lgH(m.chegada))],['Desmobilização',m=>esc(lgH(m.desmob))]].concat(vc?[['Horas',m=>lgFmtH(lgHorasMeio(m)),'num'],['€/h',m=>lgTaxaMeio(m)?lgEur(lgTaxaMeio(m)):'','num'],['Custo',m=>lgTaxaMeio(m)?lgEur(lgCustoMeio(m)):'','num']]:[]).concat([['Observações',m=>esc(m.desmob_obs||'')],['',m=>lgEscreve()?`<button type="button" class="lk" data-rp="${esc(m.id)}">repor no TO</button>`:'']]),LG.ed.meios)}</fieldset>`+(vc?lgTarHtml(LG_TG.meios):'');
   if(LG.imp)$('lgsCorpo').insertAdjacentHTML('afterbegin',lgImpDesenha(op));lgImpLiga(op);
+  if(LG.cat)$('lgsCorpo').insertAdjacentHTML('afterbegin',lgCatDesenha(op));lgCatLiga(op);
+  if($('lgCatBtn'))$('lgCatBtn').onclick=()=>{LG.cat={ent:'',f:'',sel:{},h:lgAg()};lgDesenha()};
   if($('lgImpBtn')){$('lgImpBtn').onclick=()=>$('lgImpF').click();$('lgImpF').onchange=async()=>{const f=$('lgImpF').files[0];if(!f)return;lgMsg('A ler o PDF…');
     try{const r=await lgLerMeiosPdf(f);if(!r.meios.length){lgMsg('Não encontrei a lista de meios neste PDF (colunas Ent. Detentora, Meio e Guarnição).',1);return}
       LG.imp=Object.assign(r,{nome:f.name,hora:lgGdhFich(f.name)});lgMsg('');lgDesenha();$('lgsCorpo').scrollTop=0}catch(e){lgMsg('Não foi possível ler o PDF: '+e.message,1)}finally{$('lgImpF').value=''}}}
@@ -5518,7 +5520,7 @@ function lgTabMeios(op){const ag=lgAg(),todos=lgDaOp('meios'),L=todos.filter(m=>
       const id=await lgGravar('Meios',Object.assign({},dm,{desmob:h,desmob_obs:$('lgDmO').value.trim()}),'Meio desmobilizado.');if(id){LG.dm=null;lgDesenha()}}}
   if(vc)lgTarLiga(LG_TG.meios);
   lgLigaBloco({tab:'meios',tabela:'Meios',C,antes:r=>{delete r._tarifa},liga:()=>{if($('lgf__tarifa'))$('lgf__tarifa').onchange=()=>{const t=LG_TARM().find(x=>x.tipo===$('lgf__tarifa').value);if(t)lgPreT(t)};
-    const mi=$('lgf_meio');if(mi&&$('lgf__tarifa'))mi.addEventListener('input',()=>{/* "VFCI 04" sugere a tarifa cujo tipo começa por VFCI */const w=mi.value.trim().split(/[\s\/-]+/)[0].toUpperCase();if(!w||$('lgf__tarifa').value||$('lgf_valor_hora').value)return;const t=LG_TARM().find(x=>String(x.tipo).trim().split(/[\s\/(-]+/)[0].toUpperCase()===w);if(t){$('lgf__tarifa').value=t.tipo;lgPreT(t)}});$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{LG.dm=b.dataset.dm;lgDesenha();$('lgsCorpo').scrollTop=0});
+    const mi=$('lgf_meio');if(mi&&$('lgf__tarifa'))mi.addEventListener('input',()=>{/* "VFCI 04" sugere a tarifa cujo tipo começa por VFCI */const w=(mi.value.trim().match(/^[A-Za-zÀ-ÿ]+/)||[''])[0].toUpperCase();if(!w||$('lgf__tarifa').value||$('lgf_valor_hora').value)return;const t=LG_TARM().find(x=>String(x.tipo).trim().split(/[\s\/(-]+/)[0].toUpperCase()===w);if(t){$('lgf__tarifa').value=t.tipo;lgPreT(t)}});$('lgsCorpo').querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{LG.dm=b.dataset.dm;lgDesenha();$('lgsCorpo').scrollTop=0});
     $('lgsCorpo').querySelectorAll('[data-rp]').forEach(b=>b.onclick=async()=>{const m=todos.find(x=>x.id===b.dataset.rp);if(m&&await pergunta(`Repor ${m.meio||'o meio'} (${m.entidade||''}) no teatro de operações?`,{sim:'Repor'}))await lgGravar('Meios',Object.assign({},m,{desmob:'',desmob_obs:''}),'Meio reposto no TO.')})}})}
 
 /* Lista de meios da CSREPC (PDF com colunas Ent. Detentora | Meio | Guarnição): devolve [{entidade,meio,elementos}] e o total do PDF */
@@ -5543,6 +5545,32 @@ function lgGdhFich(n){const M={JAN:1,FEV:2,MAR:3,ABR:4,MAI:5,JUN:6,JUL:7,AGO:8,S
 async function lgLerMeiosPdf(f){const lib=await ctPdfJs(),doc=await lib.getDocument({data:await f.arrayBuffer()}).promise,P=[];
   for(let i=1;i<=doc.numPages;i++){const c=await(await doc.getPage(i)).getTextContent();P.push(c.items.map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width})))}
   return lgParseMeios(P)}
+/* ---------- Acrescentar meios da lista (aba BaseMeios da folha) ---------- */
+const lgTipoMeio=m=>String(m||'').trim().match(/^[A-Za-z]+/)?String(m).trim().match(/^[A-Za-z]+/)[0].toUpperCase():'';
+const lgTarDe=m=>{const w=lgTipoMeio(m);return w?LG_TARM().find(t=>String(t.tipo).trim().split(/[\s\/(–-]+/)[0].toUpperCase()===w):null};
+function lgCatDisp(op){const ativos=new Set(lgDaOp('meios').filter(m=>!(m.desmob&&m.desmob<=lgAg())).map(m=>lgChaveMeio(m.entidade,m.meio))),C=LG.cat,f=norm(C.f||'');
+  return lgL('baseMeios').filter(b=>(!C.ent||b.entidade===C.ent)&&(!f||norm((b.meio||'')+' '+(b.tipo||'')).includes(f))).sort((a,b)=>String(a.entidade).localeCompare(String(b.entidade),'pt')||String(a.meio).localeCompare(String(b.meio),'pt',{numeric:true})).map(b=>Object.assign({},b,{ja:ativos.has(lgChaveMeio(b.entidade,b.meio))}))}
+function lgCatLista(){const C=LG.cat,L=lgCatDisp(),box=$('lgCatL');if(!box)return;
+  box.innerHTML=L.length?L.map(b=>`<label class="${b.ja?'ja':''}"><input type="checkbox" data-k="${esc(b.id||b.entidade+'|'+b.meio)}"${b.ja?' disabled':''}${C.sel[b.id||b.entidade+'|'+b.meio]?' checked':''} style="width:auto"> <b>${esc(b.meio)}</b>${C.ent?'':` <small>${esc(b.entidade)}</small>`}${b.ja?' <small>já no TO</small>':''}</label>`).join(''):'<p class="rn">Nenhum meio com este filtro.</p>';
+  box.querySelectorAll('input').forEach(i=>i.onchange=()=>{if(i.checked)C.sel[i.dataset.k]=1;else delete C.sel[i.dataset.k];lgCatN()});lgCatN()}
+function lgCatN(){const n=Object.keys(LG.cat.sel).length;if($('lgCatOk')){$('lgCatOk').textContent=n?`Adicionar ${n} meio${n>1?'s':''} ao quadro`:'Adicionar ao quadro';$('lgCatOk').disabled=!n}}
+function lgCatDesenha(op){const C=LG.cat,E=[...new Set(lgL('baseMeios').map(b=>b.entidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
+  return `<fieldset style="border-color:#60a5fa"><legend>Acrescentar meios da lista · ${esc(op.nome||'')}</legend>
+    <div class="fg"><label>Entidade<select id="lgCatEnt"><option value="">Todas</option>${E.map(e=>`<option${C.ent===e?' selected':''}>${esc(e)}</option>`).join('')}</select></label>
+    <label>Procurar (ex.: VFCI, ABSC)<input id="lgCatF" value="${esc(C.f||'')}" autocomplete="off"></label>
+    <label>Hora de chegada<input type="datetime-local" id="lgCatH" value="${esc(C.h||lgAg())}"></label></div>
+    <div id="lgCatL" class="lgMe"></div>
+    <p class="rn">Marque os meios que estão no teatro de operações. O n.º de elementos preenche-se depois em cada meio.${lgPede()?'':' Os valores/hora e o consumo vêm da tarifa do tipo de meio.'} Para acrescentar outras entidades ou meios à lista, edite a aba "BaseMeios" da folha de cálculo da logística.</p>
+    <div class="rb"><button type="button" id="lgCatOk" disabled>Adicionar ao quadro</button><button type="button" class="sec" id="lgCatCanc">Cancelar</button></div></fieldset>`}
+function lgCatLiga(op){if(!LG.cat)return;const C=LG.cat;
+  $('lgCatEnt').onchange=()=>{C.ent=$('lgCatEnt').value;lgCatLista()};$('lgCatF').oninput=()=>{C.f=$('lgCatF').value;lgCatLista()};$('lgCatH').onchange=()=>C.h=$('lgCatH').value;
+  $('lgCatCanc').onclick=()=>{LG.cat=null;lgDesenha()};lgCatLista();
+  $('lgCatOk').onclick=async()=>{const sel=lgL('baseMeios').filter(b=>C.sel[b.id||b.entidade+'|'+b.meio]);if(!sel.length)return;$('lgCatOk').disabled=true;
+    const vc=!lgPede(),lin=sel.map(b=>{const t=vc?lgTarDe(b.meio):null;return Object.assign({entidade:b.entidade,meio:b.meio,elementos:''},t?{valor_hora:t.veic||'',valor_hora_elem:t.elem||'',consumo:t.cons||''}:{})});
+    try{const j=await authPost({acao:'log_meios_importar',t:AUTH.s.t,op:op.id,chegada:$('lgCatH').value,obs:'Lista de meios das corporações',linhas:lin});
+      if(!j||!j.ok){lgMsg((j&&j.erro)||'Não foi possível acrescentar.',1);$('lgCatOk').disabled=false;return}
+      LG.cat=null;lgMsg(`${j.novos} meio${j.novos===1?'':'s'} acrescentado${j.novos===1?'':'s'} ao quadro.`,0,1);LG.v='';await lgCarregar(true);lgDesenha()}
+    catch(e){lgMsg('Sem ligação ao servidor.',1);$('lgCatOk').disabled=false}}}
 function lgImpDesenha(op){const I=LG.imp;if(!I)return '';const ativos=lgDaOp('meios').filter(m=>!m.desmob),mapa={};ativos.forEach(m=>mapa[lgChaveMeio(m.entidade,m.meio)]=m);
   I.linhas=I.meios.map(r=>{const e=mapa[lgChaveMeio(r.entidade,r.meio)];return Object.assign({},r,{id:e?e.id:'',ant:e?lgNum(e.elementos):null})});
   const naLista=new Set(I.linhas.filter(l=>l.id).map(l=>l.id)),fora=ativos.filter(m=>!naLista.has(m.id));I.fora=fora;

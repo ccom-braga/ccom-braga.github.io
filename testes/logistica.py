@@ -34,6 +34,11 @@ def rota(r):
                 for i,y in enumerate(DB[t]):
                     if y['id']==x['id']:DB[t][i]=dict(y,**x)
             DB['v']+=1;return ok({'ok':True,'id':x['id']})
+        if a=='log_meios_importar':
+            n=0
+            for l in o.get('linhas',[]):
+                DB['meios'].append(dict(l,id='m%d'%(len(DB['meios'])+1),op=o['op'],chegada=o['chegada'],obs=o.get('obs',''),desmob=''));n+=1
+            DB['v']+=1;return ok({'ok':True,'novos':n,'alterados':0,'desmob':0,'v':str(DB['v'])})
         if a=='log_tarifas_meios':
             CFG['tarifasMeios']=o['tarifas'];CFG['precoComb']=o.get('preco_comb');DB['v']+=1;return ok({'ok':True,'v':str(DB['v'])})
         if a=='log_tarifas':
@@ -125,6 +130,18 @@ with sync_playwright() as p:
     conf(smpc.input_value('#lgf_valor_hora')=='30' and smpc.input_value('#lgf_valor_hora_elem')=='12' and smpc.input_value('#lgf_consumo')=='11','tipo de meio preenche valor/hora do veículo, por elemento e consumo')
     smpc.evaluate("LG.ed={};LG.ed.meios='novo';lgDesenha()");smpc.wait_for_timeout(300);smpc.type('#lgf_meio','VFCI 04');smpc.wait_for_timeout(200)
     conf(smpc.input_value('#lgf_valor_hora')=='30' and smpc.input_value('#lgf_valor_hora_elem')=='12' and smpc.input_value('#lgf__tarifa')=='VFCI (Bombeiros)','escrever o veículo (VFCI 04) sugere a tarifa e preenche os valores')
+    DB['baseMeios']=[{'id':'BM1','codigo':'0311','entidade':'Bombeiros Voluntários de Amares','meio':'VFCI01','tipo':'VFCI','ativo':'sim'},{'id':'BM2','codigo':'0311','entidade':'Bombeiros Voluntários de Amares','meio':'ABSC02','tipo':'ABSC','ativo':'sim'},{'id':'BM3','codigo':'0302','entidade':'Bombeiros Voluntários de Braga','meio':'VUCI03','tipo':'VUCI','ativo':'sim'}];DB['v']+=1
+    smpc.evaluate("LG.v='';lgCarregar(true)");smpc.wait_for_timeout(1500);smpc.evaluate("LG.tab='meios';LG.ed={};lgDesenha()");smpc.wait_for_timeout(400);smpc.click('#lgCatBtn');smpc.wait_for_timeout(300)
+    conf(len(smpc.query_selector_all('#lgCatL input'))==3,'lista de meios das corporações oferecida no Quadro de meios')
+    smpc.select_option('#lgCatEnt','Bombeiros Voluntários de Amares');smpc.wait_for_timeout(200);conf(len(smpc.query_selector_all('#lgCatL input'))==2,'filtra por entidade')
+    smpc.fill('#lgCatF','vfci');smpc.wait_for_timeout(200);conf(len(smpc.query_selector_all('#lgCatL input'))==1,'filtra por tipo de meio')
+    smpc.fill('#lgCatF','');smpc.wait_for_timeout(200);smpc.screenshot(path=SAI+'/11_lista_meios.png')
+    for c in smpc.query_selector_all('#lgCatL input'):c.check()
+    smpc.click('#lgCatOk');smpc.wait_for_timeout(1500)
+    nv=[m for m in DB['meios'] if m.get('obs')=='Lista de meios das corporações'];vf=[m for m in nv if m['meio']=='VFCI01']
+    conf(len(nv)==2 and vf and str(vf[0].get('valor_hora'))=='30' and str(vf[0].get('consumo'))=='11' and not [m for m in nv if m['meio']=='ABSC02' and m.get('valor_hora')],'meios acrescentados com tarifa e consumo do tipo (só quando existe tarifa)')
+    smpc.evaluate("LG.tab='meios';LG.ed={};lgDesenha()");smpc.wait_for_timeout(300);smpc.click('#lgCatBtn');smpc.wait_for_timeout(300);smpc.select_option('#lgCatEnt','Bombeiros Voluntários de Amares')
+    conf(len(smpc.query_selector_all('#lgCatL input:disabled'))==2,'meios já no TO ficam marcados e não se repetem');smpc.evaluate("LG.cat=null;lgDesenha()")
     smpc.screenshot(path=SAI+'/9_tarifas_meios.png')
     smpc.evaluate("LG.ed={};LG.tab='meios';lgDesenha();document.querySelector('.lgVrBox').open=true");smpc.wait_for_timeout(400);smpc.eval_on_selector('.lgVrBox','e=>e.scrollIntoView()');smpc.screenshot(path=SAI+'/10_tarifas_meios_editor.png')
     m0=DB['meios'][0];m0.update(valor_hora='30',valor_hora_elem='12',consumo='11',elementos='5',chegada=f(h0),desmob='');DB['v']+=1
