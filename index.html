@@ -728,6 +728,12 @@ header{z-index:3000}
 #lgsBox #lgsTabs{gap:6px;padding:8px 14px;border-bottom:1px solid #ffffff14}
 #lgsBox #lgsTabs button{border-radius:999px!important;border:1px solid #ffffff1c!important;background:#ffffff08!important;padding:6px 16px}
 #lgsBox #lgsTabs button.on,#lgsBox #lgsTabs button[aria-selected=true]{background:linear-gradient(180deg,#2f6bff,#1d4ed8)!important;border-color:transparent!important;box-shadow:0 6px 16px -8px #2563eb}
+/* listas (selects) e os seus itens com contraste: fundo sólido e letra clara, em todo o painel */
+select{color-scheme:dark}
+select option,select optgroup{background:#0f172a;color:#f1f5f9}
+select option:disabled{color:#94a3b8}
+#lgsBox select,:is(#relBox,#rpBox,#pgBox,#gjBox,#geBox,#accBox,#eqBox,#anBox,#ctBox,#conBox,#caBox,#msgBox,#psBox,#brBox,#siBox,#bfBox,#vpBox,#usrBox,#loginBox) select{background-color:#13203b!important;color:#f1f5f9!important}
+#lgsBox input::placeholder,#lgsBox textarea::placeholder{color:#8aa0c2;opacity:1}
 /* acesso/login */
 #loginOv{background:radial-gradient(900px 500px at 70% 0%,#15407a66,transparent 60%),#050912!important}
 @media(prefers-reduced-motion:reduce){[id$=Box]{animation:none!important}}
@@ -6471,7 +6477,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
 <script>
 /* Versão do painel: igual à do sw.js (o teste testes/versao.py confirma). Quem tem o painel aberto é avisado quando sai uma versão nova; nada se recarrega sozinho,
    para não perder o que estiver a ser escrito. */
-const VERSAO=93;
+const VERSAO=94;
 (()=>{const s=document.getElementById('versaoTxt');if(s)s.textContent='v'+VERSAO;let ult=0;
   const mostra=n=>{let b=document.getElementById('novaVersao');if(!b){b=document.createElement('div');b.id='novaVersao';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;border:1px solid #60a5fa;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px';
