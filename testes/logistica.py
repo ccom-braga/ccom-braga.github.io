@@ -153,6 +153,13 @@ with sync_playwright() as p:
     smpc.evaluate("LG.ed={};lgDesenha()")
     smpc.evaluate("lgOk('Pedido: Entregue.')");smpc.wait_for_timeout(500);bx=smpc.eval_on_selector('#lgOkW','e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2,innerWidth,innerHeight]}')
     conf(abs(bx[0]-bx[2]/2)<6 and abs(bx[1]-bx[3]/2)<6,'janela de confirmação ao centro do ecrã');smpc.screenshot(path=SAI+'/7_confirmacao_centro.png')
+    # a atualização automática não apaga o que está escrito num pedido por gravar
+    cos.evaluate("$('alertaOk')&&$('alertaOk').click();lgAbrir('nec','op1');LG.ed.nec=null;lgDesenha()");cos.wait_for_timeout(500)
+    cos.fill('#lgf_quantidade','60 jantares (teste)');cos.click('#lgsSub');cos.wait_for_timeout(200)
+    conf(not cos.evaluate("document.activeElement&&document.activeElement.id==='lgf_quantidade'"),'(teste) o campo perdeu o foco')
+    cos.evaluate("lgCarregar(true)");cos.wait_for_timeout(1500)
+    conf(cos.input_value('#lgf_quantidade')=='60 jantares (teste)','atualização automática não apaga o pedido que está a ser escrito')
+    cos.evaluate("LG.ed.nec=null;lgDesenha()");cos.wait_for_timeout(300)
     cos.evaluate("lgCarregar(true)");cos.wait_for_timeout(1200);cos.evaluate("$('alertaOk')&&$('alertaOk').click();lgAbrir('op','op1')");cos.wait_for_timeout(500)
     conf('custo' not in cos.inner_text('#lgsSit').lower() and 'alimentações servidas' in cos.inner_text('#lgsSit').lower(),'COS vê o ponto de situação sem custos')
     b.close()

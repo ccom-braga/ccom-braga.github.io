@@ -5606,7 +5606,13 @@ function lgMapaPrincipal(){if(typeof mapa==='undefined'||!mapa||LG_SO0)return;tr
 const LG_TABS_BASE=[['bmeios','Meios por entidade e tipologia'],['forn','Fornecedores']];
 const LG_TABS=[['op','Operação'],['meios','Quadro de meios'],['nec','Necessidades TO'],['ped','Pedidos SMPC'],['ali','Alimentação'],['comb','Combustível'],['out','Outros meios'],['dia','Monitorização e Controlo'],['rel','Relatório']];
 function lgAbrir(tab,op){if(!lgPode())return;if(tab==='ped'&&lgPede())tab='nec';$('lgsOv').classList.add('on');if(op)LG.op=op;if(tab)LG.tab=tab;if(!LG.d)lgCarregar(true);lgDesenha()}
-function lgAEditar(){const a=document.activeElement;return !!(a&&$('lgsCorpo').contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)}
+/* há algo escrito e por gravar? (campo com foco, ou qualquer campo que já não tem o valor com que o formulário foi desenhado): a atualização automática não pode redesenhar e apagar o que a pessoa já preencheu */
+function lgAEditar(){const c=$('lgsCorpo');if(!c)return false;const a=document.activeElement;
+  if(a&&c.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value)return true;
+  return [...c.querySelectorAll('input,textarea,select')].some(e=>{if(e.type==='file'||e.type==='button'||e.type==='submit')return false;
+    if(e.type==='checkbox'||e.type==='radio')return e.name!=='lgPf'&&e.checked!==e.defaultChecked;
+    if(e.tagName==='SELECT'){const d=[...e.options].findIndex(o=>o.defaultSelected);return e.selectedIndex!==(d<0?0:d)}
+    return e.value!==e.defaultValue})}
 function lgRelogio(){if(!$('lgsOv').classList.contains('on'))return;const d=new Date();
   $('lgsHora').textContent=new Intl.DateTimeFormat('pt-PT',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(d);
   const t=new Intl.DateTimeFormat('pt-PT',{timeZone:TZ,weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);$('lgsData').textContent=t.charAt(0).toUpperCase()+t.slice(1)}
@@ -6465,7 +6471,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
 <script>
 /* Versão do painel: igual à do sw.js (o teste testes/versao.py confirma). Quem tem o painel aberto é avisado quando sai uma versão nova; nada se recarrega sozinho,
    para não perder o que estiver a ser escrito. */
-const VERSAO=92;
+const VERSAO=93;
 (()=>{const s=document.getElementById('versaoTxt');if(s)s.textContent='v'+VERSAO;let ult=0;
   const mostra=n=>{let b=document.getElementById('novaVersao');if(!b){b=document.createElement('div');b.id='novaVersao';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;border:1px solid #60a5fa;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px';
