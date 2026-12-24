@@ -169,6 +169,7 @@ with sync_playwright() as p:
     smpc.evaluate("(()=>{const o=lgOp('op1');o.estado='Encerrada';const m=lgDaOp('meios','op1')[0];const f=new Date(String(m.chegada).slice(0,16)).getTime()+90*6e4;const d=new Date(f);const p=n=>String(n).padStart(2,'0');o.fim=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())})()")
     h1=smpc.evaluate("lgHorasMeio(lgDaOp('meios','op1')[0])");conf(abs(h1-1.5)<0.02 and h1<h0,f'operação encerrada: as horas dos meios param na hora de fim (1,5 h; deu {round(h1,2)} h em vez de {round(h0,2)} h)')
     smpc.evaluate("(()=>{const o=lgOp('op1');o.estado='Ativa';o.fim=''})()")
+    r2=smpc.evaluate("(()=>{try{const d=lgPdf(lgOp('op1'),'anepc',false);return d.getNumberOfPages()}catch(e){return 'ERRO '+e.message}})()");conf(isinstance(r2,int) and r2>=1,'processo de despesa ANEPC gera-se sem erro ('+str(r2)+' pág.)')
     r=smpc.evaluate("(()=>{try{const d=lgPdf(lgOp('op1'),'completo',false);return d.getNumberOfPages()}catch(e){return 'ERRO '+e.message}})()");conf(isinstance(r,int) and r>=1,'relatório logístico completo gera-se sem erro ('+str(r)+' pág.)')
     cos.evaluate("lgCarregar(true)");cos.wait_for_timeout(1200);cos.evaluate("$('alertaOk')&&$('alertaOk').click();lgAbrir('op','op1')");cos.wait_for_timeout(500)
     conf('custo' not in cos.inner_text('#lgsSit').lower() and 'alimentações servidas' in cos.inner_text('#lgsSit').lower(),'COS vê o ponto de situação sem custos')
