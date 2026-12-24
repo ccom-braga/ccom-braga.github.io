@@ -6112,16 +6112,23 @@ function lgTabForn(op){const F=lgL('fornecedores'),c=lgCfg(),ed=LG.ed.forn,r=ed&
 /* ---------- custos e ponto de situação ---------- */
 const lgMs=t=>{const d=t?new Date(String(t).slice(0,16)):null;return d&&!isNaN(d)?d.getTime():null};
 /* horas de mobilização: da chegada à desmobilização (ou até agora, se ainda está no TO ou se a desmobilização é futura) */
-function lgHorasMeio(m){const a=lgMs(m.chegada);if(a==null)return 0;const agora=lgMs(lgAg()),d=lgMs(m.desmob),b=d!=null&&d<agora?d:agora;return Math.max(0,(b-a)/36e5)}
+/* instante até ao qual a operação gera custos: a hora de fim, se a operação está encerrada ou o fim já passou; senão, agora */
+function lgRefMs(opId){const ag=lgMs(lgAg()),op=lgOp(opId);if(!op)return ag;const f=lgMs(op.fim);return f!=null&&(op.estado==='Encerrada'||f<=ag)?f:ag}
+function lgHorasMeio(m){const a=lgMs(m.chegada);if(a==null)return 0;const agora=lgRefMs(m.op),d=lgMs(m.desmob),b=d!=null&&d<agora?d:agora;return Math.max(0,(b-a)/36e5)}
 const lgTaxaMeio=m=>lgNum(m.valor_hora)+lgNum(m.valor_hora_elem)*lgNum(m.elementos);
 const lgCustoMeio=m=>lgTaxaMeio(m)*lgHorasMeio(m);
-const lgHorasOut=x=>lgHorasMeio({chegada:x.hora,desmob:x.desmob});
+const lgHorasOut=x=>lgHorasMeio({chegada:x.hora,desmob:x.desmob,op:x.op});
 const lgValOut=x=>lgNum(x.valor)+(lgNum(x.valor_hora)?lgNum(x.valor_hora)*lgHorasOut(x):0);
 const lgEMaq=x=>/máquina/i.test(x.categoria||'')||lgNum(x.valor_hora)>0;
 const lgFmtH=h=>{if(!h)return '0 h';const t=Math.round(h*60);return Math.floor(t/60)+' h'+(t%60?' '+String(t%60).padStart(2,'0')+' min':'')};
+/* alimentação: o valor registado; se não há, a referência da Diretiva (n.º de refeições × valor de referência), marcada como estimativa */
+const lgAliRef=r=>lgNum(r.n)*(r.preco_ref!=null&&r.preco_ref!==''?lgNum(r.preco_ref):lgVref(r.tipo));
+const lgAliVal=r=>lgNum(r.valor)||lgAliRef(r);
+/* pedidos com valor que não têm registo próprio (refeições, outros meios, combustível): entram nos custos uma só vez */
+function lgPedSoltos(opId){const R=lgDaOp('refeicoes',opId),O=lgDaOp('outros',opId),CB=lgDaOp('combustivel',opId);return lgDaOp('pedidos',opId).filter(p=>!['Recusado','Cancelado'].includes(p.estado)&&!['Alimentação','Combustível','Máquinas'].includes(p.tipo)&&!R.some(r=>r.pedido===p.id)&&!O.some(r=>r.pedido===p.id)&&!CB.some(r=>r.pedido===p.id)).reduce((s,p)=>s+lgNum(p.valor),0)}
 function lgCustos(opId){const M=lgDaOp('meios',opId),O=lgDaOp('outros',opId),MQ=O.filter(lgEMaq),sem=MQ.filter(x=>!lgNum(x.valor_hora)).length,semM=M.filter(m=>!lgTaxaMeio(m)).length,
-  c={meios:M.reduce((a,m)=>a+lgCustoMeio(m),0),comb:lgDaOp('combustivel',opId).reduce((a,x)=>a+lgNum(x.valor),0),ali:lgDaOp('refeicoes',opId).reduce((a,x)=>a+lgNum(x.valor),0),maq:MQ.reduce((a,x)=>a+lgValOut(x),0),out:O.filter(x=>!lgEMaq(x)).reduce((a,x)=>a+lgValOut(x),0),semValor:sem,nMaq:MQ.length,semMeios:semM,nMeios:M.length};
-  c.total=c.meios+c.maq+c.comb+c.ali+c.out;
+  c={meios:M.reduce((a,m)=>a+lgCustoMeio(m),0),comb:lgDaOp('combustivel',opId).reduce((a,x)=>a+lgNum(x.valor),0),ali:lgDaOp('refeicoes',opId).reduce((a,x)=>a+lgAliVal(x),0),aliEst:lgDaOp('refeicoes',opId).reduce((a,x)=>a+(lgNum(x.valor)?0:lgAliVal(x)),0),ped:lgPedSoltos(opId),maq:MQ.reduce((a,x)=>a+lgValOut(x),0),out:O.filter(x=>!lgEMaq(x)).reduce((a,x)=>a+lgValOut(x),0),semValor:sem,nMaq:MQ.length,semMeios:semM,nMeios:M.length};
+  c.total=c.meios+c.maq+c.comb+c.ali+c.out+c.ped;
   c.combL=M.reduce((a,m)=>a+lgNum(m.consumo)*lgHorasMeio(m),0)+MQ.reduce((a,x)=>a+lgNum(x.consumo)*lgHorasOut(x),0);c.combEst=c.combL*LG_PC();c.semCons=M.filter(m=>!lgNum(m.consumo)).length;return c}
 const LG_REF_TIPOS=['Pequeno-almoço','Almoço','Jantar','Reforço 1','Reforço 2'];
 function lgSitHtml(op){if(!op)return '';const P=lgDaOp('pedidos',op.id),ag=lgAg(),ME=lgDaOp('outros',op.id).filter(lgEMaq),
@@ -6136,12 +6143,13 @@ function lgSitHtml(op){if(!op)return '';const P=lgDaOp('pedidos',op.id),ag=lgAg(
     <div class="sg"><h5>Meios diferenciados</h5><div class="kv">${kv(pedMeios,'pedidos')}${kv(pres,'presentes na operação','ok')}${kv(des,'desmobilizados')}</div></div>`;
   if(!lgPede()){const c=lgCustos(op.id);h+=`<div class="sg"><h5>Custo da operação</h5><div class="kv">${kv(lgEur(c.total)||'0,00 €','até agora')}</div>${c.semValor?`<span class="rn" style="color:#fbbf24">${c.semValor} máquina(s) sem valor/hora</span>`:''}${c.semMeios?`<span class="rn" style="color:#fbbf24;display:block">${c.semMeios} meio(s) de socorro sem valor/hora</span>`:''}</div>`}
   return h}
+const lgFmtRef=id=>{const op=lgOp(id),f=op&&op.fim&&(op.estado==='Encerrada'||lgMs(op.fim)<=lgMs(lgAg()))?String(op.fim).slice(0,16):lgAg();return f};
 function lgCustosHtml(op){const c=lgCustos(op.id),MS=lgDaOp('meios',op.id).slice().sort((a,b)=>lgCustoMeio(b)-lgCustoMeio(a)),M=lgDaOp('outros',op.id).filter(lgEMaq).sort((a,b)=>lgValOut(b)-lgValOut(a));
-  return `<fieldset><legend>Custos reais da operação (até ${esc(lgH(lgAg()))})</legend>
+  return `<fieldset><legend>Custos reais da operação (até ${esc(lgH(lgFmtRef(op.id)))})</legend>
     <table class="lgCusto"><thead><tr><th>Rubrica</th><th class="num">Valor</th></tr></thead><tbody>
     <tr><td>Meios de socorro: veículos e pessoal (valor/hora × horas entre chegada e desmobilização)</td><td class="num">${lgEur(c.meios)||'0,00 €'}</td></tr>
     <tr><td>Máquinas e camiões (valor/hora × horas entre mobilização e desmobilização)</td><td class="num">${lgEur(c.maq)||'0,00 €'}</td></tr>
-    <tr><td>Combustível (valores registados no separador Combustível)</td><td class="num">${lgEur(c.comb)||'0,00 €'}</td></tr><tr><td>Alimentação</td><td class="num">${lgEur(c.ali)||'0,00 €'}</td></tr><tr><td>Outras despesas</td><td class="num">${lgEur(c.out)||'0,00 €'}</td></tr>
+    <tr><td>Combustível (valores registados no separador Combustível)</td><td class="num">${lgEur(c.comb)||'0,00 €'}</td></tr><tr><td>Alimentação${c.aliEst?` <small>(inclui ${lgEur(c.aliEst)} estimados pela referência da Diretiva, onde não há valor registado)</small>`:''}</td><td class="num">${lgEur(c.ali)||'0,00 €'}</td></tr><tr><td>Outras despesas (outros meios)</td><td class="num">${lgEur(c.out)||'0,00 €'}</td></tr><tr><td>Outros pedidos com valor</td><td class="num">${lgEur(c.ped)||'0,00 €'}</td></tr>
     </tbody><tfoot><tr><th>Total</th><th class="num">${lgEur(c.total)||'0,00 €'}</th></tr></tfoot></table>
     ${c.combL>0?`<p class="rn">Combustível estimado pelos consumos de referência da Diretiva (Tabela n.º 10): <b>${Math.round(c.combL).toLocaleString('pt-PT')} L ≈ ${lgEur(c.combEst)}</b> a ${String(LG_PC()).replace('.',',')} €/L. É só uma comparação com o que foi registado e <b>não entra no total</b>${c.semCons?`; ${c.semCons} meio(s) sem consumo ficam de fora`:''}.</p>`:''}
     ${c.semValor?`<p class="rn" style="color:#fbbf24">${c.semValor} de ${c.nMaq} máquinas sem valor/hora: o custo está por baixo. Preencha-o em Outros meios.</p>`:''}
@@ -6201,16 +6209,17 @@ function lgPdf(op,tipo,comDiario){const Jp=window.jspdf,doc=new Jp.jsPDF({unit:'
   }else{
     dados([['Data',data,'N.º ocorrência',op.ocorrencia||''],['Freguesia',op.freguesia||'','Lugar',op.local||''],['COS',(op.cos||'')+(op.cos_contacto?' · '+op.cos_contacto:''),'Logística requisitada por',origem]].concat(tipo==='completo'?[['Operação',op.nome||'','Tipologia',op.tipologia||''],['Fase',op.fase||'','Enquadramento',op.enquadramento||''],['Período',lgH(op.inicio)+(op.fim?' a '+lgH(op.fim):' (em curso)'),'Responsável SMPC',op.resp_smpc||'']]:[]));
     if(tipo==='completo'){
-      const g=k=>k.reduce((s,x)=>s+lgNum(x.valor),0),tP=P.filter(p=>!R.some(r=>r.pedido===p.id)&&!O.some(r=>r.pedido===p.id)&&!CB.some(r=>r.pedido===p.id)).reduce((s,p)=>s+lgNum(p.valor),0);
+      const cu=lgCustos(op.id),g=k=>k.reduce((s,x)=>s+lgNum(x.valor),0),tP=P.filter(p=>!R.some(r=>r.pedido===p.id)&&!O.some(r=>r.pedido===p.id)&&!CB.some(r=>r.pedido===p.id)).reduce((s,p)=>s+lgNum(p.valor),0);
       const porT={};R.forEach(r=>porT[r.tipo]=(porT[r.tipo]||0)+lgNum(r.n));
       tit('Resumo');tab(['Indicador','Valor'],[
         ['Pedidos recebidos',`${P.length} (${P.filter(p=>p.estado==='Entregue').length} entregues, ${P.filter(p=>!LG_FIM.includes(p.estado)).length} por concluir, ${P.filter(p=>['Recusado','Cancelado'].includes(p.estado)).length} recusados/cancelados)`],
         ['Operacionais no TO (máximo registado)',String(Math.max(0,...ME.map(m=>m.chegada).filter(Boolean).map(t=>lgPresentes(op.id,t))))],
         ['Refeições fornecidas',Object.entries(porT).map(([t,n])=>`${n} ${t.toLowerCase()}`).join(', ')||'0'],
         ['Combustível',(t=>`${t[0]} L gasóleo; ${t[1]} L gasolina; ${t[2]} L gasolina com mistura; ${t[3]} L AdBlue`)(lgLtTot(CB))],
-        ['Custos: alimentação',(E(g(R))||'0,00 EUR')+(()=>{const rf=R.reduce((s,r)=>s+lgNum(r.n)*(r.preco_ref!=null&&r.preco_ref!==''?lgNum(r.preco_ref):lgVref(r.tipo)),0),d=g(R)-rf;return ` (referência ${E(rf)||'0,00 EUR'}; diferença ${d>0?'+':d<0?'-':''}${E(Math.abs(d))||'0,00 EUR'})`})()],['Custos: combustível',E(g(CB))||'0,00 EUR'],['Custos: outros meios',E(g(O))||'0,00 EUR'],['Custos: outros pedidos',E(tP)||'0,00 EUR'],['Total',E(g(R)+g(CB)+g(O)+tP)||'0,00 EUR']],{0:{cellWidth:70}});
+        ['Custos: meios de socorro (veículos e pessoal)',E(cu.meios)||'0,00 EUR'],['Custos: máquinas e camiões',E(cu.maq)||'0,00 EUR'],
+        ['Custos: alimentação',(E(cu.ali)||'0,00 EUR')+(()=>{const rf=R.reduce((s,r)=>s+lgAliRef(r),0),d=g(R)-rf;return ` (referência ${E(rf)||'0,00 EUR'}${cu.aliEst?'; '+E(cu.aliEst)+' estimados pela referência, sem valor registado':''}; diferença face ao pago ${d>0?'+':d<0?'-':''}${E(Math.abs(d))||'0,00 EUR'})`})()],['Custos: combustível',E(cu.comb)||'0,00 EUR'],['Custos: outros meios',E(cu.out)||'0,00 EUR'],['Custos: outros pedidos',E(cu.ped)||'0,00 EUR'],['Total da operação',E(cu.total)||'0,00 EUR']],{0:{cellWidth:70}});
       tit('Pedidos');tab(['Hora','Pedido por','Tipo','Quantidade / descrição','Entregar em','Estado','Resp. SMPC'],P.sort((a,b)=>String(a.hora).localeCompare(String(b.hora))).map(p=>[lgH(p.hora),`${p.pedido_por||''} (${p.origem||''})`,p.tipo+(p.prioridade==='Urgente'?' · URGENTE':''),[p.quantidade,p.descricao].filter(Boolean).join(' · '),p.local_entrega||'',p.estado,p.responsavel||'']),{3:{cellWidth:52}});
-      tit('Quadro de meios');tab(['Meio / entidade','Veículo','Matrícula','N.º elem.','Chegada','Destino','Desmob.'],ME.map(m=>[m.entidade||'',m.meio||'',m.matricula||'',m.elementos||'',lgH(m.chegada),m.destino||'',lgH(m.desmob)]));
+      tit('Quadro de meios');{const MM=lgDaOp('meios',op.id);tab(['Meio / entidade','Veículo','Matrícula','N.º elem.','Chegada','Desmob.','Horas','€/h','Custo (EUR)'],MM.map(m=>[m.entidade||'',m.meio||'',m.matricula||'',m.elementos||'',lgH(m.chegada),lgH(m.desmob),lgFmtH(lgHorasMeio(m)),lgTaxaMeio(m)?E(lgTaxaMeio(m)):'',lgTaxaMeio(m)?E(lgCustoMeio(m)):'']),{6:{halign:'right'},7:{halign:'right'},8:{halign:'right'}},['Total','','','','','','','',E(cu.meios)||'0,00 EUR'])}
       const A=lgDaOp('areas',op.id);if(A.length){tit('Áreas logísticas');tab(['Tipo','Nome','Coordenadas','Observações'],A.map(a=>[a.tipo,a.nome||'',a.lat&&a.lon?(+a.lat).toFixed(5)+', '+(+a.lon).toFixed(5):'',a.obs||'']))}
     }
     {const rf=r=>r.preco_ref!=null&&r.preco_ref!==''?lgNum(r.preco_ref):lgVref(r.tipo),df=r=>lgNum(r.valor)-lgNum(r.n)*rf(r),sg=v=>(v>0?'+':v<0?'-':'')+E(Math.abs(v));
@@ -6477,7 +6486,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
 <script>
 /* Versão do painel: igual à do sw.js (o teste testes/versao.py confirma). Quem tem o painel aberto é avisado quando sai uma versão nova; nada se recarrega sozinho,
    para não perder o que estiver a ser escrito. */
-const VERSAO=94;
+const VERSAO=95;
 (()=>{const s=document.getElementById('versaoTxt');if(s)s.textContent='v'+VERSAO;let ult=0;
   const mostra=n=>{let b=document.getElementById('novaVersao');if(!b){b=document.createElement('div');b.id='novaVersao';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;border:1px solid #60a5fa;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px';
