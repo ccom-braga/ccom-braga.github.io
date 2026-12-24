@@ -6247,7 +6247,7 @@ function lgAnepc(op){const P=lgDaOp('pedidos',op.id),ord=(a,b)=>String(a.hora).l
   CB.forEach(c=>{const m=[!c.corporacao&&'corpo de bombeiros/entidade',!c.tipo_veic&&'tipo de veículo',!c.matricula&&'matrícula',!c.motorista&&'nome do condutor',!c.cond_cat&&'categoria do condutor',
       c.assinado!=='sim'&&'assinatura do condutor no comprovativo',c.sado!=='sim'&&'registo no SADO',c.local==='Bomba'&&!c.doc_num&&'n.º do talão/fatura'].filter(Boolean);
     if(m.length)F('Combustível',`${lgHD(c.hora)} · ${c.corporacao||''} ${c.veiculo||''}`,'falta: '+m.join(', '))});
-  R.forEach(r=>{const m=[];if(lgNum(r.valor)&&!r.doc_num)m.push('n.º do documento de despesa');const pr=lgPresentes(op.id,r.hora);
+  R.forEach(r=>{const m=[];if(!lgNum(r.valor))m.push('valor pago (fatura/recibo)');else if(!r.doc_num)m.push('n.º do documento de despesa');const pr=lgPresentes(op.id,r.hora);
     if(pr&&lgNum(r.n)>pr&&!r.justificacao)m.push(`justificação do COS: ${r.n} refeições para ${pr} operacionais registados (art. 62.º${lgNum(r.n)>pr*1.1?', mais de 10%: análise da ISEPC':''})`);
     if(m.length)F('Alimentação',`${lgHD(r.hora)} · ${r.tipo}`,'falta: '+m.join('; '))});
   O.forEach(o=>{const m=[lgNum(o.valor)&&!o.doc_num&&'n.º do documento',/^Veículos/.test(o.categoria||'')&&!o.matricula&&'matrícula'].filter(Boolean);if(m.length)F('Outros meios',`${lgHD(o.hora)} · ${o.material||o.categoria||''}`,'falta: '+m.join(', '))});
@@ -6276,7 +6276,9 @@ function lgPdfAnepc(op,c){const A=lgAnepc(op);c.dados(A.id);
   if(A.falta.length)c.tab(['Parte','Registo','O que falta'],A.falta,{2:{cellWidth:95}});
   else{c.doc.setFont('helvetica','normal').setFontSize(8.5).setTextColor(21,128,61);c.T('Todos os registos têm os elementos exigidos pela Diretiva Financeira.',14,c.y+3);c.y+=9}
   A.S.forEach(s=>{if(!s.b.length)return;c.tit(s.t);const st={};(s.num||[]).forEach(i=>st[i]={halign:'right'});c.tab(s.h,s.b.map(r=>r.map(String)),st,s.f.map(String))});
-  c.tit('Resumo de custos');c.tab(['Rubrica','Valor (EUR)'],[['Alimentação',c.E(A.tot.ali)||'0,00 EUR'],['Combustíveis',c.E(A.tot.comb)||'0,00 EUR'],['Outros meios',c.E(A.tot.out)||'0,00 EUR'],['Total',c.E(A.tot.ali+A.tot.comb+A.tot.out)||'0,00 EUR']],{1:{halign:'right'}});
+  c.tit('Resumo de custos');{const RR=lgDaOp('refeicoes',op.id),ref=RR.reduce((t,r)=>t+lgAliRef(r),0),pago=RR.reduce((t,r)=>t+lgNum(r.valor),0),cmp=RR.reduce((t,r)=>t+(lgNum(r.valor)?Math.min(lgNum(r.valor),lgAliRef(r)):0),0),sv=RR.filter(r=>!lgNum(r.valor)).length;
+  c.tab(['Rubrica','Valor pago (EUR)','Referência da Diretiva (EUR)'],[['Alimentação',c.E(A.tot.ali)||'0,00 EUR',c.E(ref)||'0,00 EUR'],['Combustíveis',c.E(A.tot.comb)||'0,00 EUR','-'],['Outros meios',c.E(A.tot.out)||'0,00 EUR','-'],['Total',c.E(A.tot.ali+A.tot.comb+A.tot.out)||'0,00 EUR','']],{1:{halign:'right'},2:{halign:'right'}});
+  if(sv){c.novaPag(14);c.doc.setFont('helvetica','normal').setFontSize(8).setTextColor(180,83,9);const w=c.doc.splitTextToSize(`Atenção: ${sv} registo(s) de alimentação sem valor pago. O valor pago só conta com a fatura ou recibo; a referência (Tabela n.º 4) é o máximo comparticipável, não um custo. ${pago?`Comparticipação máxima dos registos com valor: ${c.E(cmp)}.`:''}`,182);c.T(w,14,c.y+3);c.y+=w.length*3.6+4}}
   c.novaPag(30);c.doc.setFont('helvetica','normal').setFontSize(7.8).setTextColor(71,85,105);
   const nt=c.doc.splitTextToSize('Os originais das faturas e recibos de combustível fornecido a outras forças ou agentes de proteção civil são individualizados por entidade (art. 44.º, n.º 6). Os valores de referência da alimentação são os da Tabela n.º 4; o combustível é comparticipado pelo valor médio mensal da DGEG (art. 44.º, n.º 1), com AdBlue e gasolina com mistura contra fatura (n.º 2).',182);
   c.T(nt,14,c.y+3);c.y+=nt.length*3.6+4}
@@ -6486,7 +6488,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('anOv').classList
 <script>
 /* Versão do painel: igual à do sw.js (o teste testes/versao.py confirma). Quem tem o painel aberto é avisado quando sai uma versão nova; nada se recarrega sozinho,
    para não perder o que estiver a ser escrito. */
-const VERSAO=95;
+const VERSAO=96;
 (()=>{const s=document.getElementById('versaoTxt');if(s)s.textContent='v'+VERSAO;let ult=0;
   const mostra=n=>{let b=document.getElementById('novaVersao');if(!b){b=document.createElement('div');b.id='novaVersao';b.setAttribute('role','status');
       b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483000;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;align-items:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px 14px;border-radius:10px;background:#1e3a8a;color:#fff;border:1px solid #60a5fa;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px';
